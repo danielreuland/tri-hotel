@@ -257,6 +257,10 @@ Grundlage: Search-Console-Drilldown 18.11. Viele der gemeldeten Regionen/Länder
   - [x] Top 20 (28.11., Migration 132): 15 Booking-Hotelseiten im Browser geprüft und eingetragen, Playitas ×2 von Daniel.
         Ohne buchbare Booking-Seite: Club La Santa und Geovillage (leiten auf Suche um), Les Stables (nicht gefunden) –
         „gibt es nicht“ gesetzt (Migration 133, Entscheidung Daniel 28.11.).
+  - [x] Plätze 21–40 (28.11., Migration 134): 19 Booking-Hotelseiten im Browser geprüft und eingetragen.
+        Offen: Villa Paraiso (Tri-Sports Lanzarote) – Treffer „Villa Paraíso Puerto del Carmen“ nicht eindeutig (ca. 4,5 km, Website: Tías).
+  - [ ] **Koordinaten prüfen:** Sport & Wellness Hotel Cristallo liegt laut Website und Booking in Levico Terme (Via De Vettorazzi 2,
+        ca. 46,015 / 11,302), bei uns stehen 46,176 / 11,064 (ca. 26 km daneben) – Geodaten und Score betroffen.
   - [ ] Danach erscheinen Aufgaben „Partnerlink prüfen“ für Live-Hotels ohne Booking-Link – genaue Hotelseite eintragen,
         keine Suchlinks.
   - [ ] Prüfen, ob trivago/hotel.de im Admin vor Booking stehen sollen (die Migration ordnet nur hinter Expedia/CHECK24 ein).
