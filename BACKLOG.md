@@ -254,6 +254,9 @@ Grundlage: Search-Console-Drilldown 18.11. Viele der gemeldeten Regionen/Länder
         Suchbegriff `ss` entfernt hatte → Migration 131: Booking `strip_params = {*,!ss}` (`!` = behalten), Playitas-Link wiederhergestellt.
   - [x] Testklick wiederholt (Playitas, 28.11.): klappt.
   - [x] Logo hochgeladen (28.11., CJ-Banner 14398453 zugeschnitten, weiß auf Blau).
+  - [x] Top 20 (28.11., Migration 132): 15 Booking-Hotelseiten im Browser geprüft und eingetragen, Playitas ×2 von Daniel.
+        Ohne buchbare Booking-Seite: Club La Santa und Geovillage (leiten auf Suche um), Les Stables (nicht gefunden) –
+        kein „gibt es nicht“ gesetzt, Daniel entscheidet.
   - [ ] Danach erscheinen Aufgaben „Partnerlink prüfen“ für Live-Hotels ohne Booking-Link – genaue Hotelseite eintragen,
         keine Suchlinks.
   - [ ] Prüfen, ob trivago/hotel.de im Admin vor Booking stehen sollen (die Migration ordnet nur hinter Expedia/CHECK24 ein).
