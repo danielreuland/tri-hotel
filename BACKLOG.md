@@ -250,7 +250,9 @@ Grundlage: Search-Console-Drilldown 18.11. Viele der gemeldeten Regionen/Länder
 - **Offen (Daniel):**
   - [x] CJ-Deeplink (Evergreen, 28.11.): `https://www.jdoqocy.com/jb108vpyvpxCEDEMDKMGDCEIKGHLHM?sid={slug}&url={url_enc}` –
         steht in Migration 130; CJ-Zählbild (lduhtrp.net) bewusst weggelassen.
-  - [ ] Testklick Playitas: landet beim Hotel, Klick mit `sid` in CJ sichtbar.
+  - [x] Testklick Playitas (28.11.): CJ-Zuordnung klappt (`aid=818287`, `label=…clkid=<slug>`). Ziel war leer, weil `*` auch den
+        Suchbegriff `ss` entfernt hatte → Migration 131: Booking `strip_params = {*,!ss}` (`!` = behalten), Playitas-Link wiederhergestellt.
+  - [ ] Testklick wiederholen (Playitas).
   - [ ] Logo aus den CJ-Werbemitteln hochladen (mit Herkunft).
   - [ ] Danach erscheinen Aufgaben „Partnerlink prüfen“ für Live-Hotels ohne Booking-Link – genaue Hotelseite eintragen,
         keine Suchlinks.

@@ -223,4 +223,9 @@ test('Partnerlinks: Parameter beim Speichern entfernen (strip_params)', () => {
   assert.equal(partners.cleanUrl(some, 'https://x.example/h?aid=1&lang=de&label=y'), 'https://x.example/h?lang=de', 'nur genannte Parameter');
   assert.equal(partners.cleanUrl({ strip_params: [] }, 'https://x.example/h?aid=1'), 'https://x.example/h?aid=1', 'ohne Angabe unverändert');
   assert.equal(partners.cleanUrl(bk, null), null, 'ungültige Adresse bleibt null');
+  const bkSearch = { strip_params: ['*', '!ss'] };
+  assert.equal(partners.cleanUrl(bkSearch, 'https://www.booking.com/searchresults.de.html?ss=Playitas%20Hotel%20Las%20Playitas&chal_t=1795900271994&force_referer=https%3A%2F%2Ftri-hotel.de%2F'),
+    'https://www.booking.com/searchresults.de.html?ss=Playitas+Hotel+Las+Playitas', 'Suchbegriff bleibt, Rest weg');
+  assert.equal(partners.cleanUrl(bkSearch, 'https://www.booking.com/hotel/es/x.de.html?aid=1&label=y#a'), 'https://www.booking.com/hotel/es/x.de.html');
+  assert.equal(partners.cleanUrl({ strip_params: ['aid', '!ss'] }, 'https://x.example/h?aid=1&ss=a'), 'https://x.example/h?ss=a', '! ohne * ändert nichts');
 });

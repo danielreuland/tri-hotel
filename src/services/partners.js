@@ -64,13 +64,20 @@ function allowedUrl(program, raw) {
 }
 
 // Parameter entfernen, die das Programm nicht in gespeicherten Links haben will (strip_params): fremde Partnerkennungen
-// (Booking: aid, label, sid) und Reisedaten. '*' = ganze Abfrage und Anker. Erwartet eine gültige Adresse (nach allowedUrl).
+// (Booking: aid, label, sid) und Reisedaten. '*' = ganze Abfrage und Anker außer den mit '!' genannten Parametern
+// (Booking: '!ss' – der Suchbegriff einer Suchseite muss bleiben). Erwartet eine gültige Adresse (nach allowedUrl).
 function cleanUrl(program, url) {
   const strip = (program && program.strip_params) || [];
   if (!url || !strip.length) return url;
   const u = new URL(url);
-  if (strip.includes('*')) { u.search = ''; u.hash = ''; return u.toString(); }
-  for (const k of strip) u.searchParams.delete(k);
+  if (strip.includes('*')) {
+    const keep = strip.filter((k) => k.startsWith('!')).map((k) => k.slice(1));
+    const kept = [...u.searchParams].filter(([k]) => keep.includes(k));
+    u.search = ''; u.hash = '';
+    for (const [k, v] of kept) u.searchParams.append(k, v);
+    return u.toString();
+  }
+  for (const k of strip.filter((x) => !x.startsWith('!'))) u.searchParams.delete(k);
   return u.toString();
 }
 

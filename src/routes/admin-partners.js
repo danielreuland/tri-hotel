@@ -110,7 +110,7 @@ router.post('/:id', wrap(async (req, res, next) => {
     id_from: /^[a-z0-9_-]{2,40}$/.test(String(b.id_from || '')) && b.id_from !== old.code ? b.id_from : null,
     id_params: String(b.id_params || '').split(/[\s,]+/).filter((x) => /^[\w.[\]-]{1,40}$/.test(x)).slice(0, 5),
     strip_params: b.strip_params !== undefined
-      ? String(b.strip_params || '').split(/[\s,]+/).filter((x) => x === '*' || /^[\w.[\]-]{1,40}$/.test(x)).slice(0, 30)
+      ? String(b.strip_params || '').split(/[\s,]+/).filter((x) => x === '*' || /^!?[\w.[\]-]{1,40}$/.test(x)).slice(0, 30)
       : old.strip_params || [],
     link_params: parseParams(b.link_params),
     link_template: template,
