@@ -745,6 +745,11 @@ Live seit 13.11. (Migration 115, Commit e074e83), im Quelltext abgenommen: Title
   Overrides im Admin: Hotel → Stammdaten „Suchmaschinen“ (`entity_rankings.seo_*`), Regionen/Länder → Regionen → „Title & H1“ (Tabelle `page_seo`,
   ersetzt `region_texts.seo_*`). Overrides Club La Santa/Barceló/Mallorca entfernt, Lanzarote nur Title. Name „Barceló“ mit Akzent.
   „Erfahrungen“ nur mit Bewertungen. `/trainingscamp` Title/H1 in `trainingscamp.json` (Jahr per `{saison}`: ab Oktober das nächste, `seo.seasonYear`).
+- **Runde 3 (28.11.2026, live, Migration 135, Commit 42d8c62):** nach Search-Console-Export 18.10.–26.11. (1.846 Impressionen, 37 Klicks;
+  „triathlon hotel <Region>“ meist Platz 9–20). Regionen-Muster `Triathlon-Hotels {name}: Trainingslager im Vergleich` (Costa Blanca behält
+  den alten Titel als Override: Platz 4,6, CTR 19 %); Hotel-Muster mit `{ort}` (= Region) und „Triathlon-Hotel“ in jeder Fassung;
+  eigene Titel Playitas („…Fuerteventura: Triathlon-Hotel mit 50-m-Becken“, Platz 8,8 ohne Klick) und Monte Feliz. Wirkung mit der
+  Auswertung Mitte Dezember prüfen (Titel aus Runde 2 erst seit 21.11. live). Zurück: `db/migrations/down/135_…`.
 
 ## Kleinere offene Punkte
 [↑ Übersicht](#übersicht)
