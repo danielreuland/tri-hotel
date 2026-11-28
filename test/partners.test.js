@@ -214,3 +214,13 @@ test('Programm nur für passende Objekte (requires_attribute, z. B. FeWo-direkt 
   assert.equal(partners.appliesTo(fewo, { attributes: null }), false);
   assert.equal(partners.appliesTo({ code: 'booking', requires_attribute: null }, { attributes: {} }), true, 'ohne Regel: alle Objekte');
 });
+
+test('Partnerlinks: Parameter beim Speichern entfernen (strip_params)', () => {
+  const bk = { domains: ['booking.com'], strip_params: ['*'] };
+  assert.equal(partners.cleanUrl(bk, 'https://www.booking.com/hotel/es/playitas.de.html?aid=304142&label=gen173&sid=abc&checkin=2027-03-01#availability'),
+    'https://www.booking.com/hotel/es/playitas.de.html', 'fremde Kennung, Reisedaten und Anker weg');
+  const some = { strip_params: ['aid', 'label'] };
+  assert.equal(partners.cleanUrl(some, 'https://x.example/h?aid=1&lang=de&label=y'), 'https://x.example/h?lang=de', 'nur genannte Parameter');
+  assert.equal(partners.cleanUrl({ strip_params: [] }, 'https://x.example/h?aid=1'), 'https://x.example/h?aid=1', 'ohne Angabe unverändert');
+  assert.equal(partners.cleanUrl(bk, null), null, 'ungültige Adresse bleibt null');
+});

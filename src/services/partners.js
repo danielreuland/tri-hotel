@@ -63,6 +63,17 @@ function allowedUrl(program, raw) {
   return u.toString();
 }
 
+// Parameter entfernen, die das Programm nicht in gespeicherten Links haben will (strip_params): fremde Partnerkennungen
+// (Booking: aid, label, sid) und Reisedaten. '*' = ganze Abfrage und Anker. Erwartet eine gültige Adresse (nach allowedUrl).
+function cleanUrl(program, url) {
+  const strip = (program && program.strip_params) || [];
+  if (!url || !strip.length) return url;
+  const u = new URL(url);
+  if (strip.includes('*')) { u.search = ''; u.hash = ''; return u.toString(); }
+  for (const k of strip) u.searchParams.delete(k);
+  return u.toString();
+}
+
 // Passt das Programm zum Objekt? Programme mit requires_attribute (z. B. FeWo-direkt → vacation_rental) nur für Objekte,
 // bei denen dieses Merkmal gesetzt ist (attributes.<name>.value = true); alle anderen Programme passen immer.
 function appliesTo(program, entity) {
@@ -234,7 +245,7 @@ async function saveLinks(entityId, input, adminId) {
       }
       // Adresse mit erkennbarer Hotel-Nummer auf die kurze Form der Vorlage bringen (ohne Reisedaten, die veralten)
       const id = idOf(p, raw);
-      const url = allowedUrl(p, fromId(p, id || raw));
+      const url = cleanUrl(p, allowedUrl(p, fromId(p, id || raw)));
       if (!url) {
         errors.push(`${p.name} (${KINDS[kind]}): nur https-Adressen${p.domains.length ? ` von ${p.domains.join(', ')}` : ''}${p.id_url ? ' oder eine Adresse mit erkennbarer Hotel-Nummer' : ''}.`);
         continue;
@@ -398,4 +409,4 @@ async function stats(days = 30) {
   return { byProgram, top, bySource };
 }
 
-module.exports = { pickBest, bestLinks, buttonLink, insertClick, appliesTo, isCountableClick, firstClickToday, countable, KINDS, fromId, idOf, derivedUrl, allowedUrl, monetized, buildUrl, searchUrl, logoUrl, shortLabel, programs, linksFor, groupLinks, saveLinks, resolve, clickSource, cameFrom, hostOf, countClick, countDirectClick, directStats, DIRECT_KIND, stats };
+module.exports = { pickBest, bestLinks, buttonLink, insertClick, appliesTo, isCountableClick, firstClickToday, countable, KINDS, fromId, idOf, derivedUrl, allowedUrl, cleanUrl, monetized, buildUrl, searchUrl, logoUrl, shortLabel, programs, linksFor, groupLinks, saveLinks, resolve, clickSource, cameFrom, hostOf, countClick, countDirectClick, directStats, DIRECT_KIND, stats };

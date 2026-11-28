@@ -1,8 +1,9 @@
-// Marken von Partnerprogrammen, die nicht in Meta-Angaben stehen dürfen (Expedia/CJ-Programmbedingungen Ziff. 5.1.7, 6.5):
+// Marken von Partnerprogrammen, die nicht in Meta-Angaben stehen dürfen (Expedia/CJ-Programmbedingungen Ziff. 5.1.7, 6.5;
+// Booking.com: keine Markennutzung in Metadaten/Anzeigen):
 // <title>, meta description, og:*, twitter:*, JSON-LD name/headline/description der Seite. Im Fließtext und Ankertext erlaubt.
 // Dazu Wörter, die in Title/Meta nur bei echten Aktionen stehen dürfen (Ziff. 5.7).
 
-const BRANDS = /fewo[\s-]?direkt|vrbo|expedia/i;
+const BRANDS = /fewo[\s-]?direkt|vrbo|expedia|booking\.com/i;
 const PROMO = /gutschein|\bdeals?\b|rabatt/i;
 
 // Treffer in einem Meta-Text: Liste der Funde (leer = in Ordnung)

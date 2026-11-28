@@ -6,10 +6,10 @@ const brands = require('../src/lib/brands');
 const seo = require('../src/lib/seo');
 
 test('Marken und Werbewörter in Meta-Texten erkennen', () => {
-  for (const t of ['FeWo-direkt Trainingslager', 'fewo direkt', 'FeWodirekt', 'Ferienhäuser bei Vrbo', 'VRBO', 'Expedia Hotels', 'Trainingslager-Gutschein', 'Top-Deal', 'Rabatt']) {
+  for (const t of ['FeWo-direkt Trainingslager', 'fewo direkt', 'FeWodirekt', 'Ferienhäuser bei Vrbo', 'VRBO', 'Expedia Hotels', 'Preise bei Booking.com', 'Trainingslager-Gutschein', 'Top-Deal', 'Rabatt']) {
     assert.ok(brands.metaProblems(t).length, t);
   }
-  for (const t of ['Trainingslager in der Ferienwohnung', 'FeWo-Checkliste', 'Ideal für Gruppen', 'Hotels auf Mallorca']) {
+  for (const t of ['Trainingslager in der Ferienwohnung', 'FeWo-Checkliste', 'Ideal für Gruppen', 'Hotels auf Mallorca', 'Trainingslager buchen']) {
     assert.deepEqual(brands.metaProblems(t), [], t);
   }
 });
