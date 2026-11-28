@@ -259,8 +259,13 @@ Grundlage: Search-Console-Drilldown 18.11. Viele der gemeldeten Regionen/Länder
         „gibt es nicht“ gesetzt (Migration 133, Entscheidung Daniel 28.11.).
   - [x] Plätze 21–40 (28.11., Migration 134): 19 Booking-Hotelseiten im Browser geprüft und eingetragen.
         Offen: Villa Paraiso (Tri-Sports Lanzarote) – Treffer „Villa Paraíso Puerto del Carmen“ nicht eindeutig (ca. 4,5 km, Website: Tías).
-  - [ ] **Koordinaten prüfen:** Sport & Wellness Hotel Cristallo liegt laut Website und Booking in Levico Terme (Via De Vettorazzi 2,
-        ca. 46,015 / 11,302), bei uns stehen 46,176 / 11,064 (ca. 26 km daneben) – Geodaten und Score betroffen.
+  - [x] Plätze 41–60 (28.11., Migration 137): 18 Booking-Hotelseiten im Browser geprüft (Name + Koordinaten). Offen: Allsun Hotel
+        Bella Paguera (bei Booking nicht gefunden), Pra' delle Torri (nur fremder Mobilheim-Anbieter gelistet).
+        Aufgaben „Partnerlink prüfen“ (70, nur noch Booking) auf Daniels Wunsch erledigt gesetzt (28.11.).
+  - [x] **Koordinaten Cristallo korrigiert** (28.11.): OSM-Hotel 46,01431 / 11,30243 (Levico Terme, Website + Booking), vorher ca. 26 km
+        daneben. Klima neu, TriScore bleibt 71. **Offen (Daniel):** geprüfte Werte am neuen Ort nachsehen – OSM meldet 400-m-Bahn
+        0,3 km entfernt (bei uns „nein“), Radverleih ≤ 2 km (bei uns „Premium im Hotel“, eher korrekt); Becken/Freiwasser wegen
+        Overpass-Störung nicht abgeglichen (Lago di Levico in der Nähe, bei uns „kein Freiwasser“).
   - [ ] Danach erscheinen Aufgaben „Partnerlink prüfen“ für Live-Hotels ohne Booking-Link – genaue Hotelseite eintragen,
         keine Suchlinks.
   - [ ] Prüfen, ob trivago/hotel.de im Admin vor Booking stehen sollen (die Migration ordnet nur hinter Expedia/CHECK24 ein).
