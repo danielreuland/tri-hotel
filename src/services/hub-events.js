@@ -12,7 +12,8 @@ const APP = 'tri-hotel';
 const VERSION = 1;
 const MAX_ATTEMPTS = 10;
 const TIMEOUT_MS = 5000;
-const TYPES = ['inquiry.sent', 'inquiry.answered', 'contact.profile', 'contact.consent', 'photos.permission', 'mail.opt_out'];
+const TYPES = ['inquiry.sent', 'inquiry.answered', 'inquiry.reminded', 'contact.profile', 'contact.consent', 'photos.permission',
+  'mail.opt_out', 'mail.received', 'mail.bounced'];
 // pg-boss: 9 Wiederholungen mit wachsendem Abstand ab 2 min (2, 4, 8 … 512 min) ≈ 17 h
 const JOB_OPTIONS = { retryLimit: MAX_ATTEMPTS - 1, retryDelay: 120, retryBackoff: true };
 
@@ -71,6 +72,36 @@ function inquiryAnswered({ inquiry, entity, site, ranking, answers = 0, confirme
   });
 }
 
+// Erinnerung zur Faktenanfrage versendet – ohne Empfänger und Mailtext
+function inquiryReminded({ inquiry, entity, site }) {
+  if (!inquiry.reminder_sent_at) throw new Error('inquiry.reminded braucht reminder_sent_at');
+  return envelope({
+    type: 'inquiry.reminded', site, entity, occurredAt: inquiry.reminder_sent_at,
+    data: { inquiryId: inquiry.id, remindedAt: iso(inquiry.reminder_sent_at), language: inquiry.language || null },
+  });
+}
+
+const validEmails = (emails) => [...new Set(emails.map((e) => String(e || '').trim().toLowerCase()).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))];
+
+// Mail-Antwort eines Betriebs im Postfach – nur Zeitpunkt und Anfrage, ohne Betreff, Absender und Mailtext (Datenminimierung)
+function mailReceived({ inquiry = null, entity, site, receivedAt }) {
+  if (!receivedAt) throw new Error('mail.received braucht receivedAt');
+  return envelope({
+    type: 'mail.received', site, entity, occurredAt: receivedAt,
+    data: { inquiryId: inquiry ? inquiry.id : null, receivedAt: iso(receivedAt) },
+  });
+}
+
+// Unzustellbar-Meldung zu einer unserer Mails: Empfängeradresse(n), damit der Hub den Kontakt kennzeichnen kann
+function mailBounced({ inquiry = null, entity, site, emails = [], bouncedAt }) {
+  const list = validEmails(emails);
+  if (!list.length) throw new Error('mail.bounced braucht mindestens eine E-Mail-Adresse');
+  return envelope({
+    type: 'mail.bounced', site, entity, occurredAt: bouncedAt || new Date(),
+    data: { inquiryId: inquiry ? inquiry.id : null, emails: list, bouncedAt: iso(bouncedAt || new Date()) },
+  });
+}
+
 const SALUTATIONS = ['herr', 'frau', 'neutral'];
 
 function personOut(p = {}) {
@@ -123,7 +154,7 @@ function contactConsent({
 // Werbe-Einwilligung endet. source und note sagen, wie die Abmeldung zustande kam; location (Ort, Land, Website) hilft im
 // CRM, die Postanschrift zu ermitteln – eine Anschrift speichert tri-hotel selbst nicht.
 function mailOptOut({ inquiry = null, entity, site, emails = [], at = new Date(), source = 'link', note = null }) {
-  const list = [...new Set(emails.map((e) => String(e || '').trim().toLowerCase()).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))];
+  const list = validEmails(emails);
   if (!list.length) throw new Error('mail.opt_out braucht mindestens eine E-Mail-Adresse');
   return envelope({
     type: 'mail.opt_out', site, entity, occurredAt: at,
@@ -248,6 +279,6 @@ async function maintenance({ keepDays = 90 } = {}) {
 
 module.exports = {
   TYPES, MAX_ATTEMPTS, JOB_OPTIONS, setEnqueue,
-  envelope, inquirySent, inquiryAnswered, contactProfile, contactConsent, photosPermission, mailOptOut,
+  envelope, inquirySent, inquiryAnswered, inquiryReminded, mailReceived, mailBounced, contactProfile, contactConsent, photosPermission, mailOptOut,
   emit, emitSafe, post, retriable, deliver, maintenance,
 };

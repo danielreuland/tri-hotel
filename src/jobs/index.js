@@ -68,6 +68,8 @@ async function start() {
   await boss.work('inquiry-daily', async () => {
     const r = await inquiries.dailyMaintenance();
     if (r.expired || r.reminded) console.log(`[jobs] Anfragen: ${r.reminded} erinnert, ${r.expired} verfallen`);
+    // Erinnerungen als Vermerk an den Hub (B-39)
+    await require('../services/crm-notes').reportReminders();
   });
   await boss.schedule('inquiry-daily', '0 8 * * *');
 
@@ -128,6 +130,9 @@ async function start() {
       // Absender zugeordneter Mails als Ansprechpartner an den Hub (auch nachträglich zugeordnete und ältere Mails)
       const c = await require('../services/mail-contacts').report();
       if (c.sent) console.log(`[jobs] Postfach: ${c.sent} Ansprechpartner an den Hub gemeldet`);
+      // Vermerke an den Hub: Mail-Antworten, Unzustellbares, Erinnerungen (B-39; holt auch Altfälle nach)
+      const n = await require('../services/crm-notes').report();
+      if (n.received || n.bounced || n.reminded) console.log(`[jobs] Hub-Vermerke: ${n.received} Antworten, ${n.bounced} unzustellbar, ${n.reminded} Erinnerungen`);
     });
     await boss.schedule('mail-poll', '*/5 * * * *', null, { retryLimit: 0 });
   } else {

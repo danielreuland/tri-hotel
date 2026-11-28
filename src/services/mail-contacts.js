@@ -127,4 +127,4 @@ async function report({ limit = 200 } = {}) {
   return r;
 }
 
-module.exports = { report, personName, skipReason, NOTICE_VERSION, ROLE_WORDS };
+module.exports = { report, personName, skipReason, ownDomains, siteFor, NOTICE_VERSION, ROLE_WORDS };

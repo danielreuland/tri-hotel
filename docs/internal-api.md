@@ -166,7 +166,7 @@ Hülle (Fixtures `events/*.json`, Body ≤ 64 KB):
   inkompatiblen Änderungen von `data` eines Typs. Reihenfolge ist nicht garantiert – `occurredAt` zählt.
 - Ohne `HUB_EVENTS_URL`/`HUB_EVENTS_SECRET` protokolliert tri-hotel das Ereignis nur (kein Fehler, kein Versand).
 - tri-hotel speichert Ereignisse bis zur Zustellung (Tabelle `hub_events`), danach ohne Inhalt; nach 90 Tagen gelöscht.
-- Nur `contact.*` enthält Personendaten.
+- Personendaten enthalten nur `contact.*`; `mail.opt_out` und `mail.bounced` nennen zusätzlich die betroffenen Adressen.
 
 Antworten des Hubs und Verhalten von tri-hotel (Zeitüberschreitung 5 s, bis zu 10 Versuche über ca. 17 h, je Versuch neue Nonce):
 
@@ -185,10 +185,13 @@ Typen und `data` (Pflichtfelder des Hubs **fett**; weitere Felder sind Zusatzinf
 |---|---|---|
 | `inquiry.sent` | Faktenanfrage an das Hotel versendet | **`inquiryId`**, `purpose` (`facts`), `ranking`, `language`, `sentAt`, `expiresAt`, `askPhotos`, `questions` (Anzahl) – ohne Empfänger und Mailtext |
 | `inquiry.answered` | Antwortformular abgeschickt | **`inquiryId`**, `ranking`, `answeredAt`, `answeredFields` (Anzahl Angaben), `confirmed` (bekannte Werte bestätigt), `photos` (Anzahl), `consents[]` (Typen) – ohne Namen |
+| `inquiry.reminded` | Erinnerung zur Faktenanfrage versendet (seit 28.11.2026) | **`inquiryId`**, `remindedAt`, `language` – ohne Empfänger und Mailtext |
 | `contact.profile` | Ansprechpartner fürs Profil angegeben (ab Paket P2) | `inquiryId`, **`person`** {`salutation` (`herr`/`frau`/`neutral`/null), `firstName`, **`lastName`**, `position`, **`email`**, `phone`, `language`}, `legalBasis` (`legitimate_interest`), `notice` {`text`, **`version`**, `url`} (Datenschutzhinweis bei Erhebung) |
 | `contact.consent` | E-Mail-Einwilligung im Antwortformular erteilt | `inquiryId`, `project` (`tri-hotel`), **`person`** wie oben, **`consent`** {**`channel`** (`email`), `purpose`, **`text`**, `textVersion`, `language`, **`givenAt`**, und entweder **`verification`** {**`method`** (`personal_link`), `linkSentAt`} oder **`doubleOptIn`** {`sentAt`, **`confirmedAt`**}} |
 | `photos.permission` | Nutzungserlaubnis für Fotos erteilt bzw. abgelehnt/widerrufen | `inquiryId`, **`granted`** (bool), `count`, `scope` (Text), `scopes[]` (`profile`, `social`), `credit`, `textVersion`, `grantedAt`, `withdrawnAt` |
 | `mail.opt_out` | Betrieb hat sich von E-Mails abgemeldet: über den Abmeldelink oder im tri-hotel-Admin eingetragen (z. B. Bitte per Antwort-Mail) | `inquiryId` (leer bei Eintrag im Admin), **`emails[]`** (angeschriebene und im Formular genannte Adressen), **`optedOutAt`**, `source` (`link` \| `admin`, seit 13.11.2026; fehlt = `link`), `note` (Vermerk des Admins), `location` {`city`, `country`, `website`} als Hilfe, um im CRM die Postanschrift zu ermitteln (tri-hotel speichert keine Anschrift). Der Hub setzt je Adresse einen Sperrvermerk, ein vorhandener Kontakt wird `do_not_contact` mit `email_consent = revoked`. Die Abmeldung betrifft nur E-Mails. Hebt der Admin sie in tri-hotel auf, gibt es dafür kein Ereignis – der Sperrvermerk wird im Hub von Hand entfernt |
+| `mail.received` | Mail-Antwort eines Betriebs im tri-hotel-Postfach, einem Objekt oder Camp-Anbieter zugeordnet (seit 28.11.2026; eine je Mail, ohne Abwesenheit, ignorierte und eigene Adressen) | `inquiryId` (leer ohne Anfrage), **`receivedAt`** – ohne Betreff, Absender und Mailtext |
+| `mail.bounced` | Unzustellbar-Meldung zu einer unserer Mails (seit 28.11.2026) | `inquiryId` (leer, wenn die Mail zu keiner Anfrage gehört), **`emails[]`** (Empfänger der unzustellbaren Mail), `bouncedAt`. Der Hub vermerkt die Adresse und gibt Kontakten mit dieser Adresse das Schlagwort „E-Mail unzustellbar“ |
 
 Hinweise:
 - `contact.consent` geht direkt nach dem Absenden des Formulars raus, ohne Bestätigungsmail (Entscheidung Daniel 04.11.2026, ändert D1, rechtliche Prüfung offen):
@@ -199,7 +202,8 @@ Hinweise:
   Quellen: Antwortformular (Name und Antwort-Adresse) und seit 21.11.2026 Mail-Antworten im tri-hotel-Postfach, die einem Objekt
   oder Camp-Anbieter zugeordnet sind (`services/mail-contacts.js`, einmal je Absenderadresse, ohne Abwesenheit/Unzustellbar/eigene Adressen).
   Ohne erkennbaren Personennamen ist `lastName` der Name des Betriebs bzw. der Anzeigename des Absenders, `firstName` leer.
-- Heute ausgelöst: `inquiry.sent`, `inquiry.answered`, `contact.profile`, `contact.consent`. `photos.permission` ist in tri-hotel gebaut und getestet
+- Heute ausgelöst: `inquiry.sent`, `inquiry.answered`, `inquiry.reminded`, `contact.profile`, `contact.consent`, `mail.opt_out`, `mail.received`, `mail.bounced`
+  (die drei Vermerk-Typen über `services/crm-notes.js` nach jedem Postfach-Abruf und nach den Erinnerungen; Altfälle werden dabei mit echtem Datum nachgeholt). `photos.permission` ist in tri-hotel gebaut und getestet
   (`src/services/hub-events.js`), wird aber noch nicht ausgelöst.
 - Der Hub lehnt unbekannte Typen mit 400 ab: neue Typen erst im Vertrag und im Hub ergänzen, dann in tri-hotel senden.
 

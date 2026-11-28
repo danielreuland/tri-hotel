@@ -29,6 +29,9 @@ const build = () => ({
     inquiry, entity, site, person: { ...person, phone: null }, purpose, text: fx('contact.consent').data.consent.text, textVersion: '2026-10b', language: 'de',
     givenAt: new Date('2026-10-22T17:40:00Z'), doubleOptInSentAt: new Date('2026-10-22T17:40:05Z'), doubleOptInConfirmedAt: new Date('2026-10-22T18:02:00Z'),
   }),
+  'inquiry.reminded': hub.inquiryReminded({ inquiry: { ...inquiry, language: 'de', reminder_sent_at: new Date('2026-11-12T07:00:00Z') }, entity, site }),
+  'mail.received': hub.mailReceived({ inquiry, entity, site, receivedAt: new Date('2026-11-13T10:15:00Z') }),
+  'mail.bounced': hub.mailBounced({ inquiry, entity, site, emails: ['Alt@ClubLaSanta.com', 'kein-mail'], bouncedAt: new Date('2026-11-02T08:05:00Z') }),
   'photos.permission': hub.photosPermission({
     inquiry, entity, site, scopes: ['photos_profile', 'photos_social'], photos: 3, credit: '© Club La Santa', textVersion: '2026-10b', grantedAt: new Date('2026-10-22T17:40:00Z'),
   }),
@@ -68,6 +71,9 @@ function hubCheck(ev) {
     const c = d.consent || {};
     if (c.channel !== 'email' || !c.text || !c.givenAt || !c.doubleOptIn || !c.doubleOptIn.confirmedAt) errors.push('consent');
   }
+  if (['inquiry.sent', 'inquiry.answered', 'inquiry.reminded'].includes(ev.type) && !d.inquiryId) errors.push('inquiryId');
+  if (ev.type === 'mail.received' && (!d.receivedAt || Number.isNaN(Date.parse(d.receivedAt)))) errors.push('receivedAt');
+  if (['mail.opt_out', 'mail.bounced'].includes(ev.type) && (!Array.isArray(d.emails) || !d.emails.length)) errors.push('emails');
   if (JSON.stringify(ev).length > 64 * 1024) errors.push('größer als 64 KB');
   return errors;
 }
@@ -77,7 +83,8 @@ test('Ereignisse: erfüllen die Pflichtprüfung des Hubs', () => {
 });
 
 test('Ereignisse: Anfrage-Ereignisse ohne Personendaten (Empfänger, Name, Mailtext)', () => {
-  for (const ev of [hub.inquirySent({ inquiry, entity, site, ranking }), hub.inquiryAnswered({ inquiry, entity, site, ranking })]) {
+  const b = build();
+  for (const ev of [hub.inquirySent({ inquiry, entity, site, ranking }), hub.inquiryAnswered({ inquiry, entity, site, ranking }), b['inquiry.reminded'], b['mail.received']]) {
     const json = JSON.stringify(ev);
     assert.ok(!json.includes('info@clublasanta.com'));
     assert.ok(!json.includes('Ana'));
@@ -104,6 +111,13 @@ test('mail.opt_out entspricht dem Fixture, Adressen klein, ohne Doppelte und Ung
   assert.deepEqual(hub.mailOptOut({ entity, site, emails: ['a@b.de'] }).data.location, { city: null, country: null, website: null });
   assert.deepEqual({ ...ev, id: null }, { ...fx('mail.opt_out'), id: null });
   assert.throws(() => hub.mailOptOut({ inquiry, entity, site, emails: [null] }), /E-Mail-Adresse/);
+});
+
+test('Vermerk-Ereignisse: Pflichtangaben', () => {
+  assert.throws(() => hub.inquiryReminded({ inquiry, entity, site }), /reminder_sent_at/);
+  assert.throws(() => hub.mailReceived({ inquiry, entity, site }), /receivedAt/);
+  assert.throws(() => hub.mailBounced({ inquiry, entity, site, emails: ['kein-mail'], bouncedAt: new Date() }), /E-Mail-Adresse/);
+  assert.equal(hub.mailReceived({ entity: { kind: 'camp_provider', id: 'c1', name: 'Camp' }, site, receivedAt: new Date() }).data.inquiryId, null);
 });
 
 test('Ereignisse: Pflichtangaben und Nachweis der Einwilligung werden erzwungen', () => {

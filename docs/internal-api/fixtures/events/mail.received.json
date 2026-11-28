@@ -1,0 +1,16 @@
+{
+  "id": "0d6c2a1e-9999-4a5b-9c8d-7e6f5a4b3c2d",
+  "type": "mail.received",
+  "version": 1,
+  "occurredAt": "2026-11-13T10:15:00.000Z",
+  "site": "tri-hotel.de",
+  "subject": {
+    "kind": "entity",
+    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "name": "Club La Santa"
+  },
+  "data": {
+    "inquiryId": "b1a2c3d4-e5f6-4789-8abc-def012345678",
+    "receivedAt": "2026-11-13T10:15:00.000Z"
+  }
+}
