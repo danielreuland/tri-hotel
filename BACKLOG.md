@@ -14,7 +14,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 | Thema | Status | Stand |
 |---|---|---|
 | [B-50–B-56 Rechtliches, Gewerbe, Steuern](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) | 🔧 offen (B-50 P0) | 22.11. |
-| [B-92 Booking.com über CJ](#b-92-bookingcom-über-cj) | 🔧 bereit zum Deploy, Links je Hotel offen | 28.11. |
+| [B-92 Booking.com über CJ](#b-92-bookingcom-über-cj) | ✅ live, Links je Hotel offen | 28.11. |
 | [B-91 Camp-Bereich neu planen](#b-91-camp-bereich-neu-planen) | ⏸ zurückgestellt, Bestandsaufnahme da | 23.11. |
 | [B-16 Plausible-Ziele und Funnel](#b-16-plausible-ziele-und-konfigurierbarer-funnel) | ✅ live | 21.11. |
 | [B-90 Hinweis „Ferienwohnung?“ in der Rangliste](#b-90-hinweis-ferienwohnung-in-der-rangliste-als-zeile-in-hotelhöhe) | ✅ live | 21.11. |
@@ -86,7 +86,7 @@ Neue Themen: Überschrift `### B-NN Titel`, darunter `*Stand: …*`, und hier (L
 | B-42 | hotel.de-Suchlink für Hotels ohne eigenen Link | P3 | Dev | S | Z2 | B-23 | 🔧 offen |  |
 | B-43 | Kleinkram Dev: Koordinaten-Verschiebung, `{{#bestaetigen}}`, Camp-Feinschliff, Overpass-Regionsdaten | P3 | Dev | M | Z3 | – | 🔧 offen | [Kleinere offene Punkte](#kleinere-offene-punkte) |
 | B-50–56 | Rechtliches, Gewerbe, Steuern | P0–P2 | Daniel/Dev |  |  |  | 🔧 offen | [eigener Abschnitt](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) |
-| B-92 | Booking.com (DACH) über CJ: Vorlage, Links je Hotel, Parameter-Bereinigung | P1 | Daniel + Dev | S | Z2 | – | 🔧 bereit zum Deploy | Migration 130; [B-92](#b-92-bookingcom-über-cj) |
+| B-92 | Booking.com (DACH) über CJ: Vorlage, Links je Hotel, Parameter-Bereinigung | P1 | Daniel | S | Z2 | – | ✅ live, Links je Hotel offen | Migration 130; [B-92](#b-92-bookingcom-über-cj) |
 | B-91 | Camp-Bereich neu planen (tri-hotel.de und Hybrid-Site): Anbieter-Camps und Camp-Anfragen von Vereinen/Gruppen | P2 | Daniel + Dev | L | Z1 | Zeit Daniel | ⏸ zurückgestellt | Bestandsaufnahme 22.11., Planung gemeinsam in eigener Sitzung; [B-91](#b-91-camp-bereich-neu-planen) |
 
 Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Faktenmaske](#kleinere-offene-punkte), B-89 [Partner-Button](#b-89-partner-button-in-der-rangliste-test-ab), B-90 [Hinweis Ferienwohnung](#b-90-hinweis-ferienwohnung-in-der-rangliste-als-zeile-in-hotelhöhe).
@@ -252,8 +252,8 @@ Grundlage: Search-Console-Drilldown 18.11. Viele der gemeldeten Regionen/Länder
         steht in Migration 130; CJ-Zählbild (lduhtrp.net) bewusst weggelassen.
   - [x] Testklick Playitas (28.11.): CJ-Zuordnung klappt (`aid=818287`, `label=…clkid=<slug>`). Ziel war leer, weil `*` auch den
         Suchbegriff `ss` entfernt hatte → Migration 131: Booking `strip_params = {*,!ss}` (`!` = behalten), Playitas-Link wiederhergestellt.
-  - [ ] Testklick wiederholen (Playitas).
-  - [ ] Logo aus den CJ-Werbemitteln hochladen (mit Herkunft).
+  - [x] Testklick wiederholt (Playitas, 28.11.): klappt.
+  - [x] Logo hochgeladen (28.11., CJ-Banner 14398453 zugeschnitten, weiß auf Blau).
   - [ ] Danach erscheinen Aufgaben „Partnerlink prüfen“ für Live-Hotels ohne Booking-Link – genaue Hotelseite eintragen,
         keine Suchlinks.
   - [ ] Prüfen, ob trivago/hotel.de im Admin vor Booking stehen sollen (die Migration ordnet nur hinter Expedia/CHECK24 ein).
