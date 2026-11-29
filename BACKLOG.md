@@ -262,6 +262,10 @@ Grundlage: Search-Console-Drilldown 18.11. Viele der gemeldeten Regionen/Länder
   - [x] Plätze 41–60 (28.11., Migration 137): 18 Booking-Hotelseiten im Browser geprüft (Name + Koordinaten). Offen: Allsun Hotel
         Bella Paguera (bei Booking nicht gefunden), Pra' delle Torri (nur fremder Mobilheim-Anbieter gelistet).
         Aufgaben „Partnerlink prüfen“ (70, nur noch Booking) auf Daniels Wunsch erledigt gesetzt (28.11.).
+  - [x] Plätze 61–110 (29.11., Migration 138): 40 Booking-Hotelseiten im Browser geprüft (Name + Koordinaten ≤ 400 m). Damit haben
+        95 von 110 Listen-Hotels einen Booking-Link, 3 sind „gibt es nicht“. **Offen (12, weder Link noch „gibt es nicht“):**
+        Villa Paraiso, Allsun Bella Paguera, Pra' delle Torri, The Xanthe, Allsun Estrella & Coral de Mar, Kaktus Soma Bay, Elztal-Hotel,
+        Radevormwald, Campeggio Arco, The Magnolia, Anfi Emerald Club (Booking in Tauro, 3,85 km), Villa Vista Mar.
   - [x] **Koordinaten Cristallo korrigiert** (28.11.): OSM-Hotel 46,01431 / 11,30243 (Levico Terme, Website + Booking), vorher ca. 26 km
         daneben. Klima neu, TriScore bleibt 71. **Offen (Daniel):** geprüfte Werte am neuen Ort nachsehen – OSM meldet 400-m-Bahn
         0,3 km entfernt (bei uns „nein“), Radverleih ≤ 2 km (bei uns „Premium im Hotel“, eher korrekt); Becken/Freiwasser wegen
