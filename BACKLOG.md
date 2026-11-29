@@ -69,7 +69,7 @@ Neue Themen: Überschrift `### B-NN Titel`, darunter `*Stand: …*`, und hier (L
 | B-46 | Indexierung bereinigen | P1 | Dev + Daniel | S | Z1 | B-17 | ✅ erledigt 22.11. | Rest (Texte) in B-31; [B-46](#b-46-indexierung-bereinigen) |
 | B-33 | Zieldestinationen auf 10–20 Hotels | P1 | Dev + Daniel | L | Z1 | B-20 | 🔧 offen | Hotels auf der Regionsseite 22.11.: Mallorca 20 ✅, Lanzarote 8, Fuerteventura 3, Teneriffa 2, Gardasee 3, Zypern 1 |
 | B-44 | Option C (Belegpflicht, „Herkunft“); Altwerte nachtragen | P1 | Dev + Daniel | L | Z3 | B-10 | ✅ live 08.11. | **offen:** Altwerte mit „Beleg fehlt“ nach und nach |
-| B-20 | 99 geparkte Import-Hotels in Etappen prüfen | P2 | Daniel | S | Z3 | E-04 | ⏳ in Arbeit | ca. 0,16 $ je Hotel; zuerst dünne Zielregionen (B-33) |
+| B-20 | 99 geparkte Import-Hotels in Etappen prüfen | P2 | Daniel | S | Z3 | E-04 | ⏳ in Arbeit | ca. 0,16 $ je Hotel; 29.11.: alle 47 hängenden Meldungen gestartet, 44 wieder angehalten (KI-Limit bis 01.12.) – ab 01.12. alle 47 neu starten (`scripts/rerun-auto-check.js`), auch Titanic Deluxe, Sentido Zeynep, Hotel am Vitalpark (ohne KI gelaufen) |
 | B-21 | Farbvorschlag und Fotoauswahl (Unsplash-Regionsfotos) | P2 | Daniel | S | Z1 | – | 🔧 offen |  |
 | B-22 | FeWo-direkt: CJ-Linkformat, Advertiser-ID, Suchadresse je Region, Position | P2 | Daniel | S | Z2 | – | 🔧 offen | Ratgeber nutzt CJ-Deeplinks schon (19.11.) – prüfen, was davon noch fehlt; [FeWo-direkt](#partner-fewo-direkt--hinweis-oder-doch-lieber-in-eine-ferienwohnung) |
 | B-34 | Stationswahl im Admin überschreibbar | P2 | Dev | S | Z3 | – | 🔧 offen | Admin zeigt die Station nur an (`admin/regions.ejs`) |
