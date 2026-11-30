@@ -766,6 +766,9 @@ Live seit 13.11. (Migration 115, Commit e074e83), im Quelltext abgenommen: Title
   den alten Titel als Override: Platz 4,6, CTR 19 %); Hotel-Muster mit `{ort}` (= Region) und „Triathlon-Hotel“ in jeder Fassung;
   eigene Titel Playitas („…Fuerteventura: Triathlon-Hotel mit 50-m-Becken“, Platz 8,8 ohne Klick) und Monte Feliz. Wirkung mit der
   Auswertung Mitte Dezember prüfen (Titel aus Runde 2 erst seit 21.11. live). Zurück: `db/migrations/down/135_…`.
+  30.11.: Daniel sieht Rückgang von Platz ~15 auf unter 30; technisch geprüft (200, Titel, Canonical, Sitemap, Partnerlinks `sponsored`) –
+  ohne Befund. Entscheidung: bis **12.12.** abwarten, dann Search Console „Vergleichen“ (14 Tage vor/nach 28.11.) je Suchanfrage und Seite
+  auswerten; nur Titel einzelner schlechterer Seiten zurücksetzen.
 
 ## Kleinere offene Punkte
 [↑ Übersicht](#übersicht)
