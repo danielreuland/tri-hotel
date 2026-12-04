@@ -16,3 +16,27 @@ test('Admin-Menü: je Reiter offene Vorgänge, die Summe ist die Zahl im Hauptme
   assert.deepEqual(tabs, { '/admin/postfach': 1, '/admin/anfragen': 2, '/admin/bewertungen': 0, '/admin/kontakt': 3, '/admin/camp-anfragen': 0 });
   assert.equal(Object.values(tabs).reduce((a, b) => a + b, 0), 6);
 });
+
+test('tasks: Portal je Karte aus Ranking, Objekt oder Site (generisch, ohne feste Domains)', () => {
+  const ctx = {
+    domains: [
+      { domain: 'a.example', site_id: 'S1', ranking_id: null },
+      { domain: 'gym.example', site_id: null, ranking_id: 'R-GYM' },
+      { domain: 'b.example', site_id: 'S2', ranking_id: null },
+    ],
+    rankingSite: new Map([['R-TRI', 'S1'], ['R-GYM', 'S1'], ['R-B', 'S2'], ['R-X', 'S9']]),
+    entityRankings: new Map([['E1', ['R-TRI', 'R-GYM']], ['E2', ['R-GYM']]]),
+  };
+  const r = (scope) => tasks.resolvePortals(scope, ctx);
+  assert.deepEqual(r({ ranking_ids: ['R-TRI'] }), ['a.example'], 'Ranking ohne eigene Domain -> Domain seiner Site');
+  assert.deepEqual(r({ ranking_ids: ['R-GYM'] }), ['gym.example'], 'eigene Domain des Rankings');
+  assert.deepEqual(r({ ranking_ids: ['R-B'] }), ['b.example']);
+  assert.deepEqual(r({ ranking_ids: ['R-X'] }), ['a.example'], 'unbekannte Site -> erste Domain');
+  assert.deepEqual(r({ entity_ids: ['E1'] }), ['a.example', 'gym.example'], 'Objekt in zwei Rankings -> beide Portale, in Reihenfolge');
+  assert.deepEqual(r({ entity_ids: ['E2', 'E1'] }), ['a.example', 'gym.example'], 'ohne Doppelte');
+  assert.deepEqual(r({ entity_ids: ['E-ohne'] }), [], 'Objekt ohne Ranking -> übergreifend');
+  assert.deepEqual(r({ site_id: 'S2' }), ['b.example']);
+  assert.deepEqual(r({ site_id: 'S9' }), [], 'Site ohne Domain -> übergreifend');
+  assert.deepEqual(r({ ranking_ids: ['R-GYM'], site_id: 'S2' }), ['gym.example'], 'Ranking geht vor Site');
+  assert.deepEqual(r(undefined), []);
+});

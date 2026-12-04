@@ -1643,11 +1643,15 @@ router.get('/aufgaben', wrap(async (req, res) => {
   await tasks.sync();
   const assignee = ['me', 'none'].includes(req.query.wer) ? req.query.wer : null;
   const label = tasks.LABELS[req.query.label] ? req.query.label : null;
-  const columns = await tasks.board({ assignee, label, me: req.session.admin.id });
-  const labelCounts = await tasks.openCounts({ assignee, me: req.session.admin.id });
+  const portals = await tasks.portals();
+  const portal = req.query.portal === 'none' || portals.some((p) => p.domain === req.query.portal) ? req.query.portal : null;
+  const me = req.session.admin.id;
+  const columns = await tasks.board({ assignee, label, me, portal });
+  const labelCounts = await tasks.openCounts({ assignee, me, portal });
+  const portalCounts = await tasks.portalCounts({ assignee, me, label });
   const team = await db.many(`SELECT id, email, display_name FROM admin_users ORDER BY COALESCE(display_name, email)`);
   res.render('admin/tasks', {
-    title: 'Aufgaben', columns, team, assignee, label, labelCounts, STATUSES: tasks.STATUSES, LABELS: tasks.LABELS, me: req.session.admin.id,
+    title: 'Aufgaben', columns, team, assignee, label, labelCounts, portals, portal, portalCounts, STATUSES: tasks.STATUSES, LABELS: tasks.LABELS, me,
     flash: req.query.ok || null, error: req.query.fehler || null,
   });
 }));
@@ -1679,6 +1683,7 @@ router.post('/aufgaben', wrap(async (req, res) => {
     await tasks.createManual({
       title: req.body.title, note: req.body.note, link: req.body.link,
       assigneeId: UUID_RE.test(req.body.assignee_id || '') ? req.body.assignee_id : null,
+      portal: (await tasks.portals()).some((p) => p.domain === req.body.portal) ? req.body.portal : null,
     }, req.session.admin.id);
     res.redirect('/admin/aufgaben?ok=Aufgabe+angelegt');
   } catch (err) {
