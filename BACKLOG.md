@@ -13,7 +13,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 
 | Thema | Status | Stand |
 |---|---|---|
-| [B-33 Zieldestinationen und Regionsgruppen](#b-33-zieldestinationen-und-regionsgruppen) | 🔧 gebaut, Deploy offen | 08.12. |
+| [B-33 Zieldestinationen und Regionsgruppen](#b-33-zieldestinationen-und-regionsgruppen) | ✅ live, Folgeschritte offen | 08.12. |
 | [B-50–B-56 Rechtliches, Gewerbe, Steuern](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) | 🔧 offen (B-50 P0) | 22.11. |
 | [B-92 Booking.com über CJ](#b-92-bookingcom-über-cj) | ✅ live, Links je Hotel offen | 28.11. |
 | [B-91 Camp-Bereich neu planen](#b-91-camp-bereich-neu-planen) | ⏸ zurückgestellt, Bestandsaufnahme da | 23.11. |
@@ -68,7 +68,7 @@ Neue Themen: Überschrift `### B-NN Titel`, darunter `*Stand: …*`, und hier (L
 | B-32 | Seite „25-m-Becken Mallorca“, FAQ „Wo ist es im Januar–März warm?“, Ratgeber-Übersicht /ratgeber | P1 | Dev | M | Z1 | B-18 | 🔧 teilweise | `/region/mallorca/hotels-mit-25-m-becken` live seit 13.11.; **offen:** FAQ „warm im Jan–März“ (nicht auf /trainingsregionen), `/ratgeber` (404, erst ab 2 Ratgebern), Block „Beliebte Themen“. „70.3 Mallorca“ entfällt (21.11.). Prompt `docs/prompts/b-32-becken-seite-ratgeber.md` |
 | B-45 | Titel und H1 für die A-Keywords (+ Nachzügler aus B-17) | P1 | Dev | S | Z1 | B-18 | ✅ erledigt | [B-45/B-32](#b-45-und-b-32-seo-titel-und-saisonseiten) |
 | B-46 | Indexierung bereinigen | P1 | Dev + Daniel | S | Z1 | B-17 | ✅ erledigt 22.11. | Rest (Texte) in B-31; [B-46](#b-46-indexierung-bereinigen) |
-| B-33 | Zieldestinationen auf 10–20 Hotels | P1 | Dev + Daniel | L | Z1 | – | 🔧 gebaut, Deploy offen | Neu gefasst 08.12.: 5 Ziele Mallorca 21, Kanaren 19, Spanien Festland 15, Italien 20, Österreich 12 (live) – alle ≥ 10. Regionsgruppen + Toskana (Migration 141); [B-33](#b-33-zieldestinationen-und-regionsgruppen) |
+| B-33 | Zieldestinationen auf 10–20 Hotels | P1 | Dev + Daniel | L | Z1 | – | ✅ live seit 08.12. (Folgeschritte offen) | Neu gefasst 08.12.: 5 Ziele Mallorca 21, Kanaren 19, Spanien Festland 15, Italien 20, Österreich 12 (live) – alle ≥ 10. Regionsgruppen + Toskana (Migration 141); [B-33](#b-33-zieldestinationen-und-regionsgruppen) |
 | B-44 | Option C (Belegpflicht, „Herkunft“); Altwerte nachtragen | P1 | Dev + Daniel | L | Z3 | B-10 | ✅ live 08.11. | **offen:** Altwerte mit „Beleg fehlt“ nach und nach |
 | B-20 | 99 geparkte Import-Hotels in Etappen prüfen | P2 | Daniel | S | Z3 | E-04 | ⏳ in Arbeit | ca. 0,16 $ je Hotel; 29.11.: alle 47 hängenden Meldungen gestartet, 44 wieder angehalten (KI-Limit bis 01.12.) – ab 01.12. alle 47 neu starten (`scripts/rerun-auto-check.js`), auch Titanic Deluxe, Sentido Zeynep, Hotel am Vitalpark (ohne KI gelaufen) |
 | B-21 | Farbvorschlag und Fotoauswahl (Unsplash-Regionsfotos) | P2 | Daniel | S | Z1 | – | 🔧 offen |  |
@@ -96,7 +96,7 @@ Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Fa
 [↑ Übersicht](#übersicht)
 
 ### B-33 Zieldestinationen und Regionsgruppen
-*Stand: 08.12.2026, gebaut (Migrationen 141, 142), Deploy offen*
+*Stand: 08.12.2026, live (Migrationen 141, 142, Commits 1dc5940, 8890c95, e8e5fb8)*
 
 **Entscheidung 08.12. (Daniel):** Nicht jede Insel/Region braucht 10–20 Hotels. M1-Ziele sind fünf Destinationen:
 **Kanaren** (eine Gruppe), **Mallorca**, **Spanien Festland**, **Italien**, **Österreich**. Inseln und Unterregionen bleiben als eigene Seiten
@@ -125,8 +125,13 @@ Bestand 08.12. (Admin, Triathlon-Ranking, live mit Koordinaten nachgerechnet):
 - Neue Region **Toskana** (43,00 / 10,95, 75 km, 4 Hotels). **Gardasee** 35 → 37 km (Campeggio Arco lag mit 35,0 km knapp außerhalb).
 - Tests: `test/seo.test.js` (Gruppen, Land ohne …, zweites Land Italien, genaueste Region, Kreisschutz).
 
-**Nach dem Deploy:** `npm run migrate`; Admin → Regionen → Toskana und Girona & Costa Brava „Aktualisieren“ (Klima, Wasser, Radrevier) bzw. „Fehlende Daten berechnen“;
-`/region/kanaren`, `/region/spanien-festland`, `/region/toskana`, `/land/spanien`, eine Hotelseite auf Lanzarote (Brotkrumen) prüfen.
+**Deploy 08.12.:** Migrationen 141 und 142 eingespielt, Tests auf dem Server 487/487 (5 ohne DB übersprungen), `pm2 reload`, `/healthz` 200.
+Live geprüft: `/region/kanaren` (19 Hotels, Inseln als Unterregionen), `/region/spanien-festland` (15, Girona & Costa Brava 9, Costa Blanca 4),
+`/region/toskana` (4), `/region/girona` (9), `/land/spanien` (Mallorca, Kanaren, Spanien Festland), `/land/italien` (Gardasee, Toskana),
+`/land/oesterreich`; Brotkrumen Club La Santa (… › Kanaren › Lanzarote) und Bernat II (… › Spanien Festland › Girona & Costa Brava);
+alle drei neuen Seiten indexierbar und in der Sitemap. Regionsdaten Girona neu (Klimapunkt jetzt Lage der Hotels, Tossa de Mar).
+Toskana: Klima (Piombino, Lage der Hotels), Wasser (6 Küstenpunkte), Wind Grosseto, Radrevier 5,0 von 6 – im dritten Anlauf; vorher überlastete Overpass-Server, dabei Fehler gefunden und behoben:
+Spiegel-Server antworten mit Status 200 und HTML, das brach die Wiederholung ab (`geo.overpass`, Test `test/overpass-retry.test.js`).
 Hinweis: Hotels der Toskana und Campeggio Arco bekommen beim nächsten Geo-Lauf das Radrevier der Region statt der Rasterkachel – ihr Wert
 „Radrevier“ kann sich ändern.
 
@@ -848,7 +853,7 @@ Live seit 13.11. (Migration 115, Commit e074e83), im Quelltext abgenommen: Title
   Hotel in Can Picafort (Carrer de la Saladina, 39.76078, 3.15123). Im Admin unter Stammdaten ändern (zieht Klima und Umgebung nach);
   danach die schon vorhandenen Geo-Werte (Strand, Becken, Bahn, Flughafen) prüfen – vorhandene Werte überschreibt der Nachlauf nicht.
 - **B-46 nach Deploy:** `node scripts/find-duplicates.js` auf dem Server laufen lassen, Liste prüfen (Sitemap am 21.11. eingereicht).
-- **KI-Schlüssel läuft am ca. 08.12.2026 ab** (am 08.11. mit 30 Tagen Laufzeit neu angelegt, der alte lief am 07.11. ab und legte Auto-Prüfung, Texte und KI-Mails still). Vorher neuen Schlüssel ohne Ablauf anlegen und setzen.
+- **KI-Schlüssel läuft am ca. 08.12.2026 ab** (am 08.11. mit 30 Tagen Laufzeit neu angelegt, der alte lief am 07.11. ab und legte Auto-Prüfung, Texte und KI-Mails still). Vorher neuen Schlüssel ohne Ablauf anlegen und setzen. **08.12. abends geprüft: noch gültig** (Testaufruf ok, letzter Lauf 07.12. 22:06) – heute erneuern: in `/var/www/tri-hotel/.env` `LLM_API_KEY` ersetzen, dann `pm2 reload tri-hotel --update-env`.
 - **Hybrid-Camp-Anbieter freigeben** (Reiseathleten, Titan Fitness Camp Algarve, BlackBOX Tenerife, UF Bootcamp – am 01.11. neu
   geprüft; UF Bootcamp rot: allgemeine Fitness-Retreats, eher ablehnen). Für diese vier legt die Prüfung keine Hotel-Meldungen an.
 - **8 Reiseathleten-Hotels** im Fitness-Racing-Ranking (Aurora Sol, Vilamar, H10 Casa del Mar, Reverence Life, Iberostar Jardín del
