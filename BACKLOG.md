@@ -337,7 +337,9 @@ Weiche oben („Ich will mich einem Camp anschließen“ → `#anbieter` · „W
 mit Abschluss „Unsicher, welches Camp passt?“ → Sammelanfrage, dann „Vereinscamp planen“ (3 Schritte Region → Hotel → Gruppenanfrage,
 Gruppenreise-Checkliste, Knöpfe), danach der Ratgeber unverändert; „Fünf Arten“ jetzt mit 5. Karte; FAQ in zwei Gruppen (`faq[].group = "verein"`,
 5 neue Vereinsfragen, Texte von Daniel noch zu prüfen); Title/H1/Meta für beide Zielgruppen; Knopf „Anfragen“ auf Karten nur bei `lead_active`
-(wie Hotelseite, Hinweis unter der Liste). **Offen aus dem Review:**
+(wie Hotelseite, Hinweis unter der Liste). **Deploy 08.12.:** Tests auf dem Server 482/482 (5 ohne DB übersprungen), `pm2 reload`, `/healthz` 200,
+live geprüft (Weiche, 22 Anbieter, FAQPage mit 16 Fragen, Meta-Markencheck 0 Funde). Auf dem Server ist `package-lock.json` lokal geändert (schon vorher, nicht angefasst).
+**Offen aus dem Review:**
 - Zwei Regions-Vokabulare: `camp_providers.regions` (Kanaren, Alpen …) ≠ Site-Regionen (Lanzarote, Spanien Festland …). Regionsseiten zählen
   Camps per exaktem Namen (`routes/public.js` `regionCamps`, `region-guide.js`), Sammelanfrage (`scoreProvider`) schließt bei Zielen ohne
   Namenstreffer alle Anbieter aus (z. B. Spanien Festland, Toskana, Zypern, Kreta) → „kein Anbieter“ ohne Hotel-Alternative.
