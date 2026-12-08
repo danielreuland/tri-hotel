@@ -330,6 +330,20 @@ Grundlage: Search-Console-Drilldown 18.11. Viele der gemeldeten Regionen/Länder
 ### B-91 Camp-Bereich neu planen
 *Stand: 23.11.2026 – zurückgestellt (Daniel): „Das Thema ist durchaus etwas größer“, Planung gemeinsam in einer eigenen Sitzung, wenn Zeit ist. Noch keine Umsetzung.*
 
+**Schritt 1 umgesetzt (08.12., Daniel: Variante A freigegeben): `/trainingscamp` mit Weiche nach Zielgruppe.**
+Review 08.12.: Die Seite war Ratgeber zuerst; die Anbieterliste begann am Handy erst nach ~10.800 px, der Vereinsblock hatte keinen eigenen Knopf,
+die Gruppenanfrage (`?gruppe=1`) war nur von Hotelseiten verlinkt. Neu (`trainingscamp.ejs/.json`, `_camp-providers.ejs`, `style.css`):
+Weiche oben („Ich will mich einem Camp anschließen“ → `#anbieter` · „Wir planen ein Camp als Verein“ → `#vereine`), danach Anbieterliste
+mit Abschluss „Unsicher, welches Camp passt?“ → Sammelanfrage, dann „Vereinscamp planen“ (3 Schritte Region → Hotel → Gruppenanfrage,
+Gruppenreise-Checkliste, Knöpfe), danach der Ratgeber unverändert; „Fünf Arten“ jetzt mit 5. Karte; FAQ in zwei Gruppen (`faq[].group = "verein"`,
+5 neue Vereinsfragen, Texte von Daniel noch zu prüfen); Title/H1/Meta für beide Zielgruppen; Knopf „Anfragen“ auf Karten nur bei `lead_active`
+(wie Hotelseite, Hinweis unter der Liste). **Offen aus dem Review:**
+- Zwei Regions-Vokabulare: `camp_providers.regions` (Kanaren, Alpen …) ≠ Site-Regionen (Lanzarote, Spanien Festland …). Regionsseiten zählen
+  Camps per exaktem Namen (`routes/public.js` `regionCamps`, `region-guide.js`), Sammelanfrage (`scoreProvider`) schließt bei Zielen ohne
+  Namenstreffer alle Anbieter aus (z. B. Spanien Festland, Toskana, Zypern, Kreta) → „kein Anbieter“ ohne Hotel-Alternative.
+- Filter Monat/Niveau/Preis in der Anbieterliste (Felder `match_months`, `match_levels`, `price_min` vorhanden, aber dünn gepflegt).
+- Gruppenanfrage an mehrere Hotels (heute nur ein Hotel von dessen Seite), Gruppenmerkmale im Hotel-Ranking; `ItemList`-Daten; ggf. `/trainingscamp/verein`.
+
 **Rahmen von Daniel (23.11.):** Den Camp-Bereich gibt es auf tri-hotel.de **und** auf der Hybrid-Site (heute fitnessracing-hotel.de).
 Zwei Richtungen: (1) **Anbieter von Camps** (Verzeichnis, Profile, Anfragen an Anbieter) und (2) **Camp-Anfragen von Vereinen und
 Gruppen**. Offen und erst in der gemeinsamen Planung zu klären: Hauptziel (SEO, Anfragen, Einnahmen), Rolle der Anbieter

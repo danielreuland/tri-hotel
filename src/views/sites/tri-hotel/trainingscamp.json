@@ -1,9 +1,9 @@
 {
-  "title": "Triathlon-Camps {saison}: Anbieter und Termine",
-  "h1": "Triathlon-Camps mit Trainerbetreuung",
-  "description": "Lohnt sich ein Triathlon-Trainingslager? Beste Zeit, Checkliste, Kosten und {anbieter} Camp-Anbieter neutral im Vergleich – mit Preisen und Hotels.",
+  "title": "Triathlon-Camps {saison}: mitfahren oder Vereinscamp planen",
+  "h1": "Triathlon-Camps für dich und deinen Verein",
+  "description": "Triathlon-Trainingslager {saison}: {anbieter} Camp-Anbieter neutral im Vergleich – für Einzelne und Vereine. Mit Preisen, Hotels, Checkliste und Gruppenanfrage.",
   "breadcrumb": "Trainingslager",
-  "og": { "eyebrow": "Ratgeber Trainingslager", "title": "Triathlon-Trainingslager: welches Camp passt zu dir?", "subtitle": "{anbieter} Camp-Anbieter neutral im Vergleich" },
+  "og": { "eyebrow": "Trainingslager Triathlon", "title": "Camp finden oder Vereinscamp planen", "subtitle": "{anbieter} Camp-Anbieter neutral im Vergleich" },
   "faq": [
     {
       "q": "Was kostet ein Triathlon-Trainingslager?",
@@ -50,6 +50,33 @@
     {
       "q": "Was passiert, wenn ich absagen muss?",
       "a": "Bei einer Pauschalreise kannst du vor Reisebeginn jederzeit zurücktreten; der Veranstalter darf dafür eine angemessene Entschädigung verlangen, meist gestaffelt nach dem Zeitpunkt. Bei einzeln gebuchten Camps gelten die Stornobedingungen des Anbieters. Eine Reiserücktrittsversicherung übernimmt die Kosten etwa bei Krankheit oder Verletzung; prüfe dabei, ob Sportverletzungen eingeschlossen sind."
+    },
+    {
+      "group": "verein",
+      "q": "Ab wie vielen Personen lohnt sich ein eigenes Vereinscamp?",
+      "a": "Gruppenreise-Anbieter organisieren eigene Vereinscamps meist ab etwa 10 Personen. Kleinere Gruppen schließen sich oft gemeinsam einem offenen Camp an oder buchen Hotel und Bahnzeiten selbst."
+    },
+    {
+      "group": "verein",
+      "q": "Wie früh sollte ein Verein das Trainingslager planen?",
+      "a": "Für Ostern und das Frühjahr am besten schon im Herbst davor. Zimmerkontingente, Poolbahnen und Leihräder für eine ganze Gruppe sind früher vergeben als einzelne Plätze in einem offenen Camp."
+    },
+    {
+      "group": "verein",
+      "q": "Brauchen wir einen eigenen Trainer?",
+      "a": "Nein. Ihr könnt mit eigenem Trainer reisen und nur die Organisation buchen oder ein Camp mit Trainern des Anbieters wählen. In der Gruppenanfrage gebt ihr an, ob eigene Trainer dabei sind und ob ihr ein Camp nur für eure Gruppe wollt.",
+      "link": { "href": "/trainingscamp/angebote?gruppe=1", "text": "Gruppenanfrage starten" }
+    },
+    {
+      "group": "verein",
+      "q": "Kann jedes Mitglied einzeln zahlen?",
+      "a": "Das hängt vom Anbieter ab. Viele Gruppenreise-Anbieter stellen Einzelrechnungen pro Mitglied aus, andere rechnen mit dem Verein ab. In der Gruppenanfrage könnt ihr „Rechnung an den Verein“ ankreuzen."
+    },
+    {
+      "group": "verein",
+      "q": "Können wir ein Hotel direkt anfragen?",
+      "a": "Ja, wenn das Hotel einen Kontakt hinterlegt hat: Auf seiner Hotelseite steht dann der Knopf „Trainingslager anfragen“. Die Gruppenanfrage auf dieser Seite geht an passende Camp- und Gruppenreise-Anbieter.",
+      "link": { "href": "/hotels", "text": "Hotels vergleichen" }
     }
   ]
 }

@@ -43,9 +43,11 @@
       <% if (price) { %><p class="camp-price"><strong><%= price.price %></strong> <span class="muted">· <%= price.label %>, <%= price.duration %></span></p><% } %>
       <p class="camp-actions">
         <a href="/trainingscamp/anbieter/<%= p.slug %>">Profil &amp; Hotels</a>
+        <%# Anfrage über tri-hotel.de nur, wo der Anbieter Anfragen annimmt (lead_active) – wie auf der Hotelseite; Reihenfolge bleibt alphabetisch %>
+        <% if (p.lead_active) { %><a class="btn small" href="/trainingscamp/anbieter/<%= p.slug %>#anfrage" data-goal="Camp-Anfrage-Start" data-goal-prop-anbieter="<%= p.name %>" data-goal-prop-quelle="liste">Anfragen</a><% } %>
         <a class="btn small secondary" href="/go/camp/<%= p.slug %>" data-count="/go/camp/<%= p.slug %>/klick" target="_blank" rel="<%= p.partner ? 'sponsored nofollow noopener' : 'nofollow noopener' %>" data-goal="Camp-Anbieter" data-goal-prop-anbieter="<%= p.name %>" data-goal-prop-quelle="liste">Zum Anbieter ↗</a>
       </p>
     </article>
   <% }) %>
 </div>
-<p class="muted"><small>Alphabetisch sortiert. Anbieter zahlen nicht für ihre Aufnahme; Partnerschaften sind als „Anzeige“ gekennzeichnet und ändern weder Reihenfolge noch Darstellung. ✓ = angeboten, – = nicht angeboten, ? = auf der Website nicht erkennbar. Angaben ohne Gewähr, Stand siehe Profil. <a href="/trainingscamp/fuer-anbieter">Du bist Anbieter?</a></small></p>
+<p class="muted"><small>Alphabetisch sortiert. Anbieter zahlen nicht für ihre Aufnahme; Partnerschaften sind als „Anzeige“ gekennzeichnet und ändern weder Reihenfolge noch Darstellung. „Anfragen“ steht bei Anbietern, die Anfragen über tri-hotel.de annehmen; einige zahlen uns dafür eine Vergütung, auf die Reihenfolge hat das keinen Einfluss. ✓ = angeboten, – = nicht angeboten, ? = auf der Website nicht erkennbar. Angaben ohne Gewähr, Stand siehe Profil. <a href="/trainingscamp/fuer-anbieter">Du bist Anbieter?</a></small></p>

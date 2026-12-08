@@ -441,6 +441,21 @@ pre.json { white-space: pre-wrap; font-size: .8rem; color: var(--muted); margin:
 .guide-prices > div { background: var(--header-bg); padding: 18px; display: grid; gap: 2px; }
 .guide-prices strong { font-family: "Bebas Neue", sans-serif; font-weight: 400; font-size: 2rem; letter-spacing: .02em; }
 .guide-prices span { font-size: .9rem; opacity: .85; }
+/* Weiche nach Zielgruppe (Einzelne / Vereine), Abschluss der Anbieterliste, Planungsschritte für Vereine */
+.camp-paths { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); margin-top: 22px; }
+.camp-path { display: flex; flex-direction: column; border-top: 4px solid var(--cta); }
+.camp-path h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: .1em 0 .3em; }
+.camp-path p { margin: 0 0 12px; }
+.camp-path-actions { margin-top: auto !important; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+@media (max-width: 560px) { .camp-path .camp-path-text { display: none; } .camp-paths { gap: 12px; } } /* Handy: beide Wege im ersten Bildschirm */
+.camp-next { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-top: 20px; background: var(--accent-soft); border-color: transparent; }
+.camp-next h3 { margin: 0 0 4px; }
+.camp-next p { margin: 0; max-width: 62ch; }
+.camp-steps { list-style: none; padding: 0; }
+.camp-steps .card { position: relative; }
+.camp-steps h3 { margin-top: 0; }
+.camp-steps .step-no { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--cta); color: var(--cta-text); font-weight: 800; margin-bottom: 8px; }
+.faq-group { margin: 24px 0 8px; }
 .faq { border-top: 1px solid var(--border); }
 .faq details { border-bottom: 1px solid var(--border); padding: 14px 0; }
 .faq summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; }

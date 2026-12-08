@@ -3,21 +3,92 @@
    var region = function (slug, name) { return '<a href="/region/' + slug + '">' + name + '</a>'; }; %>
 
 <section class="guide-hero">
-  <p class="eyebrow">Ratgeber Trainingslager</p>
+  <p class="eyebrow">Trainingslager Triathlon</p>
   <h1 class="hero-title"><%= heading %></h1>
-  <p class="hero-text">Eine Woche nur Schwimmen, Radfahren, Laufen, Essen und Schlafen. Hier erfährst du, was ein Trainingslager bringt, wann es in deine Saison passt, was es kostet und worauf du bei Anbieter, Hotel und Preis achten solltest.</p>
-  <div class="hero-actions">
-    <a class="btn large cta" href="/trainingscamp/angebote" data-goal="Camp-Sammelanfrage-Start">Lass dir Angebote schicken</a>
-    <a class="btn large secondary" href="#anbieter">Camp-Anbieter vergleichen</a>
-    <a class="btn large secondary" href="#checkliste">Zur Checkliste</a>
+  <p class="hero-text">Eine Woche nur Schwimmen, Radfahren, Laufen, Essen und Schlafen. Du willst dich einem Camp anschließen oder mit deinem Verein selbst eines planen? Wähle deinen Weg.</p>
+  <%# Weiche nach Zielgruppe (B-91): Einzelpersonen → Anbieterliste, Vereine/Gruppen → Planung mit Hotel und Gruppenanfrage %>
+  <div class="camp-paths">
+    <article class="card camp-path">
+      <p class="eyebrow">Allein, zu zweit, mit Freunden</p>
+      <h2>Ich will mich einem Camp anschließen</h2>
+      <p class="camp-path-text">Camp-Anbieter nach Region, Camp-Typ und Merkmalen vergleichen, mit Preisen und Hotels. Oder eine Anfrage an bis zu fünf passende Anbieter schicken.</p>
+      <p class="camp-path-actions"><a class="btn large cta" href="#anbieter" data-goal="Camp-Weiche" data-goal-prop-weg="einzeln">Camps finden</a>
+        <a href="/trainingscamp/angebote" data-goal="Camp-Sammelanfrage-Start">Angebote schicken lassen →</a></p>
+    </article>
+    <article class="card camp-path">
+      <p class="eyebrow">Verein, Trainingsgruppe, Team</p>
+      <h2>Wir planen ein Camp als Verein</h2>
+      <p class="camp-path-text">Region und Monat wählen, ein Hotel finden, das für Gruppen funktioniert, und Gruppenangebote einholen, mit eigenem Trainer oder mit Betreuung vor Ort.</p>
+      <p class="camp-path-actions"><a class="btn large cta" href="#vereine" data-goal="Camp-Weiche" data-goal-prop-weg="verein">Vereinscamp planen</a>
+        <a href="/trainingscamp/angebote?gruppe=1" data-goal="Vereinscamp-Anfrage" data-goal-prop-quelle="weiche">Gruppenangebote anfragen →</a></p>
+    </article>
   </div>
   <nav class="guide-toc" aria-label="Inhalt">
-    <a href="#warum">Warum</a><a href="#wann">Beste Zeit</a><a href="#checkliste">Checkliste</a><a href="#camp-typen">Camp-Typen</a><a href="#vereine">Für Vereine</a><a href="#kosten">Kosten</a><a href="#anbieter">Anbieter</a><a href="#faq">FAQ</a>
+    <a href="#anbieter">Camps finden</a><a href="#vereine">Vereinscamp planen</a><a href="#warum">Warum</a><a href="#wann">Beste Zeit</a><a href="#checkliste">Checkliste</a><a href="#camp-typen">Camp-Typen</a><a href="#kosten">Kosten</a><a href="#faq">FAQ</a>
   </nav>
 </section>
 
+<section id="anbieter" class="guide-section">
+  <p class="eyebrow">Camp finden · für Einzelne</p>
+  <h2>Triathlon-Camps zum Anschließen im Vergleich</h2>
+  <p class="lead">Wer bietet was, mit Hotel, mit Flug, für Einsteiger, für Frauen oder Familien? Neutral gelistet, ohne bezahlte Platzierungen.</p>
+  <%- include('../../public/_camp-providers') %>
+  <div class="card camp-next">
+    <div>
+      <h3>Unsicher, welches Camp passt?</h3>
+      <p>Beschreib kurz Zeitraum, Ziel und Niveau. Wir schlagen dir passende Anbieter vor, sortiert nur nach Passung, und leiten deine Anfrage an bis zu fünf weiter. Kostenlos und unverbindlich.</p>
+    </div>
+    <a class="btn cta" href="/trainingscamp/angebote" data-goal="Camp-Sammelanfrage-Start" data-goal-prop-quelle="liste">Angebote schicken lassen</a>
+  </div>
+</section>
+
+<section id="vereine" class="guide-band">
+  <div class="guide-band-inner">
+    <p class="eyebrow">Vereinscamp planen · für Vereine und Gruppen</p>
+    <h2>Vereinscamp planen: Hotel finden, Angebote einholen</h2>
+    <p class="lead">Ihr bringt die Gruppe und oft den eigenen Trainer mit. Entscheidend sind dann ein Hotel, das Zimmer, Poolbahnen und Radraum für alle hat, und ein Anbieter, der den Rest organisiert.</p>
+    <ol class="guide-cards camp-steps">
+      <li class="card"><span class="step-no">1</span><h3>Region und Monat wählen</h3><p>Wo ist es im geplanten Monat warm genug, wie weit ist der Flug, wie gut sind Radstrecken und Becken?</p>
+        <p><a href="/trainingsregionen">Trainingsregionen vergleichen →</a></p></li>
+      <li class="card"><span class="step-no">2</span><h3>Hotel für die Gruppe finden</h3><p>Pool, Radkeller, Sportlerküche: Im Hotel-Ranking ist jedes Hotel nach nachvollziehbaren Fakten bewertet, mit Quelle je Wert.</p>
+        <p><a href="<%= locals.listPath || '/' %>">Hotels nach TriScore vergleichen →</a></p></li>
+      <li class="card"><span class="step-no">3</span><h3>Gruppenangebote einholen</h3><p>Eine Anfrage mit Gruppengröße, Zimmern und Wünschen geht an bis zu fünf passende Camp- und Gruppenreise-Anbieter. Hat ein Hotel einen Kontakt hinterlegt, könnt ihr es auf seiner Seite auch direkt anfragen.</p>
+        <p><a href="/trainingscamp/angebote?gruppe=1" data-goal="Vereinscamp-Anfrage" data-goal-prop-quelle="schritte">Gruppenanfrage starten →</a></p></li>
+    </ol>
+
+    <div class="guide-clubs">
+      <div>
+        <p class="eyebrow">Gruppenreise-Anbieter</p>
+        <h3>Ihr bringt die Gruppe mit, der Anbieter organisiert den Rest</h3>
+        <p>Ein Gruppenreise-Anbieter bucht Unterkunft, Poolzeiten und Transfer passend für euren Verein. Das Training leitet euer eigener Trainer, auf Wunsch mit Rad-Guides vor Ort. Ihr müsst nur noch anreisen.</p>
+        <p><strong>Geeignet für:</strong> Vereine, Trainingsgruppen, Lauftreffs und Firmenteams ab etwa 10 Personen</p>
+        <p class="muted">Beispiele: <%- link('pro-trainingtours', 'PRO.TrainingTours') %>, <%- link('t3-training', 'T3 Training (Gruppen &amp; Vereine)') %>, <%- link('club-la-santa', 'Club La Santa (Gruppenreisen)') %></p>
+        <p class="hero-actions" style="margin-top:18px">
+          <a class="btn cta" href="/trainingscamp/angebote?gruppe=1" data-goal="Vereinscamp-Anfrage" data-goal-prop-quelle="vereine">Gruppenangebote anfragen</a>
+          <a class="btn secondary" href="<%= locals.listPath || '/' %>">Hotels für unser Camp vergleichen</a>
+        </p>
+      </div>
+      <div class="card">
+        <h4>Daran erkennt ihr einen guten Gruppenreise-Anbieter</h4>
+        <ul>
+          <li>Er kennt das Hotel aus eigener Erfahrung und hält ein festes Zimmerkontingent.</li>
+          <li>Poolbahnen werden für eure Gruppe zu festen Zeiten reserviert.</li>
+          <li>Transfer für Personen und Räder vom Flughafen ist organisiert.</li>
+          <li>Abschließbarer Radraum und Leihräder in passender Anzahl und Größe sind reserviert.</li>
+          <li>Laufbahn, Kraftraum und Freiwasser-Spots sind geklärt, mit Zeiten.</li>
+          <li>Verpflegung passt zum Training: frühes Frühstück, Snack nach der Ausfahrt, flexibles Abendessen.</li>
+          <li>Rad-Guides oder Ortskenntnis sind buchbar, falls euer Trainer die Region nicht kennt.</li>
+          <li>Es gibt einen festen Ansprechpartner vor Ort und einen Notfallkontakt.</li>
+          <li>Gebucht wird als Pauschalreise mit Sicherungsschein, mit Einzelrechnung pro Mitglied.</li>
+          <li>Freiplätze für Trainer und Betreuer sowie Stornofristen sind vorab vereinbart.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="warum" class="guide-section">
-  <p class="eyebrow">Warum ein Trainingslager?</p>
+  <p class="eyebrow">Ratgeber · Warum ein Trainingslager?</p>
   <h2>Was du in einer Woche Trainingslager schaffst, dauert zu Hause einen Monat</h2>
   <p class="lead">Im Trainingslager fallen Arbeit, Familie und Wetter als Ausreden weg. Du trainierst mehr, gezielter und mit jemandem, der dir zuschaut.</p>
   <div class="guide-cards">
@@ -98,36 +169,12 @@
         <p><strong>Geeignet für:</strong> beste Anlagen, flexible Planung</p><p class="muted">Beispiele: <%- link('club-la-santa', 'Club La Santa') %> (Unterkunft im Resort Pflicht), <%- link('t3-training', 'Tenerife Top Training (T3)') %> (auch ohne Hotel), das Sportresort <a href="/hotel/playitas-hotel-las-playitas">Playitas</a> auf Fuerteventura</p></article>
       <article class="card"><h3>Spezial-Camp</h3><p>Für eine Zielgruppe: nur Frauen, Einsteiger, Familien, Ü50 oder eine Community.</p>
         <p><strong>Geeignet für:</strong> den Einstieg ohne Leistungsdruck</p><p class="muted">Beispiele: <%- link('sportingwomen', 'sportingWOMEN') %>, <%- link('plattfuss-podcast', 'Plattfuss Podcast') %></p></article>
-    </div>
-
-    <div id="vereine" class="guide-clubs">
-      <div>
-        <p class="eyebrow">Vereins- und Gruppenreise</p>
-        <h2>Trainingslager für Vereine und Gruppen</h2>
-        <p><strong>Ihr bringt die Gruppe mit, der Anbieter organisiert den Rest.</strong></p>
-        <p>Ein Gruppenreise-Anbieter bucht Unterkunft, Poolzeiten und Transfer passend für euren Verein. Das Training leitet euer eigener Trainer, auf Wunsch mit Rad-Guides vor Ort. Ihr müsst nur noch anreisen.</p>
-        <p><strong>Geeignet für:</strong> Vereine, Trainingsgruppen, Lauftreffs und Firmenteams ab etwa 10 Personen</p>
-        <p class="muted">Beispiele: <%- link('pro-trainingtours', 'PRO.TrainingTours') %>, <%- link('t3-training', 'T3 Training (Gruppen &amp; Vereine)') %>, <%- link('club-la-santa', 'Club La Santa (Gruppenreisen)') %></p>
-      </div>
-      <div class="card">
-        <h4>Daran erkennt ihr einen guten Gruppenreise-Anbieter</h4>
-        <ul>
-          <li>Er kennt das Hotel aus eigener Erfahrung und hält ein festes Zimmerkontingent.</li>
-          <li>Poolbahnen werden für eure Gruppe zu festen Zeiten reserviert.</li>
-          <li>Transfer für Personen und Räder vom Flughafen ist organisiert.</li>
-          <li>Abschließbarer Radraum und Leihräder in passender Anzahl und Größe sind reserviert.</li>
-          <li>Laufbahn, Kraftraum und Freiwasser-Spots sind geklärt, mit Zeiten.</li>
-          <li>Verpflegung passt zum Training: frühes Frühstück, Snack nach der Ausfahrt, flexibles Abendessen.</li>
-          <li>Rad-Guides oder Ortskenntnis sind buchbar, falls euer Trainer die Region nicht kennt.</li>
-          <li>Es gibt einen festen Ansprechpartner vor Ort und einen Notfallkontakt.</li>
-          <li>Gebucht wird als Pauschalreise mit Sicherungsschein, mit Einzelrechnung pro Mitglied.</li>
-          <li>Freiplätze für Trainer und Betreuer sowie Stornofristen sind vorab vereinbart.</li>
-        </ul>
-      </div>
+      <article class="card"><h3>Vereins- und Gruppenreise</h3><p>Ihr bringt die Gruppe und oft den eigenen Trainer mit, der Anbieter organisiert Hotel, Poolzeiten und Transfer.</p>
+        <p><strong>Geeignet für:</strong> Vereine und Trainingsgruppen ab etwa 10 Personen</p><p class="muted"><a href="#vereine">Vereinscamp planen →</a></p></article>
     </div>
 
     <h2 id="kosten" style="margin-top:28px">Was kostet ein Triathlon-Trainingslager?</h2>
-    <p>Der Preis hängt vor allem davon ab, was du buchst: nur das Training, Training mit Hotel oder eine Pauschalreise mit Flug. Dazu kommen je nach Angebot Leihrad, Radtransport im Flugzeug und Transfers. Die Preise der einzelnen Anbieter findest du unten im Vergleich.</p>
+    <p>Der Preis hängt vor allem davon ab, was du buchst: nur das Training, Training mit Hotel oder eine Pauschalreise mit Flug. Dazu kommen je nach Angebot Leihrad, Radtransport im Flugzeug und Transfers. Die Preise der einzelnen Anbieter findest du <a href="#anbieter">im Vergleich</a>.</p>
     <div class="guide-prices">
       <div><span>Nur Campgebühr</span><strong>200–450 €</strong><span>pro Woche, Hotel und Anreise extra</span></div>
       <div><span>Camp mit Hotel und Halbpension</span><strong>720–1.050 €</strong><span>pro Woche, ohne Flug</span></div>
@@ -137,27 +184,28 @@
   </div>
 </section>
 
-<section id="anbieter" class="guide-section">
-  <p class="eyebrow">Camp-Anbieter</p>
-  <h2>Trainingslager-Anbieter im Vergleich</h2>
-  <p class="lead">Wer bietet was – mit Hotel, mit Flug, für Einsteiger, für Frauen oder Familien? Neutral gelistet, ohne bezahlte Platzierungen.</p>
-  <%- include('../../public/_camp-providers') %>
-</section>
-
 <section id="faq" class="guide-section narrow">
   <h2>Häufige Fragen zum Trainingslager</h2>
-  <div class="faq">
-    <% faq.forEach(function (f) { %><details><summary><%= f.q %></summary><p><%= f.a %><% if (f.link && /^(#|\/)/.test(f.link.href)) { %> <a href="<%= f.link.href %>"><%= f.link.text %> →</a><% } %></p></details><% }) %>
-  </div>
+  <%# FAQ-Gruppen aus trainingscamp.json (group: "verein"), ohne Gruppe = Fragen von Teilnehmenden %>
+  <% var faqGroups = [{ key: null, title: 'Wenn du dich einem Camp anschließt' }, { key: 'verein', title: 'Wenn ihr als Verein oder Gruppe plant' }]; %>
+  <% faqGroups.forEach(function (g) { var items = faq.filter(function (f) { return (f.group || null) === g.key; }); if (!items.length) return; %>
+    <h3 class="faq-group"><%= g.title %></h3>
+    <div class="faq">
+      <% items.forEach(function (f) { %><details><summary><%= f.q %></summary><p><%= f.a %><% if (f.link && /^(#|\/)/.test(f.link.href)) { %> <a href="<%= f.link.href %>"><%= f.link.text %> →</a><% } %></p></details><% }) %>
+    </div>
+  <% }) %>
 </section>
 
 <section class="cta-band">
   <div class="wrap">
     <div>
-      <h2>Finde das Hotel, in dem dein Camp stattfindet</h2>
-      <p>Neutral bewertet: Pool, Radstrecken, Sportlerküche – und welche Camp-Anbieter dort trainieren.</p>
+      <h2>Camp finden oder Vereinscamp planen</h2>
+      <p>Neutral verglichen: Camp-Anbieter ohne bezahlte Platzierungen, Hotels nach Pool, Radstrecken und Sportlerküche.</p>
     </div>
-    <a class="btn large cta" href="<%= locals.listPath || '/' %>">Zum Hotel-Ranking</a>
+    <p class="hero-actions" style="margin:0">
+      <a class="btn large cta" href="#anbieter">Camps finden</a>
+      <a class="btn large cta" href="/trainingscamp/angebote?gruppe=1" data-goal="Vereinscamp-Anfrage" data-goal-prop-quelle="abschluss">Gruppenangebote anfragen</a>
+    </p>
   </div>
 </section>
 
