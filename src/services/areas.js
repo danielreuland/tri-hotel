@@ -5,15 +5,15 @@ const features = require('./features');
 const scoring = require('./scoring');
 const seo = require('../lib/seo');
 
+// Regionen einer Site mit aufgelösten Gruppen (seo.resolveRegions). Aufgelöst wird über alle Regionen der Site, auch
+// inaktive: Unterregionen und ausgeschlossene Regionen gelten geografisch, unabhängig davon, ob ihre eigene Seite aktiv ist.
 async function regions(siteId, { includeInactive = false } = {}) {
-  return db.many(
-    `SELECT * FROM regions WHERE site_id = $1 ${includeInactive ? '' : "AND status = 'active'"} ORDER BY sort_order, name`,
-    [siteId]
-  );
+  const all = seo.resolveRegions(await db.many(`SELECT * FROM regions WHERE site_id = $1 ORDER BY sort_order, name`, [siteId]));
+  return includeInactive ? all : all.filter((r) => r.status === 'active');
 }
 
 async function region(siteId, slug) {
-  return db.one(`SELECT * FROM regions WHERE site_id = $1 AND slug = $2 AND status = 'active'`, [siteId, slug]);
+  return (await regions(siteId)).find((r) => r.slug === slug) || null;
 }
 
 // Bereich (Region oder Land) als einheitliches Objekt
@@ -128,8 +128,9 @@ async function pageData(ranking, area, month) {
 }
 
 // Regionen, in denen ein Objekt liegt (für Brotkrumen und „Weitere Hotels …“)
+// Genaueste zuerst: Insel vor Inselgruppe, Costa Blanca vor Spanien Festland
 async function regionsOf(siteId, entity) {
-  return (await regions(siteId)).filter((r) => seo.inRegion(entity, r));
+  return seo.regionsFor(entity, await regions(siteId));
 }
 
 // „Weitere Objekte“ auf der Objektseite (interne Links, B-46): zuerst die Region nach Score, aufgefüllt mit den nächstgelegenen

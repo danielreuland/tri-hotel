@@ -36,11 +36,48 @@ function distanceKm(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-// Liegt ein Objekt in einer Region (Mittelpunkt + Radius)?
-function inRegion(entity, region) {
+// Regeln einer Region (Migration 141): 'radius' = Mittelpunkt + Radius, 'children' = Unterregionen zusammen,
+// 'country' = Land ohne die Regionen in exclude_ids. Gruppen brauchen die übrigen Regionen → vorher resolveRegions().
+const REGION_RULES = ['radius', 'children', 'country'];
+const ruleOf = (region) => (REGION_RULES.includes(region.match_rule) ? region.match_rule : 'radius');
+const isGroup = (region) => ruleOf(region) !== 'radius';
+
+// Hängt an jede Region (nicht aufzählbar, damit JSON und Logs keine Kreise sehen) parent, members und excluded an.
+// rows: alle Regionen, auf die sich Gruppen beziehen können (üblicherweise alle aktiven Regionen einer Site).
+function resolveRegions(rows) {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  for (const r of rows) {
+    Object.defineProperty(r, 'parent', { value: (r.parent_id && byId.get(r.parent_id)) || null, enumerable: false, configurable: true });
+    Object.defineProperty(r, 'members', { value: rows.filter((c) => c.parent_id && c.parent_id === r.id), enumerable: false, configurable: true });
+    Object.defineProperty(r, 'excluded', { value: (r.exclude_ids || []).map((id) => byId.get(id)).filter(Boolean), enumerable: false, configurable: true });
+  }
+  return rows;
+}
+
+// Liegt ein Objekt in einer Region?
+function inRegion(entity, region, depth = 0) {
   if (entity.lat === null || entity.lat === undefined || entity.lng === null || entity.lng === undefined) return false;
-  const d = distanceKm({ lat: Number(entity.lat), lng: Number(entity.lng) }, { lat: Number(region.lat), lng: Number(region.lng) });
-  return d <= Number(region.radius_km);
+  const rule = ruleOf(region);
+  if (rule === 'radius') {
+    const d = distanceKm({ lat: Number(entity.lat), lng: Number(entity.lng) }, { lat: Number(region.lat), lng: Number(region.lng) });
+    return d <= Number(region.radius_km);
+  }
+  if (depth > 4) return false;   // Schutz gegen Kreise in parent_id/exclude_ids
+  if (!Array.isArray(region.members)) throw new Error(`Region ${region.slug}: Gruppe ohne resolveRegions() geladen`);
+  if (rule === 'children') return region.members.some((m) => inRegion(entity, m, depth + 1));
+  const country = String(entity.country || '').toUpperCase();
+  return country === String(region.country || '').toUpperCase() && !region.excluded.some((x) => inRegion(entity, x, depth + 1));
+}
+
+// Regionen eines Objekts, die genaueste zuerst: Kreis-Regionen vor Gruppen, sonst Reihenfolge der Liste
+function regionsFor(entity, regions) {
+  const hits = (regions || []).filter((r) => inRegion(entity, r));
+  return [...hits.filter((r) => !isGroup(r)), ...hits.filter(isGroup)];
+}
+
+// Hauptregion eines Objekts (Brotkrumen, Beispielbild, Hub): die genaueste
+function primaryRegion(entity, regions) {
+  return regionsFor(entity, regions)[0] || null;
 }
 
 // Klima je Monat über mehrere Objekte mitteln
@@ -359,7 +396,7 @@ module.exports = {
   DESC_MAX,
   googleMapsUrl,
   googleMapsEmbedUrl,
-  countryName, countryIn, countrySlug, countryFromSlug, distanceKm, inRegion,
+  countryName, countryIn, countrySlug, countryFromSlug, distanceKm, inRegion, resolveRegions, regionsFor, primaryRegion, isGroup, REGION_RULES,
   averageClimate, bestMonths, monthRanges, bestTimeText, featureShares, featureGroupShares,
   ldJson, websiteLd, itemListLd, breadcrumbLd, faqLd, entityLd, listPath, latest, withoutTrailingSlash,
 };

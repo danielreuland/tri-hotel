@@ -21,6 +21,68 @@ test('Regionen: Zuordnung über Mittelpunkt und Radius', () => {
   assert.ok(!seo.inRegion({ lat: null, lng: null }, mallorca), 'ohne Koordinaten');
 });
 
+// Regionsgruppen (Migration 141): Unterregionen und „Land ohne …“; bewusst mit einem zweiten Land, damit nichts an Spanien hängt
+function sampleRegions() {
+  return seo.resolveRegions([
+    { id: 'm', slug: 'mallorca', name: 'Mallorca', country: 'ES', lat: 39.62, lng: 2.98, radius_km: 60, status: 'active', sort_order: 10 },
+    { id: 'k', slug: 'kanaren', name: 'Kanaren', country: 'ES', lat: 28.3, lng: -15.6, radius_km: 250, match_rule: 'children', status: 'active', sort_order: 15 },
+    { id: 'l', slug: 'lanzarote', name: 'Lanzarote', country: 'ES', lat: 29.04, lng: -13.63, radius_km: 40, parent_id: 'k', status: 'active', sort_order: 20 },
+    { id: 'f', slug: 'fuerteventura', name: 'Fuerteventura', country: 'ES', lat: 28.36, lng: -14.05, radius_km: 60, parent_id: 'k', status: 'draft', sort_order: 30 },
+    { id: 'sf', slug: 'spanien-festland', name: 'Spanien Festland', country: 'ES', lat: 40.4, lng: -3.7, radius_km: 500, match_rule: 'country', exclude_ids: ['m', 'k'], status: 'active', sort_order: 55 },
+    { id: 'cb', slug: 'costa-blanca', name: 'Costa Blanca', country: 'ES', lat: 38.7, lng: -0.1, radius_km: 70, parent_id: 'sf', status: 'active', sort_order: 60 },
+    { id: 'gs', slug: 'gardasee', name: 'Gardasee', country: 'IT', lat: 45.65, lng: 10.67, radius_km: 37, status: 'active', sort_order: 80 },
+    { id: 'it', slug: 'italien-sued', name: 'Italien Süd', country: 'IT', lat: 40, lng: 15, radius_km: 400, match_rule: 'country', exclude_ids: ['gs'], status: 'active', sort_order: 90 },
+  ]);
+}
+
+test('Regionsgruppen: Unterregionen zählen zusammen, auch wenn eine davon nicht aktiv ist', () => {
+  const r = sampleRegions();
+  const kanaren = r.find((x) => x.slug === 'kanaren');
+  assert.deepEqual(kanaren.members.map((x) => x.slug), ['lanzarote', 'fuerteventura']);
+  assert.ok(seo.inRegion({ lat: 28.92, lng: -13.66, country: 'ES' }, kanaren), 'Costa Teguise');
+  assert.ok(seo.inRegion({ lat: 28.23, lng: -13.99, country: 'ES' }, kanaren), 'Las Playitas (Fuerteventura im Entwurf)');
+  assert.ok(!seo.inRegion({ lat: 39.84, lng: 3.13, country: 'ES' }, kanaren), 'Mallorca');
+  // Die Gruppe nutzt nicht ihren eigenen (großen) Kreis: die Küste Marokkos liegt darin, gehört aber nicht dazu
+  assert.ok(!seo.inRegion({ lat: 27.94, lng: -12.93, country: 'MA' }, kanaren), 'Tarfaya');
+  assert.ok(!seo.inRegion({ lat: null, lng: null, country: 'ES' }, kanaren), 'ohne Koordinaten');
+});
+
+test('Regionsgruppen: Land ohne ausgenommene Regionen (auch ohne deren Unterregionen)', () => {
+  const r = sampleRegions();
+  const festland = r.find((x) => x.slug === 'spanien-festland');
+  assert.ok(seo.inRegion({ lat: 41.98, lng: 2.82, country: 'ES' }, festland), 'Girona');
+  assert.ok(seo.inRegion({ lat: 43.36, lng: -5.85, country: 'es' }, festland), 'Asturien, Ländercode klein');
+  assert.ok(!seo.inRegion({ lat: 39.84, lng: 3.13, country: 'ES' }, festland), 'Mallorca');
+  assert.ok(!seo.inRegion({ lat: 28.92, lng: -13.66, country: 'ES' }, festland), 'Lanzarote über die Gruppe Kanaren');
+  assert.ok(!seo.inRegion({ lat: 43.6, lng: 1.44, country: 'FR' }, festland), 'Toulouse (anderes Land)');
+  // zweites Land: dieselbe Regel für Italien
+  const sued = r.find((x) => x.slug === 'italien-sued');
+  assert.ok(seo.inRegion({ lat: 40.85, lng: 14.27, country: 'IT' }, sued), 'Neapel');
+  assert.ok(!seo.inRegion({ lat: 45.87, lng: 10.88, country: 'IT' }, sued), 'Torbole (Gardasee ausgenommen)');
+});
+
+test('Regionsgruppen: genaueste Region zuerst, Gruppe nur als Rückfall', () => {
+  const active = sampleRegions().filter((x) => x.status === 'active');
+  assert.deepEqual(seo.regionsFor({ lat: 28.92, lng: -13.66, country: 'ES' }, active).map((x) => x.slug), ['lanzarote', 'kanaren']);
+  assert.equal(seo.primaryRegion({ lat: 38.6, lng: -0.05, country: 'ES' }, active).slug, 'costa-blanca');
+  assert.equal(seo.primaryRegion({ lat: 37.6, lng: -0.7, country: 'ES' }, active).slug, 'spanien-festland', 'La Manga: nur Festland');
+  assert.equal(seo.primaryRegion({ lat: 52.5, lng: 13.4, country: 'DE' }, active), null);
+  assert.equal(seo.primaryRegion({ lat: 28.23, lng: -13.99, country: 'ES' }, active).slug, 'kanaren', 'Fuerteventura im Entwurf → Kanaren');
+});
+
+test('Regionsgruppen: ohne Auflösung Fehler statt stiller Kreis-Zuordnung, JSON ohne Kreise', () => {
+  assert.throws(() => seo.inRegion({ lat: 28.9, lng: -13.7 }, { slug: 'kanaren', lat: 28.3, lng: -15.6, radius_km: 250, match_rule: 'children' }), /resolveRegions/);
+  const r = sampleRegions();
+  assert.doesNotThrow(() => JSON.stringify(r));
+  assert.equal(r.find((x) => x.slug === 'lanzarote').parent.slug, 'kanaren');
+  // Kreis über parent_id endet ohne Endlosschleife
+  const loop = seo.resolveRegions([
+    { id: 'a', slug: 'a', country: 'ES', lat: 0, lng: 0, radius_km: 1, match_rule: 'children', parent_id: 'b' },
+    { id: 'b', slug: 'b', country: 'ES', lat: 0, lng: 0, radius_km: 1, match_rule: 'children', parent_id: 'a' },
+  ]);
+  assert.equal(seo.inRegion({ lat: 0, lng: 0 }, loop[0]), false);
+});
+
 test('Beste Reisemonate folgen den Klima-Kriterien des Rankings', () => {
   const formula = { best_time: { metric: 'avg_high_c', min: 16, max: 28 } };
   const climate = seo.averageClimate([

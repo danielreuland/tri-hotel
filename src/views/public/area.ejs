@@ -37,6 +37,14 @@
     <% if (rd && rd.bike) { %><div><strong><%= de(rd.bike.score, 1) %><small> von 6</small></strong><span>Radrevier (OpenStreetMap)</span></div><% } %>
     <% if (seaYear.length) { %><div><strong><%= de(Math.min.apply(null, seaYear)) %>–<%= de(Math.max.apply(null, seaYear)) %> °C</strong><span>Wasser im Jahresverlauf</span></div><% } %>
   </div>
+  <% if (subRegions.length) { %>
+    <nav class="area-sub" aria-label="Regionen <%= area.nameIn %>">
+      <p class="muted" style="margin:12px 0 6px"><small>Regionen <%= area.nameIn %></small></p>
+      <div class="chips">
+        <% subRegions.forEach(function (r) { %><a class="chip" href="<%= base %>/region/<%= r.slug %>"><%= r.name %> <span class="muted">(<%= r.count %>)</span></a><% }) %>
+      </div>
+    </nav>
+  <% } %>
   <% if (rd) { %>
     <nav class="area-jump" aria-label="Auf dieser Seite">
       <% if (text) { %><a href="#ueberblick">Region im Überblick</a><% } %>

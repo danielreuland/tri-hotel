@@ -26,7 +26,9 @@ const paved = (tags) => !tags.surface || /asphalt|paved|concrete|chipseal/.test(
 
 // Gebiet für einen Punkt: erste passende Region (wie auf der Hotelseite), sonst Rasterkachel
 function areaFor(point, regions, rule) {
-  const region = (regions || []).find((r) => geo.distanceKm(point, { lat: Number(r.lat), lng: Number(r.lng) }) <= Number(r.radius_km));
+  // Nur Kreis-Regionen: Gruppen (Kanaren, Spanien Festland) haben kein eigenes Radrevier
+  const region = (regions || []).find((r) => (!r.match_rule || r.match_rule === 'radius')
+    && geo.distanceKm(point, { lat: Number(r.lat), lng: Number(r.lng) }) <= Number(r.radius_km));
   if (region) {
     const [min, max] = rule.region_radius_km || [50, 50];
     return { key: `region:${region.id}`, regionId: region.id, name: region.name, lat: Number(region.lat), lng: Number(region.lng),

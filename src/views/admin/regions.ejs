@@ -1,25 +1,28 @@
 <%- include('../partials/admin-head') %>
 <h1>Regionen</h1>
-<p class="muted">Jede Region ist eine eigene Landingpage (z. B. /region/mallorca). <%= ' ' %>Hotels ordnen sich über ihre Koordinaten zu (Mittelpunkt + Radius). Mit weniger als zwei Hotels bleibt die Seite für Suchmaschinen gesperrt. <a href="/admin/regionen/seo">Title &amp; H1 der Regions- und Länderseiten →</a></p>
+<p class="muted">Jede Region ist eine eigene Landingpage (z. B. /region/mallorca). <%= ' ' %>Hotels ordnen sich über ihre Koordinaten zu (Mittelpunkt + Radius). Gruppen fassen Regionen zusammen: „Unterregionen“ (z. B. Kanaren = alle Inseln) oder „Land ohne …“ (z. B. Spanien Festland = Spanien ohne Mallorca und Kanaren). Mit weniger als zwei Hotels bleibt die Seite für Suchmaschinen gesperrt. <a href="/admin/regionen/seo">Title &amp; H1 der Regions- und Länderseiten →</a></p>
 <% if (errors.length) { %><div class="errors"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
 <div class="table-scroll">
 <table>
   <tr><th>Region</th><th>Seite</th><th>Land</th><th class="num">Radius</th><th>Status</th><th>Daten (Klima, Wasser, Radrevier)</th></tr>
   <% rows.forEach(function (r) { %>
     <tr>
-      <td><a href="/admin/regionen/<%= r.id %>"><%= r.name %></a><br><small class="muted"><%= r.name_in %></small></td>
+      <td><a href="/admin/regionen/<%= r.id %>"><%= r.name %></a><br><small class="muted"><%= r.name_in %><% if (r.parent_name) { %> · gehört zu <%= r.parent_name %><% } %></small></td>
       <td><small><%= r.site_name %> · /region/<%= r.slug %></small></td>
       <td><%= r.country %></td>
-      <td class="num"><%= Number(r.radius_km) %> km</td>
+      <td class="num"><%= r.match_rule === 'radius' ? Number(r.radius_km) + ' km' : 'Gruppe' %></td>
       <td><span class="badge"><%= r.status %></span></td>
-      <td><small>
+      <td><% if (r.match_rule !== 'radius') { %><small>
+        <%= r.match_rule === 'children' ? 'Unterregionen: ' + (r.member_names.join(', ') || '– keine –') : 'Land ' + r.country + ' ohne ' + (r.excluded_names.join(', ') || '–') + (r.member_names.length ? ' · Unterregionen: ' + r.member_names.join(', ') : '') %><br>
+        <span class="muted">Klima der Seite aus den Hotels, Radrevier je Unterregion</span></small>
+      <% } else { %><small>
         <% if (r.data_computed_at) { %><%= formatDate(r.data_computed_at) %> · <% } %>
         Klima <%= r.climate_months === 12 ? '✓' : '–' %><% if (r.climate_point) { %> (<%= climatePointText(r.climate_point) %>)<% } %> · Wasser <%= r.sea_point ? (r.sea_point.points ? '✓ (' + r.sea_point.points.length + ' Küstenpunkte)' : '✓') : (r.climate_months ? 'Binnenland' : '–') %> ·
         Wind <%= r.wind_station ? r.wind_station.name + ' (' + r.wind_station.distance_km + ' km)' : 'Modell' %> · Regen <%= r.rain_station ? r.rain_station.name + ' (' + r.rain_station.distance_km + ' km)' : 'Modell' %> ·
         Radrevier <%= r.bike_score !== null && r.bike_score !== undefined ? String(Number(r.bike_score)).replace('.', ',') + '/6' : '–' %>
         <% if (r.data_error || r.bike_error) { %><br><span style="color:var(--bad)"><%= r.data_error || r.bike_error %></span><% } %>
       </small>
-      <form method="post" action="/admin/regionen/<%= r.id %>/daten" style="margin-top:4px" data-busy="Wird gestartet …"><button class="btn small secondary" type="submit">Aktualisieren</button></form></td>
+      <form method="post" action="/admin/regionen/<%= r.id %>/daten" style="margin-top:4px" data-busy="Wird gestartet …"><button class="btn small secondary" type="submit">Aktualisieren</button></form><% } %></td>
     </tr>
   <% }) %>
 </table>
@@ -67,6 +70,23 @@
     <div><label>Reihenfolge</label><input name="sort_order" type="number" value="<%= e.sort_order %>"></div>
     <div><label>Status</label><select name="status"><% ['active', 'draft', 'archived'].forEach(function (s) { %><option value="<%= s %>" <%= e.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
   </div>
+  <% var groupsOfSite = rows.filter(function (r) { return r.id !== e.id && r.match_rule !== 'radius' && (!e.site_id || r.site_id === e.site_id); });
+     var others = rows.filter(function (r) { return r.id !== e.id && (!e.site_id || r.site_id === e.site_id); });
+     var excl = e.exclude_ids || []; %>
+  <div class="form-row">
+    <div><label>Zuordnung der Hotels</label><select name="match_rule">
+      <option value="radius" <%= !e.match_rule || e.match_rule === 'radius' ? 'selected' : '' %>>Mittelpunkt + Radius</option>
+      <option value="children" <%= e.match_rule === 'children' ? 'selected' : '' %>>Gruppe: alle Unterregionen</option>
+      <option value="country" <%= e.match_rule === 'country' ? 'selected' : '' %>>Gruppe: Land ohne ausgewählte Regionen</option>
+    </select></div>
+    <div><label>Gehört zu (Gruppe)</label><select name="parent_id"><option value="">– keine –</option>
+      <% groupsOfSite.forEach(function (g) { %><option value="<%= g.id %>" <%= e.parent_id === g.id ? 'selected' : '' %>><%= g.name %></option><% }) %>
+    </select></div>
+    <div style="flex:2"><small class="muted">Bei Gruppen gelten Breiten-/Längengrad nur als Kartenmitte, der Radius wird nicht genutzt. Unterregionen erscheinen auf der Gruppenseite und in den Brotkrumen; Klima und Radrevier rechnet nur eine Kreis-Region.</small></div>
+  </div>
+  <fieldset class="form-row" style="border:0;padding:0;margin:0 0 8px"><legend><small>Nur bei „Land ohne …“: diese Regionen ausnehmen</small></legend>
+    <% others.forEach(function (o) { %><label class="inline" style="margin-right:12px"><input type="checkbox" name="exclude_ids" value="<%= o.id %>" <%= excl.indexOf(o.id) >= 0 ? 'checked' : '' %>> <%= o.name %></label><% }) %>
+  </fieldset>
   <div class="form-row">
     <div><label>Klimapunkt Breitengrad</label><input name="climate_lat" type="text" value="<%= e.climate_lat === null || e.climate_lat === undefined ? '' : e.climate_lat %>" placeholder="automatisch"></div>
     <div><label>Klimapunkt Längengrad</label><input name="climate_lng" type="text" value="<%= e.climate_lng === null || e.climate_lng === undefined ? '' : e.climate_lng %>" placeholder="automatisch"></div>

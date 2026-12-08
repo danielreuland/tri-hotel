@@ -333,9 +333,10 @@ function climatePointNote(region) {
     + `In höheren Lagen ist es kühler, je 100 m etwa 0,6 °C.${st}`;
 }
 
-// Alle Daten je Region für Übersicht und Vergleich
-async function load(ranking, siteId, { month = null, slugs = null } = {}) {
-  let regionList = await areas.regions(siteId);
+// Alle Daten je Region für Übersicht und Vergleich. Gruppen (Kanaren, Spanien Festland) haben keine eigenen Klima- und
+// Radrevierdaten: in Übersicht und Vergleich nur Kreis-Regionen, mit groups: true (Regionsseite) auch Gruppen.
+async function load(ranking, siteId, { month = null, slugs = null, groups = false } = {}) {
+  let regionList = (await areas.regions(siteId)).filter((r) => groups || !seo.isGroup(r));
   if (slugs) regionList = slugs.map((s) => regionList.find((r) => r.slug === s)).filter(Boolean);
   if (!regionList.length) return [];
   const ids = regionList.map((r) => r.id);

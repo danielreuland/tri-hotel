@@ -122,21 +122,24 @@ async function entitiesByIds(ids) {
 }
 
 // Aktive Trainingsregionen der Sites (für die Zuordnung Objekt → Region)
+// Gruppen (Kanaren, Spanien Festland) werden über alle Regionen der Sites aufgelöst, geliefert werden nur aktive.
 async function regionsFor(siteIds) {
   if (!siteIds.length) return [];
-  return db.many(
-    `SELECT g.slug, g.name, g.lat, g.lng, g.radius_km, g.site_id, s.primary_domain AS domain
+  const all = seo.resolveRegions(await db.many(
+    `SELECT g.id, g.slug, g.name, g.lat, g.lng, g.radius_km, g.site_id, g.country, g.status, g.parent_id, g.match_rule, g.exclude_ids,
+            s.primary_domain AS domain
        FROM regions g JOIN sites s ON s.id = g.site_id
-      WHERE g.site_id = ANY($1::uuid[]) AND g.status = 'active' ORDER BY g.sort_order, g.name`, [siteIds]);
+      WHERE g.site_id = ANY($1::uuid[]) ORDER BY g.sort_order, g.name`, [siteIds]));
+  return all.filter((g) => g.status === 'active');
 }
 
 const siteIdsOf = (row) => [...new Set((row.rankings || []).map((r) => r.siteId))];
 
-// Erste aktive Trainingsregion (Site der Rankings in deren Reihenfolge), in der das Objekt liegt
+// Genaueste aktive Trainingsregion (Site der Rankings in deren Reihenfolge), in der das Objekt liegt
 function pickRegion(row, regions) {
   if (row.lat === null || row.lat === undefined) return null;
   for (const siteId of siteIdsOf(row)) {
-    const hit = regions.find((g) => g.site_id === siteId && seo.inRegion(row, g));
+    const hit = seo.primaryRegion(row, regions.filter((g) => g.site_id === siteId));
     if (hit) return hit;
   }
   return null;

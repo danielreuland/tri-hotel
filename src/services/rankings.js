@@ -187,7 +187,7 @@ async function regionThumbs(ranking, entities) {
   const seo = require('../lib/seo');
   const [regionList, siteMedia] = await Promise.all([require('./areas').regions(ranking.site_id), media.forSite(ranking.site_id)]);
   for (const e of entities) {
-    const region = regionList.find((r) => seo.inRegion(e, r));
+    const region = seo.primaryRegion(e, regionList);
     const m = region && media.regionExamples(siteMedia, region.id).find((x) => (x.variants || []).length);
     if (!m) continue;
     const w = m.variants.includes(640) ? 640 : m.variants[0];

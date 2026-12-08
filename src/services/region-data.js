@@ -92,6 +92,8 @@ async function saveClimate(regionId, months, sea) {
 
 // Eine Region aktualisieren. Rückgabe: kurze Zusammenfassung (für Admin und Skript)
 async function refresh(region, { force = false, adminId = null } = {}) {
+  // Gruppen (Migration 141) haben keinen eigenen Klimapunkt und kein Radrevier: ihre Seite zeigt das Klima der Hotels
+  if (region.match_rule && region.match_rule !== 'radius') return { ok: true, text: 'Gruppe – Klima und Radrevier je Unterregion' };
   const parts = [];
   const errors = [];
   const center = { lat: Number(region.lat), lng: Number(region.lng) };
@@ -138,7 +140,7 @@ async function refresh(region, { force = false, adminId = null } = {}) {
 // Alle aktiven Regionen ohne oder mit veralteten Daten (all: alle Regionen; force: zusätzlich Radrevier neu aus OSM)
 async function refreshAll({ force = false, all = force, log = () => {} } = {}) {
   const list = await db.many(
-    `SELECT * FROM regions WHERE status = 'active' AND ($1 OR data_computed_at IS NULL OR data_error IS NOT NULL
+    `SELECT * FROM regions WHERE status = 'active' AND match_rule = 'radius' AND ($1 OR data_computed_at IS NULL OR data_error IS NOT NULL
        OR data_computed_at < now() - make_interval(days => $2)) ORDER BY sort_order, name`, [all, MAX_AGE_DAYS]);
   const out = [];
   for (const [i, r] of list.entries()) {

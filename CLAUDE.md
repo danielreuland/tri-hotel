@@ -30,6 +30,7 @@ Ausführliches Konzept (Score-Formel, Kriterien, Prozesse, Phase 2): https://cla
 - `ranking_categories`, `criteria`: Kategorien und Kriterien gehören zu einem Ranking. Die Summe `max_points` je Ranking ist frei (derzeit 106); der Score wird auf die erreichbaren Punkte normiert. Admin zeigt nur einen Hinweis bei Abweichung von 100.
 - **Stand der Methode** (Migration 120, `services/method-status.js`): `rankings.catalog_version`/`catalog_changed_at` zählen Trigger bei jeder Katalogänderung hoch (Kriterien, Kategorien, Formel, Stufen – eine Version je Transaktion, auch aus Migrationen), Verlauf in `catalog_changes` (`public_text` für einen festen Satz). `scores_computed_at` setzt `recomputeRanking`. Anzeige auf der Methodik-Seite.
 - Score-Labels (`rankings.labels`) sind Startwerte und werden nach den ersten bewerteten Hotels angepasst.
+- `regions`: Landingpages je Site. Zuordnung per `match_rule`: Kreis (`radius`), Gruppe aller Unterregionen (`children`, z. B. Kanaren) oder Land ohne `exclude_ids` (`country`, z. B. Spanien Festland); `parent_id` = Unterregion einer Gruppe (Migration 141). Gruppen nur über `areas.regions()`/`seo.resolveRegions()` laden; Hauptregion eines Objekts = genaueste (`seo.primaryRegion`).
 - `entities`: bewertete Objekte (Hotel, Gym, Produkt …) mit `entity_type`. Ein Objekt kann in mehreren Rankings stehen.
 - `entity_rankings`: Status, Score, Vollständigkeit, K.O.-Grund **je Ranking**.
 - `entity_facts`: Faktenwerte je Objekt und Kriterium (mit Quelle, Vertrauensstufe, Fundstelle).

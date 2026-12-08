@@ -171,7 +171,9 @@ const FOLD_TO = 'AAAAAAaaaaaaCcEEEEeeeeIIIIiiiiNnOOOOOOooooooUUUUuuuuYyy';
 const foldSql = (expr) => `lower(translate(coalesce(${expr}, ''), '${FOLD_FROM}', '${FOLD_TO}'))`;
 const foldJs = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const QUEUE_LIMIT = 300;
-const { countryName, inRegion } = require('../lib/seo');
+const { countryName, inRegion: seoInRegion, resolveRegions } = require('../lib/seo');
+// Meldungszeilen tragen das Land der Meldung bzw. des Objekts in cc (für Regionen „Land ohne …“)
+const inRegion = (row, region) => seoInRegion({ lat: row.lat, lng: row.lng, country: row.cc }, region);
 
 // Startseite: Dashboard. Alte Listen-Adressen (/admin?status=…) leiten auf die Liste unter /admin/objekte.
 router.get('/', wrap(async (req, res) => {
@@ -219,7 +221,8 @@ router.get('/objekte', wrap(async (req, res) => {
   const rankingId = UUID_RE.test(req.query.ranking || '') ? req.query.ranking : null;
   const q = String(req.query.q || '').trim().slice(0, 100);
   const land = /^[A-Za-z]{2}$/.test(req.query.land || '') ? req.query.land.toUpperCase() : null;
-  const allRegions = await db.many(`SELECT id, name, lat, lng, radius_km FROM regions WHERE status = 'active' ORDER BY name`);
+  // Gruppen (Kanaren, Spanien Festland) über alle Regionen auflösen, zur Auswahl nur aktive
+  const allRegions = resolveRegions(await db.many(`SELECT * FROM regions ORDER BY name`)).filter((g) => g.status === 'active');
   const region = allRegions.find((r) => r.id === req.query.region) || null;
   const fewo = req.query.fewo === '1';
 

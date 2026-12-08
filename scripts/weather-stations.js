@@ -14,7 +14,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const both = !args.includes('--regionen') && !args.includes('--hotels');
   let errors = 0;
   if (both || args.includes('--regionen')) {
-    const regions = await db.many(`SELECT * FROM regions WHERE status = 'active' ORDER BY sort_order, name`);
+    const regions = await db.many(`SELECT * FROM regions WHERE status = 'active' AND match_rule = 'radius' ORDER BY sort_order, name`);
     for (const r of regions) {
       try {
         console.log(`Region ${r.name}: ${await stations.updateRegion(r)}`);

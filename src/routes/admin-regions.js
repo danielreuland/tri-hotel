@@ -1,4 +1,4 @@
-// Regionen verwalten (SEO-Landingpages): Name, „auf/am/an …“, Mittelpunkt + Radius, Einleitungstext.
+// Regionen verwalten (SEO-Landingpages): Name, „auf/am/an …“, Mittelpunkt + Radius oder Gruppe (Unterregionen, Land ohne …), Einleitungstext.
 const express = require('express');
 const db = require('../db');
 const { requireAdmin } = require('../middleware/context');
@@ -7,6 +7,7 @@ const { slugify } = require('../lib/util');
 const regionData = require('../services/region-data');
 const regionText = require('../services/region-text');
 const pageSeo = require('../services/page-seo');
+const { REGION_RULES } = require('../lib/seo');
 
 const router = express.Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -31,7 +32,12 @@ function readForm(b) {
     intro: String(b.intro || '').trim().slice(0, 2000) || null,
     status: ['draft', 'active', 'archived'].includes(b.status) ? b.status : 'active',
     sort_order: Number(b.sort_order) || 100,
+    // Gruppen (Migration 141): Regel, übergeordnete Region, bei „Land ohne …“ die ausgenommenen Regionen
+    match_rule: REGION_RULES.includes(b.match_rule) ? b.match_rule : 'radius',
+    parent_id: UUID_RE.test(b.parent_id || '') ? b.parent_id : null,
+    exclude_ids: [].concat(b.exclude_ids || []).filter((id) => UUID_RE.test(id)),
   };
+  if (f.match_rule !== 'country') f.exclude_ids = [];
   if (!f.site_id) errors.push('Site wählen.');
   if (!f.name || !f.name_in || !f.slug) errors.push('Name, „auf/am …“ und Slug sind Pflicht.');
   if (!/^[A-Z]{2}$/.test(f.country)) errors.push('Land als zweistelliger Code.');
@@ -40,6 +46,23 @@ function readForm(b) {
     errors.push('Klimapunkt: Breiten- und Längengrad angeben oder beide leer lassen.');
   }
   return { f, errors };
+}
+
+// Gruppen-Angaben gegen die übrigen Regionen prüfen: gleiche Site, keine Kreise über parent_id
+function checkGroups(f, id, all) {
+  const errors = [];
+  const byId = new Map(all.map((r) => [r.id, r]));
+  if (f.parent_id) {
+    const p = byId.get(f.parent_id);
+    if (!p || p.site_id !== f.site_id) errors.push('Übergeordnete Region muss zur selben Site gehören.');
+    else if (p.match_rule === 'radius') errors.push(`„${p.name}“ ist keine Gruppe – zuerst dort die Regel „Unterregionen“ oder „Land ohne …“ wählen.`);
+    for (let r = p, n = 0; r && n < 10; r = byId.get(r.parent_id), n++) {
+      if (id && r.id === id) { errors.push('Übergeordnete Region: das ergäbe einen Kreis.'); break; }
+    }
+  }
+  if (f.exclude_ids.some((x) => x === id || !byId.has(x) || byId.get(x).site_id !== f.site_id)) errors.push('Ausgenommene Regionen: nur andere Regionen derselben Site.');
+  if (f.match_rule === 'country' && !f.exclude_ids.length) errors.push('„Land ohne …“: mindestens eine Region zum Ausnehmen wählen (sonst genügt die Länderseite).');
+  return errors;
 }
 
 async function render(res, extra = {}) {
@@ -53,6 +76,12 @@ async function render(res, extra = {}) {
   for (const s of sites) {
     const list = await regionText.pairOverview(s.id);
     if (list.length) pairs.push({ site: s, list });
+  }
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  for (const r of rows) {
+    r.parent_name = r.parent_id && byId.has(r.parent_id) ? byId.get(r.parent_id).name : null;
+    r.member_names = rows.filter((c) => c.parent_id === r.id).map((c) => c.name);
+    r.excluded_names = (r.exclude_ids || []).map((x) => byId.get(x)).filter(Boolean).map((x) => x.name);
   }
   res.render('admin/regions', { pairs, title: 'Regionen', rows, sites, errors: [], flash: null, edit: null, climatePointText: regionData.climatePointText, lowM: regionData.LOW_M, minHotels: regionData.MIN_HOTELS, ...extra });
 }
@@ -131,22 +160,26 @@ router.get('/:id', wrap(async (req, res, next) => {
 
 router.post('/:id?', wrap(async (req, res) => {
   const { f, errors } = readForm(req.body);
+  errors.push(...checkGroups(f, req.params.id || null, await db.many('SELECT id, site_id, name, parent_id, match_rule FROM regions')));
   if (errors.length) return render(res, { errors, edit: { ...f, id: req.params.id } });
   try {
     if (req.params.id) {
       await db.query(
         `UPDATE regions SET site_id=$2, name=$3, name_in=$4, slug=$5, country=$6, lat=$7, lng=$8, radius_km=$9, intro=$10, status=$11, sort_order=$12,
-           climate_lat=$13, climate_lng=$14, updated_at=now() WHERE id=$1`,
-        [req.params.id, f.site_id, f.name, f.name_in, f.slug, f.country, f.lat, f.lng, f.radius_km, f.intro, f.status, f.sort_order, f.climate_lat, f.climate_lng]
+           climate_lat=$13, climate_lng=$14, match_rule=$15, parent_id=$16, exclude_ids=$17::uuid[], updated_at=now() WHERE id=$1`,
+        [req.params.id, f.site_id, f.name, f.name_in, f.slug, f.country, f.lat, f.lng, f.radius_km, f.intro, f.status, f.sort_order, f.climate_lat, f.climate_lng,
+          f.match_rule, f.parent_id, f.exclude_ids]
       );
-      await logAction(req.session.admin.id, 'region', req.params.id, 'edit_region', { name: f.name, radius_km: f.radius_km, climate_lat: f.climate_lat, climate_lng: f.climate_lng });
+      await logAction(req.session.admin.id, 'region', req.params.id, 'edit_region', { name: f.name, radius_km: f.radius_km, climate_lat: f.climate_lat, climate_lng: f.climate_lng,
+        match_rule: f.match_rule, parent_id: f.parent_id, exclude_ids: f.exclude_ids });
     } else {
       const row = await db.one(
-        `INSERT INTO regions (site_id, name, name_in, slug, country, lat, lng, radius_km, intro, status, sort_order, climate_lat, climate_lng)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
-        [f.site_id, f.name, f.name_in, f.slug, f.country, f.lat, f.lng, f.radius_km, f.intro, f.status, f.sort_order, f.climate_lat, f.climate_lng]
+        `INSERT INTO regions (site_id, name, name_in, slug, country, lat, lng, radius_km, intro, status, sort_order, climate_lat, climate_lng, match_rule, parent_id, exclude_ids)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::uuid[]) RETURNING id`,
+        [f.site_id, f.name, f.name_in, f.slug, f.country, f.lat, f.lng, f.radius_km, f.intro, f.status, f.sort_order, f.climate_lat, f.climate_lng,
+          f.match_rule, f.parent_id, f.exclude_ids]
       );
-      await logAction(req.session.admin.id, 'region', row.id, 'create_region', { name: f.name });
+      await logAction(req.session.admin.id, 'region', row.id, 'create_region', { name: f.name, match_rule: f.match_rule, parent_id: f.parent_id });
     }
   } catch (err) {
     if (err.code !== '23505') throw err;

@@ -5,7 +5,7 @@ const db = require('../db');
 const describer = require('./describer');
 const rankings = require('./rankings');
 const { logAction } = require('../lib/audit');
-const { inRegion } = require('../lib/seo');
+const { primaryRegion } = require('../lib/seo');
 
 let enqueue = async () => {};
 function setEnqueue(fn) {
@@ -49,8 +49,9 @@ async function createDraft(entityId, rankingId, { adminId = null, submissionId =
 function orderCandidates(rows, regions) {
   return rows
     .map((e) => {
-      const idx = regions.findIndex((r) => inRegion(e, r));
-      return { ...e, region: idx >= 0 ? regions[idx] : null, regionIndex: idx >= 0 ? idx : regions.length };
+      const region = primaryRegion(e, regions);   // genaueste Region (Insel vor Inselgruppe)
+      const idx = region ? regions.indexOf(region) : -1;
+      return { ...e, region, regionIndex: idx >= 0 ? idx : regions.length };
     })
     .sort((a, b) => a.regionIndex - b.regionIndex
       || (Number(b.score) || 0) - (Number(a.score) || 0)
@@ -71,7 +72,7 @@ async function candidates(ranking) {
     [ranking.id]
   );
   const regions = ranking.site_id
-    ? await db.many(`SELECT * FROM regions WHERE site_id = $1 AND status = 'active' ORDER BY sort_order, name`, [ranking.site_id])
+    ? await require('./areas').regions(ranking.site_id)
     : [];
   return orderCandidates(rows, regions);
 }

@@ -336,6 +336,9 @@ async function renderEntity(req, res, ranking, slug) {
   const region = inRegions[0] || null;
   const crumbs = [{ name: ranking.name, url: `${siteUrl}${seo.listPath(ranking)}` }];
   if (entity.country) crumbs.push({ name: seo.countryName(entity.country), url: `${siteUrl}${base}/land/${seo.countrySlug(entity.country)}` });
+  if (region && region.parent && region.parent.status === 'active' && inRegions.includes(region.parent)) {
+    crumbs.push({ name: region.parent.name, url: `${siteUrl}${base}/region/${region.parent.slug}` });
+  }
   if (region) crumbs.push({ name: region.name, url: `${siteUrl}${base}/region/${region.slug}` });
   crumbs.push({ name: entity.name, url: `${siteUrl}${entityPath(ranking, entity)}` });
   // Region nach Score, aufgefüllt mit den nächstgelegenen im selben Land (auch für Objekte außerhalb jeder Region)
@@ -685,7 +688,7 @@ async function renderArea(req, res, ranking, area) {
   let faq = [];
   let topics = [];
   if (area.type === 'region') {
-    const [row] = await regionGuide.load(ranking, req.site.id, { slugs: [area.slug] });
+    const [row] = await regionGuide.load(ranking, req.site.id, { slugs: [area.slug], groups: true });
     if (row && row.climate.length) {
       rd = { ...row, reasons: regionGuide.bestTimeReasons(row.climate, ranking.formula, MONTHS_DE), bikeText: regionGuide.bikeText(row.bike),
         climateNote: regionGuide.climatePointNote(area.region) };
@@ -735,7 +738,14 @@ async function renderArea(req, res, ranking, area) {
   const subline = content.area_subline ? fill(content.area_subline) : null;
   const crumbs = [{ name: ranking.name, url: `${siteUrl}${seo.listPath(ranking)}` }];
   if (area.type === 'region') crumbs.push({ name: seo.countryName(area.country), url: `${siteUrl}${base}/land/${seo.countrySlug(area.country)}` });
+  const parent = area.type === 'region' && area.region.parent && area.region.parent.status === 'active' ? area.region.parent : null;
+  if (parent) crumbs.push({ name: parent.name, url: `${siteUrl}${base}/region/${parent.slug}` });
   crumbs.push({ name: area.name, url: `${siteUrl}${path}` });
+  // Unterregionen: bei einer Gruppe ihre Mitglieds-Regionen, auf der Länderseite die obersten Regionen des Landes
+  // (ohne gleichnamige Region wie Zypern); nur Regionen mit Einträgen
+  const subRegions = ov.regions.filter((r) => r.count && (area.type === 'region'
+    ? r.region.parent_id === area.region.id
+    : r.country === area.country && !r.region.parent_id && r.name !== area.name));
   const rentalBox = req.hostRanking && ranking.id === req.hostRanking.id
     ? await require('../services/guides').box(req.site, { regionSlug: area.type === 'region' ? area.slug : null }) : null;
   const pbt = await partnerButtonTest(req, res, ranking, {
@@ -758,7 +768,8 @@ async function renderArea(req, res, ranking, area) {
       ...(faq.length ? [seo.faqLd(faq)] : []),
     ],
     heading, subline, ranking, area, d, month, best, crumbs, base, rd, regionCamps, text, compares, faq, topics, campModels: camps.MODELS, METRICS: regionGuide.METRICS,
-    otherRegions: ov.regions.filter((r) => !(area.type === 'region' && r.slug === area.slug)),
+    subRegions,
+    otherRegions: ov.regions.filter((r) => !(area.type === 'region' && r.slug === area.slug) && !subRegions.includes(r)),
     // Land mit gleichnamiger Region (z. B. Zypern) nur einmal zeigen
     countries: ov.countries.filter((c) => !(area.type === 'country' && c.slug === area.slug) && !ov.regions.some((r) => r.name === c.name)),
     entityPath: (e) => entityPath(ranking, e),

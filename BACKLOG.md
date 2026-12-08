@@ -13,6 +13,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 
 | Thema | Status | Stand |
 |---|---|---|
+| [B-33 Zieldestinationen und Regionsgruppen](#b-33-zieldestinationen-und-regionsgruppen) | 🔧 gebaut, Deploy offen | 08.12. |
 | [B-50–B-56 Rechtliches, Gewerbe, Steuern](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) | 🔧 offen (B-50 P0) | 22.11. |
 | [B-92 Booking.com über CJ](#b-92-bookingcom-über-cj) | ✅ live, Links je Hotel offen | 28.11. |
 | [B-91 Camp-Bereich neu planen](#b-91-camp-bereich-neu-planen) | ⏸ zurückgestellt, Bestandsaufnahme da | 23.11. |
@@ -67,7 +68,7 @@ Neue Themen: Überschrift `### B-NN Titel`, darunter `*Stand: …*`, und hier (L
 | B-32 | Seite „25-m-Becken Mallorca“, FAQ „Wo ist es im Januar–März warm?“, Ratgeber-Übersicht /ratgeber | P1 | Dev | M | Z1 | B-18 | 🔧 teilweise | `/region/mallorca/hotels-mit-25-m-becken` live seit 13.11.; **offen:** FAQ „warm im Jan–März“ (nicht auf /trainingsregionen), `/ratgeber` (404, erst ab 2 Ratgebern), Block „Beliebte Themen“. „70.3 Mallorca“ entfällt (21.11.). Prompt `docs/prompts/b-32-becken-seite-ratgeber.md` |
 | B-45 | Titel und H1 für die A-Keywords (+ Nachzügler aus B-17) | P1 | Dev | S | Z1 | B-18 | ✅ erledigt | [B-45/B-32](#b-45-und-b-32-seo-titel-und-saisonseiten) |
 | B-46 | Indexierung bereinigen | P1 | Dev + Daniel | S | Z1 | B-17 | ✅ erledigt 22.11. | Rest (Texte) in B-31; [B-46](#b-46-indexierung-bereinigen) |
-| B-33 | Zieldestinationen auf 10–20 Hotels | P1 | Dev + Daniel | L | Z1 | B-20 | 🔧 offen | Hotels auf der Regionsseite 22.11.: Mallorca 20 ✅, Lanzarote 8, Fuerteventura 3, Teneriffa 2, Gardasee 3, Zypern 1 |
+| B-33 | Zieldestinationen auf 10–20 Hotels | P1 | Dev + Daniel | L | Z1 | – | 🔧 gebaut, Deploy offen | Neu gefasst 08.12.: 5 Ziele Mallorca 21, Kanaren 19, Spanien Festland 15, Italien 20, Österreich 12 (live) – alle ≥ 10. Regionsgruppen + Toskana (Migration 141); [B-33](#b-33-zieldestinationen-und-regionsgruppen) |
 | B-44 | Option C (Belegpflicht, „Herkunft“); Altwerte nachtragen | P1 | Dev + Daniel | L | Z3 | B-10 | ✅ live 08.11. | **offen:** Altwerte mit „Beleg fehlt“ nach und nach |
 | B-20 | 99 geparkte Import-Hotels in Etappen prüfen | P2 | Daniel | S | Z3 | E-04 | ⏳ in Arbeit | ca. 0,16 $ je Hotel; 29.11.: alle 47 hängenden Meldungen gestartet, 44 wieder angehalten (KI-Limit bis 01.12.) – ab 01.12. alle 47 neu starten (`scripts/rerun-auto-check.js`), auch Titanic Deluxe, Sentido Zeynep, Hotel am Vitalpark (ohne KI gelaufen) |
 | B-21 | Farbvorschlag und Fotoauswahl (Unsplash-Regionsfotos) | P2 | Daniel | S | Z1 | – | 🔧 offen |  |
@@ -93,6 +94,50 @@ Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Fa
 
 ## In Arbeit / als Nächstes (Entwicklung)
 [↑ Übersicht](#übersicht)
+
+### B-33 Zieldestinationen und Regionsgruppen
+*Stand: 08.12.2026, gebaut (Migration 141), Deploy offen*
+
+**Entscheidung 08.12. (Daniel):** Nicht jede Insel/Region braucht 10–20 Hotels. M1-Ziele sind fünf Destinationen:
+**Kanaren** (eine Gruppe), **Mallorca**, **Spanien Festland**, **Italien**, **Österreich**. Inseln und Unterregionen bleiben als eigene Seiten
+(Klima, Wind, Radrevier, Vergleichsseiten, Rankings bei „triathlon hotel lanzarote“). Unterseite nach dem Kanaren-Modell erst ab etwa 4–5 Hotels
+im Ranking. Damit hängt B-33 nicht mehr an B-20.
+
+Bestand 08.12. (Admin, Triathlon-Ranking, live mit Koordinaten nachgerechnet):
+
+| Ziel | live | Prüfung ≥ 70 % | Prüfung < 70 % | Seite |
+|---|---|---|---|---|
+| Mallorca | 21 | 1 (Cala Millor Garden) | – | `/region/mallorca` |
+| Kanaren | 19 (Lanzarote 8, Gran Canaria 5, Fuerteventura 3, Teneriffa 3) | – | – | `/region/kanaren` **neu** |
+| Spanien Festland | 15 (Girona 6, Costa Blanca 4, sonst Roses, Calella ×2, Murcia, Asturien) | – | – | `/region/spanien-festland` **neu** |
+| Italien | 20 (Gardasee 6, Toskana 4, Emilia-Romagna 3, Südtirol/Trentino 2 …) | 1 (Club Saraceno) | 12 | `/land/italien` |
+| Österreich | 12 (Salzburger Land 6, Tirol 3, Kärnten/Steiermark 3) | 1 (Karawankenhof) | 2 | `/land/oesterreich` |
+
+**Gebaut (Migration 141, `src/lib/seo.js`):**
+- `regions.match_rule`: `radius` (wie bisher), `children` (alle Unterregionen, z. B. Kanaren), `country` (Land ohne `exclude_ids`, z. B. Spanien
+  Festland = ES ohne Mallorca und Kanaren). `regions.parent_id` ordnet Unterregionen zu (Kanaren ← 4 Inseln, Spanien Festland ← Girona, Costa Blanca).
+- Gruppen brauchen `seo.resolveRegions()` (macht `areas.regions()`); ohne Auflösung wirft `inRegion` einen Fehler statt still den Kreis zu nehmen.
+  Hauptregion eines Hotels = genaueste (`seo.primaryRegion`: Insel vor Kanaren) – Brotkrumen Land › Gruppe › Region › Hotel.
+- Gruppen haben kein eigenes Klima/Radrevier (Region-Daten, Wetterstationen, Radrevier überspringen sie); die Seite zeigt das Klima der Hotels.
+  `/trainingsregionen`, Vergleich und Startseiten-Block nur mit Kreis-Regionen.
+- Regionsseite einer Gruppe und Länderseiten: Block „Regionen …“ mit Unterregionen (Land: oberste Regionen des Landes).
+- Admin → Regionen: Regel, „Gehört zu“, ausgenommene Regionen; Prüfung gegen Kreise. Objektliste filtert auch nach Gruppen.
+- Neue Region **Toskana** (43,00 / 10,95, 75 km, 4 Hotels). **Gardasee** 35 → 37 km (Campeggio Arco lag mit 35,0 km knapp außerhalb).
+- Tests: `test/seo.test.js` (Gruppen, Land ohne …, zweites Land Italien, genaueste Region, Kreisschutz).
+
+**Nach dem Deploy:** `npm run migrate`; Admin → Regionen → Toskana „Aktualisieren“ (Klima, Wasser, Radrevier) bzw. „Fehlende Daten berechnen“;
+`/region/kanaren`, `/region/spanien-festland`, `/region/toskana`, `/land/spanien`, eine Hotelseite auf Lanzarote (Brotkrumen) prüfen.
+Hinweis: Hotels der Toskana und Campeggio Arco bekommen beim nächsten Geo-Lauf das Radrevier der Region statt der Rasterkachel – ihr Wert
+„Radrevier“ kann sich ändern.
+
+**Offen / Nächste Schritte:**
+- Admin-Prüfung zuerst: Cala Millor Garden, Club Saraceno, Karawankenhof (≥ 70 %, direkt freigebbar).
+- Südtirol/Trentino: 5 Hotels in Prüfung unter 70 % (Jagdhof, Prokulus, Hohenwart, Quellenhof, Alpenroyal) → Daten ergänzen, dann Region (7).
+- Emilia-Romagna (Cesenatico, Riccione: 3 live + Sabrina Village 46 %) → Region ab 4 im Ranking.
+- Girona: Roses (Almadraba Park, 43 km) liegt außerhalb der 40 km. Zu entscheiden: „Girona & Costa Brava“ mit 45 km – dann zählen
+  auch die 2 Hotels in Calella (Maresme, IRONMAN Barcelona) dazu (6 → 9).
+- Costa del Sol: 0 Hotels – keine Seite, ggf. Akquise. Sardinien/Sizilien, Adria Nord, Apulien je 1–2: bleiben auf der Länderseite.
+- Suchvolumen (Toskana, Cesenatico, Costa Brava, Kanaren) im Keyword Planner prüfen, Titel/H1 der neuen Seiten ggf. unter Admin → Regionen → Title & H1.
 
 ### B-50 bis B-56 Rechtliches, Gewerbe und Steuern
 
