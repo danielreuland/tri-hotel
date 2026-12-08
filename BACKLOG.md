@@ -853,7 +853,7 @@ Live seit 13.11. (Migration 115, Commit e074e83), im Quelltext abgenommen: Title
   Hotel in Can Picafort (Carrer de la Saladina, 39.76078, 3.15123). Im Admin unter Stammdaten ändern (zieht Klima und Umgebung nach);
   danach die schon vorhandenen Geo-Werte (Strand, Becken, Bahn, Flughafen) prüfen – vorhandene Werte überschreibt der Nachlauf nicht.
 - **B-46 nach Deploy:** `node scripts/find-duplicates.js` auf dem Server laufen lassen, Liste prüfen (Sitemap am 21.11. eingereicht).
-- **KI-Schlüssel läuft am ca. 08.12.2026 ab** (am 08.11. mit 30 Tagen Laufzeit neu angelegt, der alte lief am 07.11. ab und legte Auto-Prüfung, Texte und KI-Mails still). Vorher neuen Schlüssel ohne Ablauf anlegen und setzen. **08.12. abends geprüft: noch gültig** (Testaufruf ok, letzter Lauf 07.12. 22:06) – heute erneuern: in `/var/www/tri-hotel/.env` `LLM_API_KEY` ersetzen, dann `pm2 reload tri-hotel --update-env`.
+- ✅ **KI-Schlüssel erneuert 08.12.2026** (Daniel, 21:20 UTC): neuer Schlüssel ohne Ablauf in `LLM_API_KEY`, `pm2 reload --update-env`, Testaufruf ok. Der vorige (08.11., 30 Tage) lief ca. 08.12. ab; der davor am 07.11. hatte Auto-Prüfung, Texte und KI-Mails stillgelegt. Alten Schlüssel in der Anthropic-Console löschen.
 - **Hybrid-Camp-Anbieter freigeben** (Reiseathleten, Titan Fitness Camp Algarve, BlackBOX Tenerife, UF Bootcamp – am 01.11. neu
   geprüft; UF Bootcamp rot: allgemeine Fitness-Retreats, eher ablehnen). Für diese vier legt die Prüfung keine Hotel-Meldungen an.
 - **8 Reiseathleten-Hotels** im Fitness-Racing-Ranking (Aurora Sol, Vilamar, H10 Casa del Mar, Reverence Life, Iberostar Jardín del
