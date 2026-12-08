@@ -12,24 +12,33 @@ const OVERPASS = [
 ];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function overpass(query, { timeoutMs = 45000 } = {}) {
+async function overpass(query, { timeoutMs = 45000, fetchImpl = fetch, wait = sleep } = {}) {
   let lastError = null;
   for (let attempt = 0; attempt < OVERPASS.length * 2; attempt++) {
     const url = OVERPASS[attempt % OVERPASS.length];
     try {
-      const res = await fetch(url, {
+      const res = await fetchImpl(url, {
         method: 'POST',
         headers: { 'User-Agent': config.userAgent, 'Content-Type': 'application/x-www-form-urlencoded' },
         body: `data=${encodeURIComponent(query)}`,
         signal: AbortSignal.timeout(timeoutMs),
       });
-      if (res.ok) return res.json();
-      lastError = new Error(`Overpass ${res.status} (${new URL(url).hostname})`);
-      if (![429, 500, 502, 503, 504].includes(res.status)) break;
+      if (res.ok) {
+        // Spiegel-Server liefern bei Überlast eine HTML-Fehlerseite mit Status 200 → wie ein Serverfehler behandeln, nächster Server
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch {
+          lastError = new Error(`Overpass ohne JSON (${new URL(url).hostname}): ${text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120)}`);
+        }
+      } else {
+        lastError = new Error(`Overpass ${res.status} (${new URL(url).hostname})`);
+        if (![429, 500, 502, 503, 504].includes(res.status)) break;
+      }
     } catch (err) {
       lastError = new Error(`Overpass nicht erreichbar (${new URL(url).hostname}): ${err.message}`);
     }
-    await sleep(2000 * (attempt + 1));
+    await wait(2000 * (attempt + 1));
   }
   throw lastError;
 }
