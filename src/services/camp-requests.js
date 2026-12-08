@@ -60,14 +60,16 @@ function validateWishes(body, { regions = [], now = new Date() } = {}) {
 }
 
 // Passung eines Anbieters (reine Funktion). Ergebnis: { score, reasons } – score < 0 heißt „passt nicht“
-function scoreProvider(p, w, { regionName = null, hotelProviderIds = [], monthNo = null } = {}) {
+// regionProviderIds: Anbieter der Zielregion (camps.inArea: Name oder Hotel in der Region); ohne Liste Abgleich über den Namen
+function scoreProvider(p, w, { regionName = null, regionProviderIds = null, hotelProviderIds = [], monthNo = null } = {}) {
   let score = 0;
   const reasons = [];
   const f = p.features || {};
   if (hotelProviderIds.includes(p.id)) { score += 6; reasons.push('Camps in diesem Hotel'); }
   if (regionName) {
     const hay = [...(p.regions || []), ...(p.destinations || [])].map(norm);
-    if (hay.some((h) => h.includes(norm(regionName)) || norm(regionName).includes(h))) { score += 4; reasons.push(regionName); } else if (!hotelProviderIds.includes(p.id)) return { score: -100, reasons: ['anderes Ziel'] };
+    const inRegion = regionProviderIds ? regionProviderIds.includes(p.id) : hay.some((h) => h.includes(norm(regionName)) || norm(regionName).includes(h));
+    if (inRegion) { score += 4; reasons.push(regionName); } else if (!hotelProviderIds.includes(p.id)) return { score: -100, reasons: ['anderes Ziel'] };
   }
   if (monthNo && (p.match_months || []).length) {
     if (p.match_months.includes(monthNo)) { score += 2; reasons.push('Termin im Wunschmonat'); } else score -= 3;
@@ -106,11 +108,13 @@ const consentText = (names) =>
   `Ich bin einverstanden, dass tri-hotel.de meine Anfrage mit Name, E-Mail-Adresse, Telefon (falls angegeben) und den Angaben oben an folgende Anbieter weitergibt, damit sie mir Angebote schicken können: ${names.join(', ')}. Die Anbieter dürfen mir dazu antworten; eine Buchung ist damit nicht verbunden.`;
 
 async function context(siteId, w, entity = null) {
-  const providers = await db.many(`SELECT * FROM camp_providers WHERE site_id = $1 AND status = 'active'`, [siteId]);
-  const region = w.destination ? await db.one('SELECT name FROM regions WHERE site_id = $1 AND slug = $2', [siteId, w.destination]) : null;
+  const camps = require('./camps');
+  const providers = await camps.list(siteId); // aktive Anbieter mit Hotels (Koordinaten) für die Regionszuordnung
+  const region = w.destination ? await require('./areas').region(siteId, w.destination) : null;
+  const regionProviderIds = region ? providers.filter((p) => camps.inArea(p, region)).map((p) => p.id) : null;
   const hotelProviderIds = entity ? (await db.many('SELECT DISTINCT provider_id FROM camp_provider_hotels WHERE entity_id = $1', [entity.id])).map((r) => r.provider_id) : [];
   const monthNo = w.period_month ? Number(w.period_month.slice(5, 7)) : null;
-  return { providers, ctx: { regionName: region && region.name, hotelProviderIds, monthNo } };
+  return { providers, ctx: { regionName: region && region.name, regionSlug: region && region.slug, regionProviderIds, hotelProviderIds, monthNo } };
 }
 
 // Schritt 2: Auswahl, Kontakt, Einwilligung prüfen

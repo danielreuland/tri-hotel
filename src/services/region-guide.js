@@ -343,7 +343,7 @@ async function load(ranking, siteId, { month = null, slugs = null, groups = fals
   const [climateRows, bikeRows, campRows, live] = await Promise.all([
     db.many('SELECT * FROM region_climate_monthly WHERE region_id = ANY($1::uuid[]) ORDER BY month', [ids]),
     db.many('SELECT * FROM bike_areas WHERE key = ANY($1::text[])', [ids.map((id) => `region:${id}`)]),
-    db.many(`SELECT regions FROM camp_providers WHERE site_id = $1 AND status = 'active'`, [siteId]),
+    require('./camps').list(siteId),
     ranking ? areas.liveWithRank(ranking, month) : { ranked: [], incomplete: [] },
   ]);
   const bt = ranking ? (ranking.formula || {}).best_time : null;
@@ -368,7 +368,7 @@ async function load(ranking, siteId, { month = null, slugs = null, groups = fals
       hotels: ranked.length + incomplete.length,
       topScore: scores.length ? Math.max(...scores) : null,
       top: ranked[0] || null,
-      camps: campRows.filter((c) => (c.regions || []).includes(r.name)).length,
+      camps: campRows.filter((c) => require('./camps').inArea(c, r)).length,
     };
   });
 }

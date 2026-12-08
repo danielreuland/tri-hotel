@@ -51,6 +51,7 @@ router.post(BASE, limiter, wrap(async (req, res, next) => {
   res.render('public/camp-request', {
     title: 'Passende Camp-Anbieter', noindex: true, step: 2, wishesJson: JSON.stringify(pickWishes(req.body)), wishes, ranked,
     preselected: ranked.slice(0, requests.SUGGEST).map((p) => p.id), MAX: requests.MAX_PROVIDERS, form: { ask_hotel: 'on' }, errors: [], hotel, LEVELS: leads.LEVELS,
+    region: ctx.regionSlug ? { slug: ctx.regionSlug, name: ctx.regionName } : null,
   });
 }));
 
@@ -74,6 +75,7 @@ router.post(`${BASE}/senden`, limiter, wrap(async (req, res, next) => {
     return res.status(422).render('public/camp-request', {
       title: 'Passende Camp-Anbieter', noindex: true, step: 2, wishesJson: JSON.stringify(raw), wishes, ranked,
       preselected: [].concat(req.body.providers || []), MAX: requests.MAX_PROVIDERS, form: req.body, errors, hotel, LEVELS: leads.LEVELS,
+      region: ctx.regionSlug ? { slug: ctx.regionSlug, name: ctx.regionName } : null,
     });
   }
   // doppelt abgeschickt (gleiche Adresse, kurz hintereinander)? Dann nicht noch einmal anlegen

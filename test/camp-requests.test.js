@@ -40,6 +40,15 @@ test('rankProviders: nur nach Passung, Partnerstatus egal; Ziel schließt andere
   assert.ok(ranked[0].match.reasons.includes('Termin im Wunschmonat'));
 });
 
+test('scoreProvider: Zielregion über regionProviderIds (camps.inArea) statt Teilwort im Namen', () => {
+  const w = req.validateWishes({ ...base, destination: 'lanzarote' }, { regions, now }).wishes;
+  const islands = P('k', 'K', { regions: ['Kanaren'], destinations: ['Lanzarote'] });
+  const other = P('m', 'M', { regions: ['Mallorca'] });
+  assert.ok(req.scoreProvider(islands, w, { regionName: 'Lanzarote', regionProviderIds: ['k'] }).score > 0);
+  assert.equal(req.scoreProvider(other, w, { regionName: 'Lanzarote', regionProviderIds: ['k'] }).score, -100);
+  assert.equal(req.scoreProvider(islands, w, { regionName: 'Kanaren', regionProviderIds: [] }).score, -100, 'Liste entscheidet, nicht der Name');
+});
+
 test('scoreProvider: Hotel der Anfrage zählt stark, Gruppengröße und Vereinscamps werden berücksichtigt', () => {
   const w = req.validateWishes({ ...base, kind: 'group', club_name: 'TC', persons: '20', exclusive: 'own' }, { regions, now }).wishes;
   const inHotel = req.scoreProvider(P('h', 'H', { exclusive_groups: true }), w, { hotelProviderIds: ['h'] });

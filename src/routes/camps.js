@@ -36,8 +36,8 @@ router.get('/trainingscamp', wrap(async (req, res, next) => {
   const guide = guideFor(req.site);
   if (!guide) return next();
   const filters = camps.parseFilters(req.query);
-  const [providers, regions, all] = await Promise.all([camps.list(req.site.id, filters), camps.regions(req.site.id),
-    filters.active ? camps.list(req.site.id, {}) : null]);
+  const [providers, all] = await Promise.all([camps.list(req.site.id, filters), filters.active ? camps.list(req.site.id, {}) : null]);
+  const regions = await camps.regions(req.site.id, all || providers); // Auswahl aus allen Anbietern, nicht nur den gefilterten
   const siteUrl = res.locals.siteUrl;
   const m = guide.meta;
   // {anbieter} = Zahl der Anbieter, {saison} = Saisonjahr (ab season_from_month, Standard Oktober, das nächste Jahr)

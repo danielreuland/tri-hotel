@@ -50,22 +50,79 @@ function parseFilters(q) {
 
 async function list(siteId, filters = {}) {
   const rows = await db.many(
-    `SELECT p.*, COALESCE(json_agg(json_build_object('hotel_name', h.hotel_name, 'place', h.place, 'region', h.region, 'entity_id', h.entity_id)
+    `SELECT p.*, COALESCE(json_agg(json_build_object('hotel_name', h.hotel_name, 'place', h.place, 'region', h.region, 'entity_id', h.entity_id,
+              'lat', e.lat, 'lng', e.lng, 'country', e.country)
               ORDER BY h.sort_order) FILTER (WHERE h.id IS NOT NULL), '[]') AS hotels
-       FROM camp_providers p LEFT JOIN camp_provider_hotels h ON h.provider_id = p.id
+       FROM camp_providers p LEFT JOIN camp_provider_hotels h ON h.provider_id = p.id LEFT JOIN entities e ON e.id = h.entity_id
       WHERE p.site_id = $1 AND p.status = 'active'
       GROUP BY p.id ORDER BY lower(p.name)`,
     [siteId]
   );
+  const siteRegions = filters.region ? await require('./areas').regions(siteId) : [];
   return rows.filter((p) =>
     (!filters.model || p.model === filters.model)
-    && (!filters.region || p.regions.includes(filters.region))
+    && (!filters.region || matchRegion(p, filters.region, siteRegions))
     && (filters.flags || []).every((k) => flag(p, k) === true));
 }
 
-async function regions(siteId) {
-  const rows = await db.many(`SELECT DISTINCT unnest(regions) AS r FROM camp_providers WHERE site_id = $1 AND status = 'active' ORDER BY 1`, [siteId]);
-  return rows.map((r) => r.r);
+// ---------- Regionen: Anbieter ↔ Regionen der Site (B-91) ----------
+// camp_providers.regions/destinations sind freie Namen („Kanaren“, „Lanzarote“, „Alpen“), die Site-Regionen haben eigene
+// Namen und Gruppen (Kanaren = Lanzarote, Fuerteventura …). Ein Anbieter gehört zu einer Site-Region, wenn
+// (a) ein Name in regions/destinations dem Namen der Region oder einer ihrer Unterregionen entspricht, oder
+// (b) eines seiner verknüpften Hotels in der Region liegt (seo.inRegion, Koordinaten des Objekts).
+// Ein Anbieter nur mit „Kanaren“ steht damit auf der Kanaren-Seite, auf der Lanzarote-Seite nur mit Hotel oder Ziel dort.
+const normName = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  .replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9&]+/g, ' ').trim();
+
+function regionNames(region, depth = 0) {
+  const names = [normName(region.name)];
+  if (depth < 4) for (const m of region.members || []) names.push(...regionNames(m, depth + 1));
+  return names;
+}
+
+function inArea(p, region) {
+  if (!p || !region) return false;
+  const names = new Set(regionNames(region));
+  if ([...(p.regions || []), ...(p.destinations || [])].some((x) => names.has(normName(x)))) return true;
+  const seo = require('../lib/seo');
+  return (p.hotels || []).some((h) => h && h.lat !== null && h.lat !== undefined && h.lng !== null && h.lng !== undefined && seo.inRegion(h, region));
+}
+
+// Site-Region zu einem Filterwert (Name oder Slug, Groß-/Kleinschreibung und Akzente egal)
+function siteRegion(value, siteRegions) {
+  const v = normName(value);
+  const slug = String(value || '').trim().toLowerCase();
+  return (siteRegions || []).find((r) => normName(r.name) === v || r.slug === slug) || null;
+}
+
+// Filter: Site-Region über inArea, sonst (z. B. „Alpen“, „Südafrika“) der freie Name des Anbieters
+function matchRegion(p, value, siteRegions) {
+  const r = siteRegion(value, siteRegions);
+  if (r) return inArea(p, r);
+  const v = normName(value);
+  return [...(p.regions || []), ...(p.destinations || [])].some((x) => normName(x) === v);
+}
+
+// Auswahl im Filter: Site-Regionen mit mindestens einem Anbieter (Gruppe, darunter ihre Unterregionen), danach freie Gebiete
+// der Anbieter, die keiner Site-Region entsprechen. Ergebnis: { site: [{ name, slug, sub, count }], other: [Name] }
+function filterRegions(providers, siteRegions) {
+  const ordered = [];
+  for (const r of siteRegions || []) {
+    if (r.parent) continue;
+    ordered.push({ r, sub: false });
+    for (const m of r.members || []) ordered.push({ r: m, sub: true });
+  }
+  const site = ordered.map(({ r, sub }) => ({ name: r.name, slug: r.slug, sub, count: providers.filter((p) => inArea(p, r)).length }))
+    .filter((x) => x.count > 0);
+  const known = new Set((siteRegions || []).map((r) => normName(r.name)));
+  const other = [...new Set(providers.flatMap((p) => p.regions || []))]
+    .filter((n) => !known.has(normName(n))).sort((a, b) => a.localeCompare(b, 'de'));
+  return { site, other };
+}
+
+async function regions(siteId, providers = null) {
+  const [all, siteRegions] = await Promise.all([providers || list(siteId), require('./areas').regions(siteId)]);
+  return filterRegions(all, siteRegions);
 }
 
 async function bySlug(siteId, slug) {
@@ -253,4 +310,4 @@ async function clickStats(siteId) {
 }
 
 module.exports = {
-  matchEntity, autoLink, entityOptions, providerOptions, suggestEntity, sameHotel, saveProviderHotels, setEntityProviders, MODELS, FLAGS, HOTEL_VALUES, FLIGHT_VALUES, flag, MIN_PROFILE_WORDS, profileWords, indexable, parseFilters, list, regions, bySlug, hotelsOf, forEntity, outboundUrl, countClick, clickStats };
+  matchEntity, autoLink, entityOptions, providerOptions, suggestEntity, sameHotel, saveProviderHotels, setEntityProviders, MODELS, FLAGS, HOTEL_VALUES, FLIGHT_VALUES, flag, MIN_PROFILE_WORDS, profileWords, indexable, parseFilters, list, regions, inArea, matchRegion, filterRegions, siteRegion, bySlug, hotelsOf, forEntity, outboundUrl, countClick, clickStats };

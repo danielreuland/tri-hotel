@@ -695,7 +695,8 @@ async function renderArea(req, res, ranking, area) {
       d.climate = row.climate.map((c) => ({ ...c, month: Number(c.month) }));
       d.bestMonths = row.bestMonths;
     }
-    if (res.locals.campGuide) regionCamps = (await camps.list(req.site.id)).filter((p) => (p.regions || []).includes(area.name));
+    // Camps der Region: Name (auch Unterregionen einer Gruppe) oder verknüpftes Hotel in der Region (camps.inArea)
+    if (res.locals.campGuide) regionCamps = (await camps.list(req.site.id)).filter((p) => camps.inArea(p, area.region));
     const t = await regionText.published(area.region.id);
     if (t) text = { ...t, blocks: describer.parseBody(t.body) };
     compares = (await regionText.comparesFor(req.site.id, area.region))

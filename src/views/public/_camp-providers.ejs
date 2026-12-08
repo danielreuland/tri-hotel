@@ -7,7 +7,12 @@
     <div><label for="f-typ">Camp-Typ</label>
       <select id="f-typ" name="typ" data-autosubmit><option value="">alle Typen</option><% Object.keys(MODELS).forEach(function (k) { %><option value="<%= k %>" <%= filters.model === k ? 'selected' : '' %>><%= MODELS[k] %></option><% }) %></select></div>
     <div><label for="f-region">Region</label>
-      <select id="f-region" name="region" data-autosubmit><option value="">alle Regionen</option><% regions.forEach(function (r) { %><option value="<%= r %>" <%= filters.region === r ? 'selected' : '' %>><%= r %></option><% }) %></select></div>
+      <select id="f-region" name="region" data-autosubmit><option value="">alle Regionen</option>
+        <%# Site-Regionen (wie Regionsseiten, Unterregionen eingerückt), danach freie Gebiete der Anbieter (camps.filterRegions) %>
+        <% var selRegion = String(filters.region || '').toLowerCase(); %>
+        <% regions.site.forEach(function (r) { %><option value="<%= r.name %>" <%= selRegion === r.name.toLowerCase() || selRegion === r.slug ? 'selected' : '' %>><%= r.sub ? '\u2003' : '' %><%= r.name %> (<%= r.count %>)</option><% }) %>
+        <% if (regions.other.length) { %><optgroup label="Weitere Gebiete"><% regions.other.forEach(function (r) { %><option value="<%= r %>" <%= selRegion === r.toLowerCase() ? 'selected' : '' %>><%= r %></option><% }) %></optgroup><% } %>
+      </select></div>
   </div>
   <fieldset class="chips" style="border:0;padding:0;margin:8px 0 0">
     <legend class="sr-only">Merkmale</legend>

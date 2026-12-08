@@ -66,7 +66,8 @@
   <% var sel = [].concat(preselected || []); %>
   <% var canAskHotel = Boolean(hotel && hotel.contact_email); %>
   <% if (!ranked.length && !canAskHotel) { %>
-    <div class="card"><p style="margin:0">Leider passt gerade kein Anbieter zu deinen Wünschen. <a href="/trainingscamp/angebote">Wünsche ändern</a> oder <a href="/trainingscamp">alle Anbieter ansehen</a>.</p></div>
+    <div class="card"><p style="margin:0">Leider passt gerade kein Anbieter zu deinen Wünschen. <a href="/trainingscamp/angebote">Wünsche ändern</a> oder <a href="/trainingscamp">alle Anbieter ansehen</a>.</p>
+      <% if (locals.region) { %><p style="margin:10px 0 0">Ihr plant selbst? <a class="btn small" href="/region/<%= region.slug %>">Hotels in <%= region.name %> ansehen</a> <span class="muted">– auf vielen Hotelseiten könnt ihr das Hotel direkt anfragen.</span></p><% } %></div>
   <% } else { %>
     <% if (ranked.length) { %>
       <p class="lead" style="max-width:720px"><%= canAskHotel ? 'Deine Anfrage kann direkt an das Hotel gehen und zusätzlich an Camp-Anbieter. ' : '' %>Die ersten <%= Math.min(3, ranked.length) %> Anbieter passen am besten und sind schon ausgewählt. Du kannst bis zu <%= MAX %> Anbieter wählen – jeder bekommt deine Anfrage und antwortet dir direkt.</p>

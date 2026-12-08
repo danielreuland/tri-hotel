@@ -340,9 +340,13 @@ Gruppenreise-Checkliste, Knöpfe), danach der Ratgeber unverändert; „Fünf Ar
 (wie Hotelseite, Hinweis unter der Liste). **Deploy 08.12.:** Tests auf dem Server 482/482 (5 ohne DB übersprungen), `pm2 reload`, `/healthz` 200,
 live geprüft (Weiche, 22 Anbieter, FAQPage mit 16 Fragen, Meta-Markencheck 0 Funde). Auf dem Server ist `package-lock.json` lokal geändert (schon vorher, nicht angefasst).
 **Offen aus dem Review:**
-- Zwei Regions-Vokabulare: `camp_providers.regions` (Kanaren, Alpen …) ≠ Site-Regionen (Lanzarote, Spanien Festland …). Regionsseiten zählen
-  Camps per exaktem Namen (`routes/public.js` `regionCamps`, `region-guide.js`), Sammelanfrage (`scoreProvider`) schließt bei Zielen ohne
-  Namenstreffer alle Anbieter aus (z. B. Spanien Festland, Toskana, Zypern, Kreta) → „kein Anbieter“ ohne Hotel-Alternative.
+- ✅ **Regions-Abgleich (Schritt 2, 08.12.):** `camp_providers.regions` (Kanaren, Alpen …) ≠ Site-Regionen (Lanzarote, Spanien Festland …).
+  Neu `camps.inArea(p, region)`: Anbieter gehört zur Site-Region, wenn ein Name in `regions`/`destinations` dem Namen der Region oder einer
+  Unterregion entspricht (normalisiert, kein Teilwort) **oder** ein verknüpftes Hotel darin liegt (`seo.inRegion`). Genutzt von Filter
+  (`camps.filterRegions`: Site-Regionen mit Anzahl, darunter „Weitere Gebiete“ = übrige freie Namen), Regionsseiten (`regionCamps`),
+  Regionsübersicht (`region-guide.js`) und Sammelanfrage (`ctx.regionProviderIds`; leeres Ergebnis zeigt „Hotels in <Region> ansehen“).
+  Live-Daten nachgerechnet: Lanzarote 0 → 9, Mallorca 9 → 13, Kanaren 10 → 12, Salzburger Land 0 → 2; Spanien Festland, Girona, Costa Blanca,
+  Toskana, Zypern, Kreta haben keine Anbieter. Tests in `test/camps.test.js`, `test/camp-requests.test.js`.
 - Filter Monat/Niveau/Preis in der Anbieterliste (Felder `match_months`, `match_levels`, `price_min` vorhanden, aber dünn gepflegt).
 - Gruppenanfrage an mehrere Hotels (heute nur ein Hotel von dessen Seite), Gruppenmerkmale im Hotel-Ranking; `ItemList`-Daten; ggf. `/trainingscamp/verein`.
 
