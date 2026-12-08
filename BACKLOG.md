@@ -96,7 +96,7 @@ Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Fa
 [↑ Übersicht](#übersicht)
 
 ### B-33 Zieldestinationen und Regionsgruppen
-*Stand: 08.12.2026, gebaut (Migration 141), Deploy offen*
+*Stand: 08.12.2026, gebaut (Migrationen 141, 142), Deploy offen*
 
 **Entscheidung 08.12. (Daniel):** Nicht jede Insel/Region braucht 10–20 Hotels. M1-Ziele sind fünf Destinationen:
 **Kanaren** (eine Gruppe), **Mallorca**, **Spanien Festland**, **Italien**, **Österreich**. Inseln und Unterregionen bleiben als eigene Seiten
@@ -109,7 +109,7 @@ Bestand 08.12. (Admin, Triathlon-Ranking, live mit Koordinaten nachgerechnet):
 |---|---|---|---|---|
 | Mallorca | 21 | 1 (Cala Millor Garden) | – | `/region/mallorca` |
 | Kanaren | 19 (Lanzarote 8, Gran Canaria 5, Fuerteventura 3, Teneriffa 3) | – | – | `/region/kanaren` **neu** |
-| Spanien Festland | 15 (Girona 6, Costa Blanca 4, sonst Roses, Calella ×2, Murcia, Asturien) | – | – | `/region/spanien-festland` **neu** |
+| Spanien Festland | 15 (Girona & Costa Brava 9, Costa Blanca 4, Murcia, Asturien) | – | – | `/region/spanien-festland` **neu** |
 | Italien | 20 (Gardasee 6, Toskana 4, Emilia-Romagna 3, Südtirol/Trentino 2 …) | 1 (Club Saraceno) | 12 | `/land/italien` |
 | Österreich | 12 (Salzburger Land 6, Tirol 3, Kärnten/Steiermark 3) | 1 (Karawankenhof) | 2 | `/land/oesterreich` |
 
@@ -125,7 +125,7 @@ Bestand 08.12. (Admin, Triathlon-Ranking, live mit Koordinaten nachgerechnet):
 - Neue Region **Toskana** (43,00 / 10,95, 75 km, 4 Hotels). **Gardasee** 35 → 37 km (Campeggio Arco lag mit 35,0 km knapp außerhalb).
 - Tests: `test/seo.test.js` (Gruppen, Land ohne …, zweites Land Italien, genaueste Region, Kreisschutz).
 
-**Nach dem Deploy:** `npm run migrate`; Admin → Regionen → Toskana „Aktualisieren“ (Klima, Wasser, Radrevier) bzw. „Fehlende Daten berechnen“;
+**Nach dem Deploy:** `npm run migrate`; Admin → Regionen → Toskana und Girona & Costa Brava „Aktualisieren“ (Klima, Wasser, Radrevier) bzw. „Fehlende Daten berechnen“;
 `/region/kanaren`, `/region/spanien-festland`, `/region/toskana`, `/land/spanien`, eine Hotelseite auf Lanzarote (Brotkrumen) prüfen.
 Hinweis: Hotels der Toskana und Campeggio Arco bekommen beim nächsten Geo-Lauf das Radrevier der Region statt der Rasterkachel – ihr Wert
 „Radrevier“ kann sich ändern.
@@ -134,8 +134,9 @@ Hinweis: Hotels der Toskana und Campeggio Arco bekommen beim nächsten Geo-Lauf 
 - Admin-Prüfung zuerst: Cala Millor Garden, Club Saraceno, Karawankenhof (≥ 70 %, direkt freigebbar).
 - Südtirol/Trentino: 5 Hotels in Prüfung unter 70 % (Jagdhof, Prokulus, Hohenwart, Quellenhof, Alpenroyal) → Daten ergänzen, dann Region (7).
 - Emilia-Romagna (Cesenatico, Riccione: 3 live + Sabrina Village 46 %) → Region ab 4 im Ranking.
-- Girona: Roses (Almadraba Park, 43 km) liegt außerhalb der 40 km. Zu entscheiden: „Girona & Costa Brava“ mit 45 km – dann zählen
-  auch die 2 Hotels in Calella (Maresme, IRONMAN Barcelona) dazu (6 → 9).
+- ✅ Entschieden 08.12. (Daniel): Girona → **„Girona & Costa Brava“**, 45 km, Slug bleibt `girona` (Migration 142): mit Roses und den
+  2 Hotels in Calella (IRONMAN Barcelona) 9 statt 6 Hotels; auf der Festland-Seite allein bleiben Asturien und La Manga. Camp-Anbieter
+  mit Region „Girona“ umbenannt, Titel-Overrides unter 60 Zeichen für Girona und Spanien Festland. Redaktionstext nennt Calella noch nicht.
 - Costa del Sol: 0 Hotels – keine Seite, ggf. Akquise. Sardinien/Sizilien, Adria Nord, Apulien je 1–2: bleiben auf der Länderseite.
 - Suchvolumen (Toskana, Cesenatico, Costa Brava, Kanaren) im Keyword Planner prüfen, Titel/H1 der neuen Seiten ggf. unter Admin → Regionen → Title & H1.
 
