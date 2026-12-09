@@ -633,6 +633,8 @@ table.compare.only-diff tr.same, table.compare.only-diff tbody.no-diff { display
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Gruppenfelder nur, wenn „Gruppe / Verein“ gewählt ist (ohne JavaScript) */
 .cr-form:has(input[name="kind"][value="private"]:checked) .cr-group { display: none; }
+/* Niveau, Betreuung, „Hotel inklusive?“ nur bei Einzelanfragen (Gruppen wählen Hotels in Schritt 2) */
+.cr-form:has(input[name="kind"][value="group"]:checked) .cr-private { display: none; }
 
 /* Admin: Grunddaten (Website, Google-Eintrag, Koordinaten) */
 .basics-card { margin-bottom: 16px; border-left: 4px solid var(--warn, #ca8a04); }

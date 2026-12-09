@@ -130,12 +130,12 @@ Die Weitergabe ist für Sie kostenlos. Bitte verwenden Sie die Daten nur für di
   },
   'request-verify': {
     label: 'Camp-Angebote anfordern bestätigen',
-    recipient: 'Interessent (Anfrage an mehrere Camp-Anbieter)',
+    recipient: 'Interessent (Anfrage an mehrere Camp-Anbieter bzw. – bei Gruppen – Hotels)',
     trigger: 'direkt nach dem Absenden der Sammelanfrage',
-    subject: 'Bitte bestätige deine Anfrage an {{anzahl}} Camp-Anbieter',
+    subject: 'Bitte bestätige deine Anfrage an {{anzahl}} Empfänger',
     body: `Hallo {{name}},
 
-danke für deine Anfrage. Wir geben sie an diese Anbieter weiter:
+danke für deine Anfrage. Wir geben sie an diese Empfänger weiter:
 {{anbieter}}
 
 Bitte bestätige sie mit einem Klick – erst dann geht sie raus:
@@ -185,7 +185,7 @@ const VARS = {
   'lead-verify': { anbieter: 'Name des Camp-Anbieters', name: 'Name des Interessenten', link: 'Bestätigungslink', stunden: 'Gültigkeit des Links in Stunden' },
   'lead-forward': { anbieter: 'Name des Camp-Anbieters', name: 'Name des Interessenten', anfrage: 'alle Angaben der Anfrage (Zeitraum, Personen, Niveau, Hotel, Kontakt, Nachricht)' },
   'lead-forward-hotel': { anbieter: 'Name des Hotels', name: 'Name des Interessenten', anfrage: 'alle Angaben der Anfrage (Zeitraum, Personen, Niveau, Kontakt, Nachricht)' },
-  'request-verify': { name: 'Name des Interessenten', anbieter: 'Liste der gewählten Anbieter', anzahl: 'Anzahl Anbieter', link: 'Bestätigungslink', stunden: 'Gültigkeit des Links in Stunden' },
+  'request-verify': { name: 'Name des Interessenten', anbieter: 'Liste der gewählten Hotels und Anbieter', anzahl: 'Anzahl Empfänger', link: 'Bestätigungslink', stunden: 'Gültigkeit des Links in Stunden' },
   'lead-followup': { anbieter: 'Name des Camp-Anbieters', name: 'Name des Interessenten', zeitraum: 'Zeitraum der Anfrage', link_ja: 'Link „Angebot geschickt“', link_nein: 'Link „kein Angebot möglich“', link_passt_nicht: 'Link „passt nicht“' },
   'inquiry-answered': { link: 'Link zur Prüfansicht', antworten: 'Anzahl Antworten', fotos: '„, 2 Foto(s)“ oder leer', einwilligungen: 'neue Einwilligungen (leer, wenn keine)' },
 };

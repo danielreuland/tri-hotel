@@ -14,12 +14,12 @@ const BASE = '/trainingscamp/angebote';
 
 // Felder aus Schritt 1, die in Schritt 2 mitgegeben werden (dort erneut geprüft)
 const WISH_KEYS = ['kind', 'period_month', 'period_note', 'duration_days', 'destination', 'level', 'focus', 'support', 'hotel_wanted', 'flight_wanted',
-  'budget_pp', 'persons', 'rooms_single', 'rooms_double', 'message', 'club_name', 'contact_role', 'level_range', 'own_coaches', 'exclusive', 'invoice_to_club', 'hotel'];
+  'budget_pp', 'persons', 'rooms_single', 'rooms_double', 'message', 'club_name', 'contact_role', 'own_coaches', 'exclusive', 'invoice_to_club', 'hotel'];
 const pickWishes = (body) => Object.fromEntries(WISH_KEYS.filter((k) => body[k] !== undefined).map((k) => [k, body[k]]));
 
 async function hotelFrom(req, slug) {
   if (!slug || !/^[a-z0-9-]{1,120}$/.test(slug) || !req.hostRanking) return null;
-  return db.one(`SELECT e.id, e.name, e.slug, e.city, e.contact_email FROM entities e JOIN entity_rankings er ON er.entity_id = e.id
+  return db.one(`SELECT e.id, e.name, e.slug, e.city, e.contact_email, e.lat, e.lng, e.country FROM entities e JOIN entity_rankings er ON er.entity_id = e.id
     WHERE e.slug = $1 AND er.ranking_id = $2 AND er.status = 'live'`, [slug, req.hostRanking.id]);
 }
 
@@ -35,7 +35,9 @@ router.get(BASE, wrap(async (req, res, next) => {
   if (!req.site) return next();
   const regions = await areas.regions(req.site.id);
   const hotel = await hotelFrom(req, req.query.hotel);
-  const form = { kind: req.query.gruppe ? 'group' : 'private', persons: req.query.gruppe ? '8' : '2', hotel: hotel ? hotel.slug : '' };
+  // Von einer Hotelseite: Ziel = Hauptregion des Hotels (bei Gruppen Pflicht, Schritt 2 zeigt die Hotels dieser Region)
+  const home = hotel ? require('../lib/seo').primaryRegion(hotel, regions) : null;
+  const form = { kind: req.query.gruppe ? 'group' : 'private', persons: req.query.gruppe ? '8' : '2', hotel: hotel ? hotel.slug : '', destination: home ? home.slug : '' };
   renderStep1(res, req, { form, regions, hotel });
 }));
 
@@ -46,12 +48,14 @@ router.post(BASE, limiter, wrap(async (req, res, next) => {
   const hotel = await hotelFrom(req, req.body.hotel);
   const { errors, wishes } = requests.validateWishes(req.body, { regions });
   if (errors.length) return renderStep1(res, req, { form: req.body, errors, regions, hotel });
-  const { providers, ctx } = await requests.context(req.site.id, wishes, hotel);
+  const { providers, ctx, region } = await requests.context(req.site.id, wishes, hotel, req.hostRanking ? req.hostRanking.id : null);
   const ranked = requests.rankProviders(providers, wishes, ctx);
+  const hotels = wishes.kind === 'group' ? await requests.hotelsFor(req.hostRanking, region, hotel) : null;
   res.render('public/camp-request', {
     title: 'Passende Camp-Anbieter', noindex: true, step: 2, wishesJson: JSON.stringify(pickWishes(req.body)), wishes, ranked,
-    preselected: ranked.slice(0, requests.SUGGEST).map((p) => p.id), MAX: requests.MAX_PROVIDERS, form: { ask_hotel: 'on' }, errors: [], hotel, LEVELS: leads.LEVELS,
+    preselected: requests.preselect(ranked, ctx), direct: requests.directProviders(providers, wishes, ctx), MAX: requests.MAX_PROVIDERS, form: { ask_hotel: 'on' }, errors: [], hotel, LEVELS: leads.LEVELS,
     region: ctx.regionSlug ? { slug: ctx.regionSlug, name: ctx.regionName } : null,
+    hotels, preselectedHotels: hotel && hotels && hotels.some((h) => h.id === hotel.id) ? [hotel.id] : [], MAX_HOTELS: requests.MAX_HOTELS,
   });
 }));
 
@@ -67,22 +71,25 @@ router.post(`${BASE}/senden`, limiter, wrap(async (req, res, next) => {
   const hotel = await hotelFrom(req, raw.hotel);
   const { errors: wishErrors, wishes } = requests.validateWishes(raw, { regions });
   if (wishErrors.length) return renderStep1(res, req, { form: raw, errors: wishErrors, regions, hotel });
-  const { providers, ctx } = await requests.context(req.site.id, wishes, hotel);
+  const { providers, ctx, region } = await requests.context(req.site.id, wishes, hotel, req.hostRanking ? req.hostRanking.id : null);
   const ranked = requests.rankProviders(providers, wishes, ctx);
-  const { errors, ids, contact, askHotel } = requests.validateSelection(req.body, ranked, { hotel });
+  const hotels = wishes.kind === 'group' ? await requests.hotelsFor(req.hostRanking, region, hotel) : null;
+  const { errors, ids, hotelIds, contact, askHotel } = requests.validateSelection(req.body, ranked, { hotel, hotels });
   if (!errors.length && (await leads.recentCountByIp(req.ip)) >= 5) errors.push('Zu viele Anfragen in kurzer Zeit. Bitte versuch es morgen noch einmal.');
   if (errors.length) {
     return res.status(422).render('public/camp-request', {
       title: 'Passende Camp-Anbieter', noindex: true, step: 2, wishesJson: JSON.stringify(raw), wishes, ranked,
-      preselected: [].concat(req.body.providers || []), MAX: requests.MAX_PROVIDERS, form: req.body, errors, hotel, LEVELS: leads.LEVELS,
+      preselected: [].concat(req.body.providers || []), direct: requests.directProviders(providers, wishes, ctx), MAX: requests.MAX_PROVIDERS, form: req.body, errors, hotel, LEVELS: leads.LEVELS,
       region: ctx.regionSlug ? { slug: ctx.regionSlug, name: ctx.regionName } : null,
+      hotels, preselectedHotels: [].concat(req.body.hotels || []), MAX_HOTELS: requests.MAX_HOTELS,
     });
   }
   // doppelt abgeschickt (gleiche Adresse, kurz hintereinander)? Dann nicht noch einmal anlegen
   const dup = await db.one(`SELECT 1 FROM camp_requests WHERE email = $1 AND created_at > now() - interval '30 minutes'`, [contact.email]);
   if (!dup) {
     const chosen = ids.map((id) => ranked.find((p) => p.id === id));
-    await requests.create({ site: req.site, wishes, contact, chosen, suggested: ranked.slice(0, requests.SUGGEST), entity: hotel, ip: req.ip, askHotel });
+    const chosenHotels = (hotels || []).filter((h) => hotelIds.includes(h.id));
+    await requests.create({ site: req.site, wishes, contact, chosen, suggested: ranked.filter((p) => requests.preselect(ranked, ctx).includes(p.id)), entity: hotel, ip: req.ip, askHotel, hotels: chosenHotels });
   }
   res.redirect(303, `${BASE}/danke`);
 }));

@@ -10,6 +10,7 @@ const { newToken, sha256, isEmail, ipHash } = require('../lib/util');
 
 const SUGGEST = 3;
 const MAX_PROVIDERS = 5;
+const MAX_HOTELS = 5; // Gruppenanfrage: höchstens so viele Hotels (Daniel, 09.12.2026)
 const FOCUS = { bike: 'Rad', swim: 'Schwimmen', run: 'Laufen', race: 'Wettkampfvorbereitung' };
 const SUPPORT = { coach: 'Coach / Trainingsplan', group: 'Gruppe zum Mittrainieren', orga: 'nur Organisation' };
 const YES_NO_ANY = { yes: 'ja', no: 'nein', any: 'egal' };
@@ -20,7 +21,9 @@ const int = (v, min, max) => { const n = Math.round(Number(v)); return Number.is
 const text = (v, max) => String(v || '').trim().replace(/\s+/g, ' ').slice(0, max) || null;
 const pick = (v, allowed) => (Object.prototype.hasOwnProperty.call(allowed, v) ? v : null);
 
-// Schritt 1: Wünsche prüfen. regions: Regionen der Site (für das Ziel); hotel: Objekt, wenn von einer Hotelseite
+// Schritt 1: Wünsche prüfen. regions: Regionen der Site (für das Ziel); hotel: Objekt, wenn von einer Hotelseite.
+// Gruppen (Verein): Niveau, Betreuung, „Hotel inklusive?“ und Leistungsniveaus sind nicht relevant (Daniel, 09.12.) und werden
+// verworfen; das Ziel ist Pflicht, weil Schritt 2 die Hotels dieser Region zur Auswahl zeigt.
 function validateWishes(body, { regions = [], now = new Date() } = {}) {
   const errors = [];
   const months = new Set(leads.months(now).map((m) => m.value));
@@ -31,10 +34,10 @@ function validateWishes(body, { regions = [], now = new Date() } = {}) {
     period_note: text(body.period_note, 120),
     duration_days: int(body.duration_days, 2, 42),
     destination: regions.some((r) => r.slug === body.destination) ? body.destination : null,
-    level: pick(body.level, leads.LEVELS),
+    level: kind === 'group' ? null : pick(body.level, leads.LEVELS),
     focus: [].concat(body.focus || []).filter((f) => FOCUS[f]).slice(0, 4),
-    support: pick(body.support, SUPPORT),
-    hotel_wanted: pick(body.hotel_wanted, YES_NO_ANY) || 'any',
+    support: kind === 'group' ? null : pick(body.support, SUPPORT),
+    hotel_wanted: kind === 'group' ? 'any' : pick(body.hotel_wanted, YES_NO_ANY) || 'any',
     flight_wanted: pick(body.flight_wanted, YES_NO_ANY) || 'any',
     // deutsche Schreibweise: Punkt = Tausender, Komma = Dezimal („1.200 €“ = 1200)
     budget_pp: body.budget_pp !== undefined && String(body.budget_pp).trim() !== '' ? Number(String(body.budget_pp).replace(/[^\d,]/g, '').replace(',', '.')) : null,
@@ -44,7 +47,7 @@ function validateWishes(body, { regions = [], now = new Date() } = {}) {
     message: String(body.message || '').trim().slice(0, 3000) || null,
     club_name: kind === 'group' ? text(body.club_name, 120) : null,
     contact_role: kind === 'group' ? text(body.contact_role, 80) : null,
-    level_range: kind === 'group' ? text(body.level_range, 120) : null,
+    level_range: null, // früheres Feld „Leistungsniveaus in der Gruppe“ (alte Anfragen behalten ihren Wert)
     own_coaches: kind === 'group' ? (body.own_coaches === 'yes' ? true : body.own_coaches === 'no' ? false : null) : null,
     exclusive: kind === 'group' ? pick(body.exclusive, EXCLUSIVE) || 'any' : null,
     invoice_to_club: kind === 'group' ? body.invoice_to_club === 'on' : null,
@@ -56,6 +59,7 @@ function validateWishes(body, { regions = [], now = new Date() } = {}) {
     errors.push('Die Zimmer reichen nicht für alle Personen (Einzelzimmer = 1, Doppelzimmer = 2 Personen).');
   }
   if (kind === 'group' && !w.club_name) errors.push('Bitte gib den Namen des Vereins bzw. der Gruppe an.');
+  if (kind === 'group' && !w.destination) errors.push('Bitte wählt eine Region – dort schlagen wir euch passende Hotels vor.');
   return { errors, wishes: w };
 }
 
@@ -85,61 +89,107 @@ function scoreProvider(p, w, { regionName = null, regionProviderIds = null, hote
   }
   if (w.support === 'coach' && ['coach', 'operator'].includes(p.model)) score += 1;
   if (w.support === 'orga' && ['operator', 'resort', 'group'].includes(p.model)) score += 1;
-  if (w.hotel_wanted === 'yes') { if (['yes', 'partner', 'required'].includes(f.hotel)) score += 1; else if (f.hotel === 'no') score -= 2; }
+  if (w.hotel_wanted === 'yes') { if (['yes', 'optional', 'partner', 'required'].includes(f.hotel)) score += 1; else if (f.hotel === 'no') score -= 2; }
   if (w.hotel_wanted === 'no' && f.camp_only === true) score += 1;
   if (w.flight_wanted === 'yes') { if (['yes', 'partner'].includes(f.flight)) score += 1; else if (f.flight === 'no') score -= 1; }
   if (w.focus.includes('swim') && f.swim === true) { score += 1; reasons.push('Schwimm-Schwerpunkt'); }
-  if (w.level === 'beginner' && f.beginner === true) { score += 1; reasons.push('für Einsteiger'); }
+  if (w.level === 'beginner' && f.beginner === true) { score += 1; if (!reasons.includes(leads.LEVELS.beginner)) reasons.push('für Einsteiger'); }
   if (w.budget_pp && p.price_min && Number(p.price_min) > w.budget_pp) score -= 2;
   else if (w.budget_pp && p.price_min) score += 1;
   return { score, reasons };
 }
 
-// Anbieter sortiert nach Passung; nur aktive mit Empfängeradresse (Vereinbarung oder Kontakt)
-function rankProviders(providers, w, ctx = {}) {
+const hasAddress = (p) => Boolean(p.lead_email || p.contact_email);
+
+// Anbieter sortiert nach Passung; nur aktive mit Empfängeradresse (Vereinbarung oder Kontakt). Gleiche Passung in zufälliger
+// Reihenfolge (Daniel, 09.12.: vorher entschied das Alphabet, Actreme und Ausdauerakademie standen fast immer vorn).
+// random: Zufallsquelle (Tests übergeben eine feste)
+function rankProviders(providers, w, ctx = {}, { random = Math.random, withAddress = true } = {}) {
   return providers
-    .filter((p) => p.status === 'active' && (p.lead_email || p.contact_email))
-    .map((p) => ({ ...p, match: scoreProvider(p, w, ctx) }))
+    .filter((p) => p.status === 'active' && hasAddress(p) === withAddress)
+    .map((p) => ({ ...p, match: scoreProvider(p, w, ctx), tie: random() }))
     .filter((p) => p.match.score > -50)
-    .sort((a, b) => b.match.score - a.match.score || a.name.localeCompare(b.name, 'de'));
+    .sort((a, b) => b.match.score - a.match.score || a.tie - b.tie);
+}
+
+// Passende Anbieter ohne Adresse für Anfragen: nicht wählbar, nur als Link zum Anbieter (statt sie zu verschweigen)
+function directProviders(providers, w, ctx = {}) {
+  return rankProviders(providers, w, ctx, { withAddress: false });
+}
+
+// Vorauswahl nur bei echter Passung: mehr Punkte als die reine Zielregion (4) bzw. > 0 ohne Ziel; höchstens SUGGEST
+function preselect(ranked, ctx = {}) {
+  const base = ctx.regionName ? 4 : 0;
+  return ranked.filter((p) => p.match.score > base).slice(0, SUGGEST).map((p) => p.id);
 }
 
 const consentText = (names) =>
   `Ich bin einverstanden, dass tri-hotel.de meine Anfrage mit Name, E-Mail-Adresse, Telefon (falls angegeben) und den Angaben oben an folgende Anbieter weitergibt, damit sie mir Angebote schicken können: ${names.join(', ')}. Die Anbieter dürfen mir dazu antworten; eine Buchung ist damit nicht verbunden.`;
 
-async function context(siteId, w, entity = null) {
+// rankingId: Ranking der Seite – nur dessen Camp-Anbieter (Migration 143)
+async function context(siteId, w, entity = null, rankingId = null) {
   const camps = require('./camps');
-  const providers = await camps.list(siteId); // aktive Anbieter mit Hotels (Koordinaten) für die Regionszuordnung
+  const providers = await camps.list(siteId, {}, { rankingId }); // aktive Anbieter mit Hotels (Koordinaten) für die Regionszuordnung
   const region = w.destination ? await require('./areas').region(siteId, w.destination) : null;
   const regionProviderIds = region ? providers.filter((p) => camps.inArea(p, region)).map((p) => p.id) : null;
   const hotelProviderIds = entity ? (await db.many('SELECT DISTINCT provider_id FROM camp_provider_hotels WHERE entity_id = $1', [entity.id])).map((r) => r.provider_id) : [];
   const monthNo = w.period_month ? Number(w.period_month.slice(5, 7)) : null;
-  return { providers, ctx: { regionName: region && region.name, regionSlug: region && region.slug, regionProviderIds, hotelProviderIds, monthNo } };
+  return { providers, region, ctx: { regionName: region && region.name, regionSlug: region && region.slug, regionProviderIds, hotelProviderIds, monthNo } };
+}
+
+// Gruppenanfrage: Hotels der Zielregion, die eine Anfrage bekommen können (Kontaktadresse, nicht abgemeldet). entities: Live-Objekte
+// des Rankings in Ranking-Reihenfolge (Score) – die Reihenfolge bleibt, Partnerstatus spielt keine Rolle. origin: Hotel der Hotelseite,
+// steht vorne, auch wenn es knapp außerhalb der Region liegt.
+function hotelCandidates(entities, region, origin = null) {
+  const seo = require('../lib/seo');
+  const ok = (e) => Boolean(e.contact_email) && !e.inquiry_opt_out_at;
+  const inRegion = (entities || []).filter((e) => ok(e) && region && seo.inRegion(e, region));
+  const first = origin && ok(origin) ? [origin] : [];
+  return [...first, ...inRegion.filter((e) => !first.some((o) => o.id === e.id))]
+    .map((e) => ({ id: e.id, name: e.name, slug: e.slug, city: e.city, score: e.score === undefined ? null : e.score, provisional: Boolean(e.is_provisional) }));
+}
+
+// Pfad der Objektseite (Standard-Ranking: /<objekttyp>/<slug>, sonst /rankings/<ranking>/<slug>)
+const entityHref = (ranking, slug) => (ranking.is_default ? `/${ranking.entity_type}/${slug}` : `/rankings/${ranking.slug}/${slug}`);
+
+async function hotelsFor(ranking, region, origin = null) {
+  if (!ranking || !region) return [];
+  const { ranked, incomplete } = await require('./areas').liveWithRank(ranking, null);
+  const live = [...ranked, ...incomplete];
+  return hotelCandidates(live, region, origin ? live.find((e) => e.id === origin.id) || null : null).map((h) => ({ ...h, href: entityHref(ranking, h.slug) }));
 }
 
 // Schritt 2: Auswahl, Kontakt, Einwilligung prüfen
 // hotel: Hotel der Hotelseite mit Kontaktadresse – kann zusätzlich (oder allein) angefragt werden (ask_hotel)
-function validateSelection(body, ranked, { hotel = null } = {}) {
+// hotels: Hotel-Kandidaten der Gruppenanfrage (hotelCandidates) – gewählt werden dürfen nur diese, höchstens MAX_HOTELS
+function validateSelection(body, ranked, { hotel = null, hotels = null } = {}) {
   const errors = [];
-  const askHotel = Boolean(hotel && hotel.contact_email && body.ask_hotel === 'on');
+  const group = Array.isArray(hotels);
+  const askHotel = !group && Boolean(hotel && hotel.contact_email && body.ask_hotel === 'on');
+  const hotelIds = group ? [...new Set([].concat(body.hotels || []))].filter((id) => hotels.some((h) => h.id === id)) : [];
   const ids = [...new Set([].concat(body.providers || []))].filter((id) => ranked.some((p) => p.id === id)).slice(0, MAX_PROVIDERS + 1);
   const contact = {
     name: text(body.name, 80) || '',
     email: String(body.email || '').trim().toLowerCase().slice(0, 200),
     phone: String(body.phone || '').trim().replace(/[^0-9+ ()/-]/g, '').slice(0, 30) || null,
   };
-  if (!ids.length && !askHotel) errors.push(hotel && hotel.contact_email ? 'Bitte wähle das Hotel oder mindestens einen Anbieter.' : 'Bitte wähle mindestens einen Anbieter.');
+  if (!ids.length && !askHotel && !hotelIds.length) {
+    errors.push(group ? 'Bitte wählt mindestens ein Hotel oder einen Anbieter.'
+      : hotel && hotel.contact_email ? 'Bitte wähle das Hotel oder mindestens einen Anbieter.' : 'Bitte wähle mindestens einen Anbieter.');
+  }
   if (ids.length > MAX_PROVIDERS) errors.push(`Bitte höchstens ${MAX_PROVIDERS} Anbieter wählen.`);
+  if (hotelIds.length > MAX_HOTELS) errors.push(`Bitte höchstens ${MAX_HOTELS} Hotels wählen.`);
   if (contact.name.length < 2) errors.push('Bitte gib deinen Namen an.');
   if (!isEmail(contact.email)) errors.push('Bitte gib eine gültige E-Mail-Adresse an – wir schicken dir einen Bestätigungslink.');
   if (body.consent !== 'on') errors.push('Bitte bestätige, dass wir deine Anfrage an die gewählten Anbieter weitergeben dürfen.');
-  return { errors, ids: ids.slice(0, MAX_PROVIDERS), contact, askHotel };
+  return { errors, ids: ids.slice(0, MAX_PROVIDERS), hotelIds: hotelIds.slice(0, MAX_HOTELS), contact, askHotel };
 }
 
-async function create({ site, wishes, contact, chosen, suggested, entity, ip, askHotel = false }) {
+// hotels: gewählte Hotels der Gruppenanfrage ({ id, name }); askHotel: Einzelanfrage zusätzlich an das Hotel der Hotelseite
+async function create({ site, wishes, contact, chosen, suggested, entity, ip, askHotel = false, hotels = [] }) {
   const tok = newToken();
-  const toHotel = Boolean(askHotel && entity);
-  const recipients = [...(toHotel ? [entity.name] : []), ...chosen.map((p) => p.name)];
+  const toHotels = [...(askHotel && entity ? [entity] : []), ...hotels.filter((h) => !(askHotel && entity && h.id === entity.id))];
+  const recipients = [...toHotels.map((h) => h.name), ...chosen.map((p) => p.name)];
   const consent = consentText(recipients);
   const id = await db.tx(async (c) => {
     const row = (await c.query(
@@ -161,12 +211,12 @@ async function create({ site, wishes, contact, chosen, suggested, entity, ip, as
         [site.id, p.id, row.id, entity ? entity.id : null, entity ? entity.name : null, contact.name, contact.email, contact.phone, wishes.period_month,
           wishes.period_note, wishes.persons, wishes.level, wishes.message, consent, ipHash(ip)]);
     }
-    // Anfrage direkt ans Hotel: Lead ohne Camp-Anbieter (Weiterleitung an die Kontaktadresse des Hotels)
-    if (toHotel) {
+    // Anfrage direkt an Hotels: je Hotel ein Lead ohne Camp-Anbieter (Weiterleitung an die Kontaktadresse des Hotels, Migration 057)
+    for (const h of toHotels) {
       await c.query(
         `INSERT INTO camp_leads (site_id, provider_id, to_entity, request_id, entity_id, hotel_text, name, email, phone, period_month, period_note, persons, level, message, consent_text, ip_hash)
          VALUES ($1, NULL, true, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-        [site.id, row.id, entity.id, entity.name, contact.name, contact.email, contact.phone, wishes.period_month,
+        [site.id, row.id, h.id, h.name, contact.name, contact.email, contact.phone, wishes.period_month,
           wishes.period_note, wishes.persons, wishes.level, wishes.message, consent, ipHash(ip)]);
     }
     return row.id;
@@ -227,4 +277,4 @@ async function forwardRequest(id, adminId) {
   return { forwarded: ls.length - errors.length, errors };
 }
 
-module.exports = { SUGGEST, MAX_PROVIDERS, FOCUS, SUPPORT, YES_NO_ANY, EXCLUSIVE, validateWishes, scoreProvider, rankProviders, consentText, context, validateSelection, create, verify, detailLines, forwardRequest };
+module.exports = { MAX_HOTELS, hotelCandidates, hotelsFor, directProviders, preselect, SUGGEST, MAX_PROVIDERS, FOCUS, SUPPORT, YES_NO_ANY, EXCLUSIVE, validateWishes, scoreProvider, rankProviders, consentText, context, validateSelection, create, verify, detailLines, forwardRequest };

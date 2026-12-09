@@ -1,7 +1,8 @@
 <%- include('../partials/head') %>
 <% var f = form || {}; var checked = function (name, value) { return [].concat(f[name] || []).indexOf(value) >= 0 ? 'checked' : ''; }; %>
 <p class="eyebrow">Trainingscamp · kostenlos und unverbindlich</p>
-<h1><%= step === 1 ? 'Lass dir Camp-Angebote schicken' : 'Diese Anbieter passen zu dir' %></h1>
+<% var isGroup = step === 2 && wishes && wishes.kind === 'group'; %>
+<h1><%= step === 1 ? 'Lass dir Camp-Angebote schicken' : isGroup ? 'Hotels und Anbieter für euer Camp' : 'Diese Anbieter passen zu dir' %></h1>
 <% if (hotel) { %><p class="lead">Für ein Camp im <strong><%= hotel.name %></strong><%= hotel.city ? ' (' + hotel.city + ')' : '' %>.</p><% } %>
 <% if (errors.length) { %><div class="errors" id="fehler" tabindex="-1" data-focus><strong>Noch nicht abgeschickt – bitte korrigieren:</strong><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
 
@@ -14,6 +15,7 @@
       <label class="chip"><input type="radio" name="kind" value="private" <%= f.kind !== 'group' ? 'checked' : '' %>> Allein, zu zweit oder mit Freunden</label>
       <label class="chip"><input type="radio" name="kind" value="group" <%= f.kind === 'group' ? 'checked' : '' %>> Gruppe / Verein</label>
     </fieldset>
+    <p class="muted cr-group" style="margin:0 0 8px">Als Gruppe wählt ihr im nächsten Schritt bis zu 5 Hotels in eurer Wunschregion und auf Wunsch passende Gruppenreise-Anbieter. Region bitte unbedingt angeben.</p>
 
     <div class="form-row">
       <div><label for="cr-month">Wann? *</label>
@@ -22,11 +24,11 @@
       <div><label for="cr-days">Dauer in Tagen</label><input id="cr-days" name="duration_days" type="number" min="2" max="42" value="<%= f.duration_days || '' %>" placeholder="z. B. 8"></div>
     </div>
     <div class="form-row">
-      <div><label for="cr-dest">Wohin?</label>
+      <div><label for="cr-dest">Wohin? <small class="muted cr-group">Pflicht für Gruppen</small></label>
         <select id="cr-dest" name="destination"><option value="">egal – Hauptsache gute Bedingungen</option><% regions.forEach(function (r) { %><option value="<%= r.slug %>" <%= f.destination === r.slug ? 'selected' : '' %>><%= r.name %></option><% }) %></select></div>
-      <div><label for="cr-level">Niveau</label>
+      <div class="cr-private"><label for="cr-level">Niveau</label>
         <select id="cr-level" name="level"><option value="">keine Angabe</option><% Object.keys(LEVELS).forEach(function (k) { %><option value="<%= k %>" <%= f.level === k ? 'selected' : '' %>><%= LEVELS[k] %></option><% }) %></select></div>
-      <div><label for="cr-support">Betreuung</label>
+      <div class="cr-private"><label for="cr-support">Betreuung</label>
         <select id="cr-support" name="support"><option value="">egal</option><% Object.keys(SUPPORT).forEach(function (k) { %><option value="<%= k %>" <%= f.support === k ? 'selected' : '' %>><%= SUPPORT[k] %></option><% }) %></select></div>
     </div>
     <fieldset style="border:0;padding:0;margin:12px 0 0"><legend style="font-weight:700">Schwerpunkt <small class="muted">mehrere möglich</small></legend>
@@ -39,7 +41,7 @@
     </div>
     <p class="muted" style="margin:4px 0 0"><small>Z. B. zwei Paare: 4 Personen, 2 Doppelzimmer.</small></p>
     <div class="form-row">
-      <div><label for="cr-hotel">Hotel inklusive?</label><select id="cr-hotel" name="hotel_wanted"><% Object.keys(YES_NO_ANY).forEach(function (k) { %><option value="<%= k %>" <%= (f.hotel_wanted || 'any') === k ? 'selected' : '' %>><%= YES_NO_ANY[k] %></option><% }) %></select></div>
+      <div class="cr-private"><label for="cr-hotel">Hotel inklusive?</label><select id="cr-hotel" name="hotel_wanted"><% Object.keys(YES_NO_ANY).forEach(function (k) { %><option value="<%= k %>" <%= (f.hotel_wanted || 'any') === k ? 'selected' : '' %>><%= YES_NO_ANY[k] %></option><% }) %></select></div>
       <div><label for="cr-flight">Flug inklusive?</label><select id="cr-flight" name="flight_wanted"><% Object.keys(YES_NO_ANY).forEach(function (k) { %><option value="<%= k %>" <%= (f.flight_wanted || 'any') === k ? 'selected' : '' %>><%= YES_NO_ANY[k] %></option><% }) %></select></div>
       <div><label for="cr-budget">Budget pro Person <small class="muted">optional, in €</small></label><input id="cr-budget" name="budget_pp" type="text" inputmode="numeric" maxlength="8" value="<%= f.budget_pp || '' %>"></div>
     </div>
@@ -51,7 +53,6 @@
         <div><label for="cr-role">Deine Rolle <small class="muted">z. B. Trainer, Vorstand</small></label><input id="cr-role" name="contact_role" type="text" maxlength="80" value="<%= f.contact_role || '' %>"></div>
       </div>
       <div class="form-row">
-        <div><label for="cr-range">Leistungsniveaus in der Gruppe</label><input id="cr-range" name="level_range" type="text" maxlength="120" value="<%= f.level_range || '' %>" placeholder="z. B. Einsteiger bis Langdistanz"></div>
         <div><label for="cr-own">Eigene Trainer dabei?</label><select id="cr-own" name="own_coaches"><option value="">keine Angabe</option><option value="yes" <%= f.own_coaches === 'yes' ? 'selected' : '' %>>ja</option><option value="no" <%= f.own_coaches === 'no' ? 'selected' : '' %>>nein</option></select></div>
         <div><label for="cr-excl">Camp-Form</label><select id="cr-excl" name="exclusive"><% Object.keys(EXCLUSIVE).forEach(function (k) { %><option value="<%= k %>" <%= (f.exclusive || 'any') === k ? 'selected' : '' %>><%= EXCLUSIVE[k] %></option><% }) %></select></div>
       </div>
@@ -65,20 +66,39 @@
 <% } else { %>
   <% var sel = [].concat(preselected || []); %>
   <% var canAskHotel = Boolean(hotel && hotel.contact_email); %>
-  <% if (!ranked.length && !canAskHotel) { %>
-    <div class="card"><p style="margin:0">Leider passt gerade kein Anbieter zu deinen Wünschen. <a href="/trainingscamp/angebote">Wünsche ändern</a> oder <a href="/trainingscamp">alle Anbieter ansehen</a>.</p>
-      <% if (locals.region) { %><p style="margin:10px 0 0">Ihr plant selbst? <a class="btn small" href="/region/<%= region.slug %>">Hotels in <%= region.name %> ansehen</a> <span class="muted">– auf vielen Hotelseiten könnt ihr das Hotel direkt anfragen.</span></p><% } %></div>
+  <% var hotelList = (isGroup && locals.hotels) || []; var selHotels = [].concat(locals.preselectedHotels || []); var direct = locals.direct || []; %>
+  <% if (!ranked.length && !canAskHotel && !hotelList.length) { %>
+    <div class="card"><p style="margin:0">Leider passt gerade <%= isGroup ? 'kein Hotel mit Kontaktadresse und kein Anbieter' : 'kein Anbieter' %> zu deinen Wünschen. <a href="/trainingscamp/angebote<%= isGroup ? '?gruppe=1' : '' %>">Wünsche ändern</a> oder <a href="/trainingscamp">alle Anbieter ansehen</a>.</p>
+      <% if (locals.region) { %><p style="margin:10px 0 0">Ihr plant selbst? <a class="btn small" href="/region/<%= region.slug %>">Hotels in <%= region.name %> ansehen</a> <span class="muted">– auf vielen Hotelseiten könnt ihr das Hotel direkt anfragen.</span></p><% } %>
+      <% if (direct.length) { %><p style="margin:10px 0 0"><small class="muted">Passend, aber nur direkt anfragbar: <% direct.forEach(function (p, i) { %><%= i ? ', ' : '' %><a href="/go/camp/<%= p.slug %>?von=sammelanfrage" target="_blank" rel="<%= p.partner ? 'sponsored nofollow noopener' : 'nofollow noopener' %>"><%= p.name %> ↗</a><% }) %></small></p><% } %></div>
   <% } else { %>
-    <% if (ranked.length) { %>
-      <p class="lead" style="max-width:720px"><%= canAskHotel ? 'Deine Anfrage kann direkt an das Hotel gehen und zusätzlich an Camp-Anbieter. ' : '' %>Die ersten <%= Math.min(3, ranked.length) %> Anbieter passen am besten und sind schon ausgewählt. Du kannst bis zu <%= MAX %> Anbieter wählen – jeder bekommt deine Anfrage und antwortet dir direkt.</p>
+    <% if (isGroup) { %>
+      <p class="lead" style="max-width:720px">Wählt bis zu <%= MAX_HOTELS %> Hotels<%= locals.region ? ' in ' + region.name : '' %> – jedes bekommt eure Anfrage und antwortet euch direkt, z. B. zu Zimmern, Bahnzeiten und Radraum. Zusätzlich könnt ihr Gruppenreise- und Camp-Anbieter anfragen, die die Organisation übernehmen.</p>
+    <% } else if (ranked.length) { %>
+      <p class="lead" style="max-width:720px"><%= canAskHotel ? 'Deine Anfrage kann direkt an das Hotel gehen und zusätzlich an Camp-Anbieter. ' : '' %><%= sel.length ? 'Die vorausgewählten Anbieter passen nach deinen Angaben am besten.' : 'Wähle selbst – je mehr du im ersten Schritt angibst, desto genauer werden die Vorschläge.' %> Du kannst bis zu <%= MAX %> Anbieter wählen – jeder bekommt deine Anfrage und antwortet dir direkt.</p>
     <% } else { %>
       <p class="lead" style="max-width:720px">Deine Anfrage geht direkt an das Hotel; es antwortet dir per E-Mail. Passende Camp-Anbieter gibt es für diese Wünsche gerade nicht.</p>
     <% } %>
     <form method="post" action="/trainingscamp/angebote/senden" class="card" novalidate data-sending="Wird gesendet …">
       <input type="hidden" name="wishes" value="<%= wishesJson %>">
-      <% if (canAskHotel) { %>
+      <% if (canAskHotel && !isGroup) { %>
         <label class="inline cr-hotel-ask" style="margin:0 0 12px;align-items:flex-start"><input type="checkbox" name="ask_hotel" <%= form.ask_hotel === 'on' ? 'checked' : '' %>>
           <span><strong>Direkt beim <%= hotel.name %> anfragen</strong><%= hotel.city ? ' · ' + hotel.city : '' %><br><small class="muted">Das Hotel bekommt deine Anfrage und antwortet dir direkt – z. B. zu Zimmern, Bahnzeiten oder Radgarage.</small></span></label>
+      <% } %>
+      <% if (isGroup) { %>
+        <%# Hotels der Region in Ranking-Reihenfolge (Score), nur mit Kontaktadresse; vorausgewählt nur das Hotel der Hotelseite %>
+        <h2 style="margin:0 0 4px;font-size:1.3rem">Hotels<%= locals.region ? ' in ' + region.name : '' %> <small class="muted" style="font-size:.9rem">höchstens <%= MAX_HOTELS %></small></h2>
+        <% if (!hotelList.length) { %><p class="muted">In dieser Region gibt es noch kein Hotel, das Anfragen über uns annimmt.</p><% } %>
+        <ul class="cr-hotels" style="list-style:none;padding:0;margin:0 0 16px" data-max="<%= MAX_HOTELS %>">
+          <% hotelList.forEach(function (h) { %>
+            <li style="border-top:1px solid var(--border);padding:10px 0">
+              <label class="inline" style="margin:0;align-items:flex-start"><input type="checkbox" name="hotels" value="<%= h.id %>" <%= selHotels.indexOf(h.id) >= 0 ? 'checked' : '' %>>
+                <span><strong><%= h.name %></strong><%= h.city ? ' · ' + h.city : '' %><% if (h.score !== null) { %> · <%= locals.hostRanking ? hostRanking.score_name : 'Score' %> <%= h.score %><%= h.provisional ? ' (vorläufig)' : '' %><% } %>
+                  <br><small><a href="<%= h.href %>" target="_blank">Seite ansehen</a></small></span></label>
+            </li>
+          <% }) %>
+        </ul>
+        <% if (ranked.length) { %><h2 style="margin:0 0 4px;font-size:1.3rem">Gruppenreise- und Camp-Anbieter <small class="muted" style="font-size:.9rem">optional, höchstens <%= MAX %></small></h2><% } %>
       <% } %>
       <ul class="cr-providers" style="list-style:none;padding:0;margin:0 0 12px">
         <% ranked.forEach(function (p) { %>
@@ -90,6 +110,10 @@
           </li>
         <% }) %>
       </ul>
+      <% if (direct.length) { %>
+        <%# Passende Anbieter ohne Adresse für Anfragen: sichtbar, aber nur direkt über deren Website (gezählte Weiterleitung) %>
+        <p class="muted" style="margin:0 0 12px"><small>Passen auch, nehmen aber keine Anfragen über uns an – nur direkt beim Anbieter: <% direct.forEach(function (p, i) { %><%= i ? ', ' : '' %><a href="/go/camp/<%= p.slug %>?von=sammelanfrage" target="_blank" rel="<%= p.partner ? 'sponsored nofollow noopener' : 'nofollow noopener' %>"><%= p.name %> ↗</a><% }) %></small></p>
+      <% } %>
       <div class="form-row">
         <div><label for="cr-name">Dein Name *</label><input id="cr-name" name="name" type="text" maxlength="80" autocomplete="name" value="<%= form.name || '' %>"></div>
         <div><label for="cr-email">E-Mail *</label><input id="cr-email" name="email" type="email" maxlength="200" autocomplete="email" value="<%= form.email || '' %>"></div>

@@ -347,8 +347,21 @@ live geprüft (Weiche, 22 Anbieter, FAQPage mit 16 Fragen, Meta-Markencheck 0 Fu
   Regionsübersicht (`region-guide.js`) und Sammelanfrage (`ctx.regionProviderIds`; leeres Ergebnis zeigt „Hotels in <Region> ansehen“).
   Live-Daten nachgerechnet: Lanzarote 0 → 9, Mallorca 9 → 13, Kanaren 10 → 12, Salzburger Land 0 → 2; Spanien Festland, Girona, Costa Blanca,
   Toskana, Zypern, Kreta haben keine Anbieter. Tests in `test/camps.test.js`, `test/camp-requests.test.js`.
+- ✅ **Anbieter je Ranking (09.12., Migration 143, noch nicht live):** `camp_provider_rankings`; Bestand → Standard-Ranking, Reiseathleten,
+  BlackBOX Tenerife, Titan Fitness Camp Algarve, UF Bootcamp → nur `fitness-racing-hotels`. Alle öffentlichen Abfragen lesen das Ranking
+  der Seite; Admin: Kästchen „Rankings“ (Pflicht, Audit), Spalte/Filter in der Liste. **Offen:** interne API (`docs/internal-api.md`) liefert
+  noch kein Ranking-Feld je Anbieter; die Camp-Prüfung prüft weiter gegen `sites.camp_topic`, nicht je Ranking.
+- ✅ **Einzel- vs. Gruppenanfrage (09.12., noch nicht live):** Gruppen ohne Niveau, Betreuung, „Hotel inklusive?“, Leistungsniveaus; Region
+  Pflicht (von der Hotelseite vorbelegt). Schritt 2 Gruppe: bis zu **5 Hotels** der Region (Live-Objekte mit Kontaktadresse, ohne Abmeldung,
+  Ranking-Reihenfolge; vorgewählt nur das Hotel der Hotelseite) + optional Anbieter; je Hotel ein `camp_leads` mit `to_entity`.
+  Datenschutz `#camp-anfragen` ergänzt (Stand 9. Dezember 2026), Bestätigungsmail „an {{anzahl}} Empfänger“.
+- ✅ **Matching Einzelanfrage (09.12., noch nicht live):** Gleichstand zufällig statt Alphabet; Vorauswahl nur bei Passung über die
+  Region hinaus (ohne Ziel: > 0), sonst Hinweis „Wähle selbst“; Hotel „optional“ zählt bei „Hotel inklusive: ja“; Einsteiger-Grund nicht
+  doppelt; Anbieter ohne Adresse als „nur direkt beim Anbieter“ (Link über `/go/camp/`).
+- **Datenpflege Admin (Matching wirkt erst damit):** Nur Runningman hat Monate/Niveaus, kein Anbieter `price_min`, Gruppengröße/Vereinscamps
+  nirgends. Mit Live-Daten (09.12.) bleibt z. B. „Mallorca“ ohne weitere Angaben ohne Vorauswahl. Gran Canaria: nur Roy Hinnen (ohne Adresse).
 - Filter Monat/Niveau/Preis in der Anbieterliste (Felder `match_months`, `match_levels`, `price_min` vorhanden, aber dünn gepflegt).
-- Gruppenanfrage an mehrere Hotels (heute nur ein Hotel von dessen Seite), Gruppenmerkmale im Hotel-Ranking; `ItemList`-Daten; ggf. `/trainingscamp/verein`.
+- Gruppenmerkmale im Hotel-Ranking; `ItemList`-Daten; ggf. `/trainingscamp/verein`.
 
 **Rahmen von Daniel (23.11.):** Den Camp-Bereich gibt es auf tri-hotel.de **und** auf der Hybrid-Site (heute fitnessracing-hotel.de).
 Zwei Richtungen: (1) **Anbieter von Camps** (Verzeichnis, Profile, Anfragen an Anbieter) und (2) **Camp-Anfragen von Vereinen und
