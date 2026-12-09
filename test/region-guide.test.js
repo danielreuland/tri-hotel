@@ -224,7 +224,7 @@ test('Trainingsregionen: Monatsfrage – andere Monate, keine Daten, Monate aus 
   const rows = [{ name: 'A', climate: clim(high, flat(1)) }, { name: 'B', climate: clim(flat(20), flat(1)) }];
   const f = guide.warmestFaq(rows, [11, 12], MONTHS);
   assert.equal(f.q, 'Wo ist es im November–Dezember warm?');
-  assert.match(f.a, /hier: A Ø 25 °C/);
+  assert.match(f.a, /hier: A Ø 25 °C am Tag, 1 Regentag im Monat/);
   assert.equal(guide.warmestFaq([{ name: 'X', climate: [] }], [1, 2, 3], MONTHS), null);
   assert.equal(guide.warmestFaq(rows, [], MONTHS), null);
   assert.deepEqual(guide.faqMonths({}), [1, 2, 3]);

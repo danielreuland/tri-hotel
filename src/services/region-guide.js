@@ -414,7 +414,7 @@ function warmestFaq(rows, months, monthNames, { limit = 5 } = {}) {
   if (!list.length) return null;
   const span = seo.monthRanges(months, monthNames);
   const line = (r) => `${r.name} Ø ${de(r.high)} °C am Tag` + (r.sea !== null ? `, Wasser ${de(r.sea)} °C` : '')
-    + (r.rain !== null ? `, ${de(r.rain)} Regentage im Monat` : '');
+    + (r.rain !== null ? `, ${de(r.rain)} ${de(r.rain) === '1' ? 'Regentag' : 'Regentage'} im Monat` : '');
   const top = list.slice(0, limit);
   const rest = list.slice(limit);
   const coolest = rest.length ? rest[rest.length - 1] : null;
