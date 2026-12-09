@@ -52,7 +52,7 @@ router.post(BASE, limiter, wrap(async (req, res, next) => {
   const ranked = requests.rankProviders(providers, wishes, ctx);
   const hotels = wishes.kind === 'group' ? await requests.hotelsFor(req.hostRanking, region, hotel) : null;
   res.render('public/camp-request', {
-    title: 'Passende Camp-Anbieter', noindex: true, step: 2, wishesJson: JSON.stringify(pickWishes(req.body)), wishes, ranked,
+    title: wishes.kind === 'group' ? 'Hotels und Anbieter für euer Camp' : 'Passende Camp-Anbieter', noindex: true, step: 2, wishesJson: JSON.stringify(pickWishes(req.body)), wishes, ranked,
     preselected: requests.preselect(ranked, ctx), direct: requests.directProviders(providers, wishes, ctx), MAX: requests.MAX_PROVIDERS, form: { ask_hotel: 'on' }, errors: [], hotel, LEVELS: leads.LEVELS,
     region: ctx.regionSlug ? { slug: ctx.regionSlug, name: ctx.regionName } : null,
     hotels, preselectedHotels: hotel && hotels && hotels.some((h) => h.id === hotel.id) ? [hotel.id] : [], MAX_HOTELS: requests.MAX_HOTELS,
@@ -78,7 +78,7 @@ router.post(`${BASE}/senden`, limiter, wrap(async (req, res, next) => {
   if (!errors.length && (await leads.recentCountByIp(req.ip)) >= 5) errors.push('Zu viele Anfragen in kurzer Zeit. Bitte versuch es morgen noch einmal.');
   if (errors.length) {
     return res.status(422).render('public/camp-request', {
-      title: 'Passende Camp-Anbieter', noindex: true, step: 2, wishesJson: JSON.stringify(raw), wishes, ranked,
+      title: wishes.kind === 'group' ? 'Hotels und Anbieter für euer Camp' : 'Passende Camp-Anbieter', noindex: true, step: 2, wishesJson: JSON.stringify(raw), wishes, ranked,
       preselected: [].concat(req.body.providers || []), direct: requests.directProviders(providers, wishes, ctx), MAX: requests.MAX_PROVIDERS, form: req.body, errors, hotel, LEVELS: leads.LEVELS,
       region: ctx.regionSlug ? { slug: ctx.regionSlug, name: ctx.regionName } : null,
       hotels, preselectedHotels: [].concat(req.body.hotels || []), MAX_HOTELS: requests.MAX_HOTELS,

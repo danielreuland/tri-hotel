@@ -61,7 +61,7 @@
 
     <label for="cr-msg">Was ist dir sonst wichtig? <small class="muted">optional</small></label>
     <textarea id="cr-msg" name="message" rows="3" maxlength="3000" placeholder="z. B. Schwimmtechnik, Radgruppen nach Tempo, Anreise mit eigenem Rad …"><%= f.message || '' %></textarea>
-    <p style="margin-bottom:0"><button class="btn cta" type="submit">Passende Anbieter zeigen</button></p>
+    <p style="margin-bottom:0"><button class="btn cta" type="submit"><span class="cr-private">Passende Anbieter zeigen</span><span class="cr-group">Hotels und Anbieter zeigen</span></button></p>
   </form>
 <% } else { %>
   <% var sel = [].concat(preselected || []); %>
@@ -121,8 +121,8 @@
       </div>
       <div class="hp" aria-hidden="true"><label for="cr-hp">Bitte leer lassen</label><input id="cr-hp" name="company_url" type="text" tabindex="-1" autocomplete="off"></div>
       <label class="inline"><input type="checkbox" name="consent" <%= form.consent === 'on' ? 'checked' : '' %>>
-        <span>Ich bin einverstanden, dass tri-hotel.de meine Anfrage mit Name, E-Mail-Adresse, Telefon (falls angegeben) und den Angaben oben an <strong><%= canAskHotel ? 'das Hotel bzw. die oben angehakten Anbieter' : 'die oben angehakten Anbieter' %></strong> weitergibt, damit sie mir Angebote schicken können. Sie dürfen mir dazu antworten; eine Buchung ist damit nicht verbunden. *</span></label>
-      <p class="muted"><small>Wir schicken dir zuerst einen Bestätigungslink; in der Mail stehen alle Anbieter noch einmal mit Namen. <a href="/datenschutz#camp-anfragen" target="_blank">Datenschutz</a> · Einige Anbieter zahlen uns eine Vergütung für vermittelte Anfragen; auf Auswahl und Reihenfolge hat das keinen Einfluss.</small></p>
+        <span>Ich bin einverstanden, dass tri-hotel.de meine Anfrage mit Name, E-Mail-Adresse, Telefon (falls angegeben) und den Angaben oben an <strong><%= isGroup ? 'die oben angehakten Hotels und Anbieter' : canAskHotel ? 'das Hotel bzw. die oben angehakten Anbieter' : 'die oben angehakten Anbieter' %></strong> weitergibt, damit sie mir Angebote schicken können. Sie dürfen mir dazu antworten; eine Buchung ist damit nicht verbunden. *</span></label>
+      <p class="muted"><small>Wir schicken dir zuerst einen Bestätigungslink; in der Mail stehen alle Empfänger noch einmal mit Namen. <a href="/datenschutz#camp-anfragen" target="_blank">Datenschutz</a> · Einige Anbieter zahlen uns eine Vergütung für vermittelte Anfragen; auf Auswahl und Reihenfolge hat das keinen Einfluss.</small></p>
       <p style="margin-bottom:0"><button class="btn cta" type="submit">Anfrage senden</button> <a class="btn secondary" href="/trainingscamp/angebote">Wünsche ändern</a></p>
     </form>
   <% } %>

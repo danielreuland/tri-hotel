@@ -89,7 +89,7 @@ test('Camp-Anfrage: Hotel direkt anfragen (allein oder zusätzlich zu Anbietern)
   assert.match(none.errors.join(' '), /Hotel oder mindestens einen Anbieter/);
   const noAddress = req.validateSelection({ ...contact, ask_hotel: 'on' }, ranked, { hotel: { ...hotel, contact_email: null } });
   assert.equal(noAddress.askHotel, false, 'ohne Kontaktadresse kein Hotel als Empfänger');
-  assert.match(req.consentText(['Hotel Mar', 'Anbieter 1']), /folgende Anbieter weitergibt.*Hotel Mar, Anbieter 1/);
+  assert.match(req.consentText(['Hotel Mar', 'Anbieter 1']), /folgende Empfänger \(Camp-Anbieter bzw. Hotels\) weitergibt.*Hotel Mar, Anbieter 1/);
 });
 
 // ---------- B-91 (09.12.): Gruppe mit Hotels, Matching der Einzelanfrage ----------

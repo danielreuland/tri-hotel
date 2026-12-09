@@ -124,7 +124,7 @@ function preselect(ranked, ctx = {}) {
 }
 
 const consentText = (names) =>
-  `Ich bin einverstanden, dass tri-hotel.de meine Anfrage mit Name, E-Mail-Adresse, Telefon (falls angegeben) und den Angaben oben an folgende Anbieter weitergibt, damit sie mir Angebote schicken können: ${names.join(', ')}. Die Anbieter dürfen mir dazu antworten; eine Buchung ist damit nicht verbunden.`;
+  `Ich bin einverstanden, dass tri-hotel.de meine Anfrage mit Name, E-Mail-Adresse, Telefon (falls angegeben) und den Angaben oben an folgende Empfänger (Camp-Anbieter bzw. Hotels) weitergibt, damit sie mir Angebote schicken können: ${names.join(', ')}. Sie dürfen mir dazu antworten; eine Buchung ist damit nicht verbunden.`;
 
 // rankingId: Ranking der Seite – nur dessen Camp-Anbieter (Migration 143)
 async function context(siteId, w, entity = null, rankingId = null) {
@@ -181,7 +181,7 @@ function validateSelection(body, ranked, { hotel = null, hotels = null } = {}) {
   if (hotelIds.length > MAX_HOTELS) errors.push(`Bitte höchstens ${MAX_HOTELS} Hotels wählen.`);
   if (contact.name.length < 2) errors.push('Bitte gib deinen Namen an.');
   if (!isEmail(contact.email)) errors.push('Bitte gib eine gültige E-Mail-Adresse an – wir schicken dir einen Bestätigungslink.');
-  if (body.consent !== 'on') errors.push('Bitte bestätige, dass wir deine Anfrage an die gewählten Anbieter weitergeben dürfen.');
+  if (body.consent !== 'on') errors.push(group ? 'Bitte bestätige, dass wir eure Anfrage an die gewählten Hotels und Anbieter weitergeben dürfen.' : 'Bitte bestätige, dass wir deine Anfrage an die gewählten Anbieter weitergeben dürfen.');
   return { errors, ids: ids.slice(0, MAX_PROVIDERS), hotelIds: hotelIds.slice(0, MAX_HOTELS), contact, askHotel };
 }
 
