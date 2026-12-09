@@ -43,7 +43,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 | [Hotel-Ansprache neu](#hotel-ansprache-neu) | 💡 Konzept | 02.11. |
 | [Anfrage-Workflows mit Voice-Agents](#2-konzept-anfrage-workflows-bis-zur-klärung-mit-voice-agents) | 💡 Konzept | 21.10. |
 | [Seitenprüfung 06.11.: Pakete B–D](#seitenprüfung-vom-06112026-offene-pakete) | 🔧 offen | 06.11. |
-| [B-45/B-32 SEO-Titel und Saisonseiten](#b-45-und-b-32-seo-titel-und-saisonseiten) | ✅ B-45 live · 🔧 B-32 fertig, Deploy offen | 09.12. |
+| [B-45/B-32 SEO-Titel und Saisonseiten](#b-45-und-b-32-seo-titel-und-saisonseiten) | ✅ B-45 live · ✅ B-32 live | 09.12. |
 
 Neue Themen: Überschrift `### B-NN Titel`, darunter `*Stand: …*`, und hier (Link = Überschrift klein, Leerzeichen → „-“, ohne Satzzeichen) eine Zeile ergänzen.
 
@@ -65,7 +65,7 @@ Neue Themen: Überschrift `### B-NN Titel`, darunter `*Stand: …*`, und hier (L
 | B-19 | Better Stack: Konto, Monitore, Heartbeat `WATCHDOG_HEARTBEAT_URL` | P1 | Daniel | S | Z1 | – | 🔧 offen | siehe [Ausfallüberwachung](#ausfallüberwachung) |
 | B-30 | Seitenprüfung Paket B: Quellen-Satz, Stand auf /triscore, Über-Seite | P1 | Dev | M | Z3 | B-10, B-12 | ✅ erledigt | [Paket B](#paket-b-vertrauen) |
 | B-31 | Seitenprüfung Paket C: Vergleichs-, Länderseiten, Camp-FAQ, Hotel-Texte | P1 | Dev | L | Z1 | B-11 | 🔧 **teilweise** | 1–3 erledigt 08.11.; Punkt 4: **Sammellauf live seit 23.11.** (mit dem Deploy von Migration 129, Migration 128 eingespielt; Lauf selbst noch nicht gestartet) – 46 Live-Hotels ohne Text, ca. 0,03 $ je Text; Punkt 5 Camp-Kurzprofile → [B-91](#b-91-camp-bereich-neu-planen); siehe [B-31](#paket-c-seo-inhalte) |
-| B-32 | Seite „25-m-Becken Mallorca“, FAQ „Wo ist es im Januar–März warm?“, Ratgeber-Übersicht /ratgeber | P1 | Dev | M | Z1 | B-18 | 🔧 fertig, Deploy offen | `/region/mallorca/hotels-mit-25-m-becken` live seit 13.11.; 09.12. umgesetzt (noch nicht deployt): Frage „Wo ist es im Januar–März warm?“ auf `/trainingsregionen`, Monatsfrage auf allen Regionsseiten mit Text (Migration 144), `/ratgeber` mit Menü/Footer, Startseiten-Bereich „Beliebte Themen“. Ratgeber **und** indexierbare Themenseiten zählen für „ab 2“ (Entscheidung Daniel 09.12.). „70.3 Mallorca“ entfällt (21.11.). [B-45/B-32](#b-45-und-b-32-seo-titel-und-saisonseiten) |
+| B-32 | Seite „25-m-Becken Mallorca“, FAQ „Wo ist es im Januar–März warm?“, Ratgeber-Übersicht /ratgeber | P1 | Dev | M | Z1 | B-18 | ✅ live | `/region/mallorca/hotels-mit-25-m-becken` live seit 13.11.; live seit 09.12.: Frage „Wo ist es im Januar–März warm?“ auf `/trainingsregionen`, Monatsfrage auf allen Regionsseiten mit Text (Migration 144), `/ratgeber` mit Menü/Footer, Startseiten-Bereich „Beliebte Themen“. Ratgeber **und** indexierbare Themenseiten zählen für „ab 2“ (Entscheidung Daniel 09.12.). „70.3 Mallorca“ entfällt (21.11.). [B-45/B-32](#b-45-und-b-32-seo-titel-und-saisonseiten) |
 | B-45 | Titel und H1 für die A-Keywords (+ Nachzügler aus B-17) | P1 | Dev | S | Z1 | B-18 | ✅ erledigt | [B-45/B-32](#b-45-und-b-32-seo-titel-und-saisonseiten) |
 | B-46 | Indexierung bereinigen | P1 | Dev + Daniel | S | Z1 | B-17 | ✅ erledigt 22.11. | Rest (Texte) in B-31; [B-46](#b-46-indexierung-bereinigen) |
 | B-33 | Zieldestinationen auf 10–20 Hotels | P1 | Dev + Daniel | L | Z1 | – | ✅ live seit 08.12. (Folgeschritte offen) | Neu gefasst 08.12.: 5 Ziele Mallorca 21, Kanaren 19, Spanien Festland 15, Italien 20, Österreich 12 (live) – alle ≥ 10. Regionsgruppen + Toskana (Migration 141); [B-33](#b-33-zieldestinationen-und-regionsgruppen) |
@@ -857,7 +857,7 @@ Live seit 13.11. (Migration 115, Commit e074e83), im Quelltext abgenommen: Title
   30.11.: Daniel sieht Rückgang von Platz ~15 auf unter 30; technisch geprüft (200, Titel, Canonical, Sitemap, Partnerlinks `sponsored`) –
   ohne Befund. Entscheidung: bis **12.12.** abwarten, dann Search Console „Vergleichen“ (14 Tage vor/nach 28.11.) je Suchanfrage und Seite
   auswerten; nur Titel einzelner schlechterer Seiten zurücksetzen.
-- **B-32 Rest (09.12.2026, umgesetzt, Deploy offen):** Die Prompt-Datei `docs/prompts/b-32-becken-seite-ratgeber.md` gab es im Repo nicht;
+- **B-32 Rest (live seit 09.12.2026, Commits 855526d, a838d93):** Die Prompt-Datei `docs/prompts/b-32-becken-seite-ratgeber.md` gab es im Repo nicht;
   Umsetzung nach Backlog und Code. **Entscheidung Daniel 09.12.:** Für die Schwelle „ab 2“ zählen aktive Ratgeber (`guides`) und
   indexierbare Themenseiten (`area_topics` mit ≥ `min_count` Treffern) zusammen – derzeit Ferienwohnung + Becken Mallorca.
   - Liste `services/topics.js` (10 min zwischengespeichert, Admin-Ratgeber leert den Speicher); Themenzählung gemeinsam mit der
@@ -867,7 +867,9 @@ Live seit 13.11. (Migration 115, Commit e074e83), im Quelltext abgenommen: Title
   - `/trainingsregionen`: Abschnitt „Häufige Fragen“ mit „Wo ist es im Januar–März warm?“ (`regionGuide.warmestFaq`, die 5 wärmsten
     mit Wasser und Regentagen, kühlste zum Vergleich, FAQPage), nur in der Standardansicht; Monate aus `rankings.content.regions_faq_months`
     (Vorgabe 1–3). Regionsseiten: Migration 144 setzt `faq_months` für alle aktiven Regionen mit Text (zurück: `down/144_…`).
-  - Nach Deploy prüfen: `/ratgeber`, Startseite, `/trainingsregionen` (JSON-LD), Sitemap, `node scripts/check-meta-brands.js https://tri-hotel.de`.
+  - **Deploy 09.12.:** Migration 144 eingespielt, Tests auf dem Server 499/504 (5 ohne DB übersprungen), `pm2 reload`, `/healthz` 200.
+    Live geprüft: `/ratgeber` (2 Karten, ItemList), Menü/Fußzeile, Startseite `#themen`, `/trainingsregionen` (FAQPage; mit `?monat` ohne Frage),
+    Sitemap mit `/ratgeber`, Marken-Prüfung 27 Seiten ohne Fund.
 
 ## Kleinere offene Punkte
 [↑ Übersicht](#übersicht)
