@@ -5,6 +5,7 @@ const db = require('../db');
 const { requireAdmin } = require('../middleware/context');
 const { logAction } = require('../lib/audit');
 const guides = require('../services/guides');
+const topics = require('../services/topics');
 
 const router = express.Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -12,6 +13,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 router.use(requireAdmin);
+// Nach jeder Änderung die Liste für /ratgeber, Menü und Startseite neu aufbauen (services/topics.js)
+router.use((req, res, next) => { if (req.method === 'POST') res.on('finish', topics.clearCache); next(); });
 router.param('id', (req, res, next, v) => (UUID_RE.test(v) ? next() : next('route')));
 
 const str = (v, max = 2000) => String(v === undefined || v === null ? '' : v).trim().slice(0, max);

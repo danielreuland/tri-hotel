@@ -96,7 +96,7 @@
 </section>
 
 <% bands.forEach(function (b, idx) { var alt = idx % 2 === 1; %>
-<section class="home-band<%= alt ? ' alt' : '' %>" id="<%= { entities: 'bestenliste', camps: 'camps', regions: 'regionen' }[b.key] %>">
+<section class="home-band<%= alt ? ' alt' : '' %>" id="<%= { entities: 'bestenliste', camps: 'camps', regions: 'regionen', topics: 'themen' }[b.key] %>">
   <div class="wrap home-band-grid">
 
   <% if (b.key === 'entities') { %>
@@ -195,6 +195,23 @@
         </ol>
         <p class="muted"><small><%= r.hotels ? r.hotels + ' ' + (r.hotels === 1 ? ranking.entity_label_sg : ranking.entity_label_pl) + (r.topScore !== null ? ' · bester ' + ranking.score_name + ' ' + r.topScore : '') : 'Noch kein geprüftes ' + ranking.entity_label_sg %></small></p>
       </article>
+    </div>
+
+  <% } else if (b.key === 'topics') { %>
+    <div class="home-band-text">
+      <p class="eyebrow">Ratgeber</p>
+      <h2>Beliebte Themen</h2>
+      <p>Hintergrund zur Planung und gezielte Auswahl, zum Beispiel nach einem bestimmten Merkmal in einer Region. Die Reihenfolge in den Listen bestimmt immer der <%= ranking.score_name %>.</p>
+      <p><a class="btn" href="/ratgeber">Alle Ratgeber und Themen</a></p>
+    </div>
+    <div class="home-band-side guide-cards topic-cards">
+      <% b.list.forEach(function (t) { %>
+        <a class="card" href="<%= t.href %>">
+          <span class="eyebrow"><%= t.kind === 'guide' ? 'Ratgeber' : 'Thema' + (t.region ? ' · ' + t.region : '') %></span>
+          <h3 class="topic-card-title"><%= t.label %></h3>
+          <% if (t.description) { %><p class="muted"><small><%= t.description %></small></p><% } %>
+        </a>
+      <% }) %>
     </div>
   <% } %>
 

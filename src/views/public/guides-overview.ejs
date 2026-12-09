@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<%# Übersicht /ratgeber (B-32): Ratgeber und Themenseiten der Site, Reihenfolge fest (services/topics.js) %>
+<h1>Ratgeber und Themen</h1>
+<p class="lead">Hintergrund zur Planung und gezielte Auswahl: Ratgeber der Redaktion und Themenseiten mit <%= ranking.entity_label_pl %>, die ein bestimmtes Merkmal erfüllen. Die Reihenfolge in den Listen bestimmt immer der <%= ranking.score_name %>.</p>
+
+<div class="guide-cards topic-cards">
+  <% list.forEach(function (t) { %>
+    <a class="card" href="<%= t.href %>">
+      <span class="eyebrow"><%= t.kind === 'guide' ? 'Ratgeber' : 'Thema' + (t.region ? ' · ' + t.region : '') %></span>
+      <h2 class="topic-card-title"><%= t.title %></h2>
+      <% if (t.description) { %><p class="muted"><%= t.description %></p><% } %>
+      <span>Weiterlesen →</span>
+    </a>
+  <% }) %>
+</div>
+
+<p class="muted"><small>Alle <%= ranking.entity_label_pl %> mit Filtern findest du im <a href="<%= locals.listPath || '/' %>">Ranking</a>.</small></p>
+
+<%- include('../partials/foot') %>

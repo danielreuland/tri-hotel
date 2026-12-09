@@ -44,9 +44,32 @@ async function forArea(ranking, area, d) {
   const out = [];
   for (const t of topics) {
     const n = (await matching(ranking, t, d.ranked)).length;
-    if (n) out.push({ slug: t.slug, label: t.h1.replace(/\{anzahl\}/g, String(n)).replace(/\{score\}/g, ranking.score_name), count: n, indexable: n >= t.min_count });
+    if (n) out.push({ slug: t.slug, label: fill(t.h1, n, ranking), count: n, indexable: n >= t.min_count });
   }
   return out;
 }
 
-module.exports = { list, get, matches, matching, forArea };
+// Platzhalter in Texten einer Themenseite ({anzahl}, {score})
+const fill = (text, n, ranking) => String(text || '').replace(/\{anzahl\}/g, String(n)).replace(/\{score\}/g, ranking.score_name);
+
+// Alle indexierbaren Themenseiten einer Site (genug Treffer, sonst noindex): für Sitemap, /ratgeber und die Startseite.
+// Nur für das Standard-Ranking (Pfad /region/:slug/:thema). Liefert [{ region, topic, count }] in Regions-, dann Themenreihenfolge.
+async function indexableForSite(ranking, siteId) {
+  if (!ranking || !ranking.is_default || !siteId) return [];
+  const areas = require('./areas');
+  const out = [];
+  const ov = await areas.overview(ranking, siteId);
+  for (const r of ov.regions) {
+    const topics = await list(ranking, r.slug);
+    if (!topics.length) continue;
+    const area = areas.regionArea(await areas.region(siteId, r.slug));
+    const d = await areas.pageData(ranking, area, null);
+    for (const t of topics) {
+      const count = (await matching(ranking, t, d.ranked)).length;
+      if (count >= t.min_count) out.push({ region: r, topic: t, count });
+    }
+  }
+  return out;
+}
+
+module.exports = { list, get, matches, matching, forArea, fill, indexableForSite };

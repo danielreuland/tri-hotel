@@ -39,6 +39,7 @@
         <a href="<%= locals.listPath || '/' %>" data-list-link><%= locals.hostRanking ? hostRanking.entity_label_pl : 'Ranking' %></a>
         <% if (locals.regionGuide) { %><a href="/trainingsregionen">Trainingsregionen</a><% } %>
         <% if (locals.campGuide) { %><a href="/trainingscamp">Trainingscamps</a><% } %>
+        <% if (locals.topicsOverview) { %><a href="/ratgeber">Ratgeber</a><% } %>
         <a class="nav-cta" href="/<%= hostRanking.entity_type %>-hinzufuegen"><%= hostRanking.entity_label_sg %> hinzufügen</a>
       <% } %>
       <%- include('theme-toggle') %>

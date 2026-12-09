@@ -202,3 +202,31 @@ test('Regionen: Frage zu einer Veranstaltung nennt die nächsten Objekte nach Lu
   assert.match(f.a, /^Start in A\. Am nächsten liegen \(Luftlinie\): Nah \(\d,\d km\), Mittel \(\d,\d km\)\.$/, 'unter 10 km mit einer Nachkommastelle');
   assert.equal(guide.eventFaq({ q: 'x' }, hotels, distanceKm), null, 'ohne Ort keine Frage');
 });
+
+test('Trainingsregionen: „Wo ist es im Januar–März warm?“ – wärmste zuerst, kühlste zum Vergleich (B-32)', () => {
+  const rows = [
+    { name: 'Mallorca', climate: clim(flat(15), flat(6), { sea_c: 14 }) },
+    { name: 'Gran Canaria', climate: clim(flat(22), flat(2), { sea_c: 19 }) },
+    { name: 'Lanzarote', climate: clim(flat(21), flat(3)) },
+    { name: 'Ohne Daten', climate: [] },
+  ];
+  const f = guide.warmestFaq(rows, [1, 2, 3], MONTHS, { limit: 2 });
+  assert.equal(f.q, 'Wo ist es im Januar–März warm?');
+  assert.match(f.a, /Gran Canaria Ø 22 °C am Tag, Wasser 19 °C, 2 Regentage im Monat; Lanzarote Ø 21 °C am Tag, 3 Regentage/);
+  assert.match(f.a, /am kühlsten: Mallorca mit Ø 15 °C/);
+  assert.doesNotMatch(f.a, /Ohne Daten/);
+  // Alle passen in die Liste → kein Vergleichssatz
+  assert.doesNotMatch(guide.warmestFaq(rows, [1, 2, 3], MONTHS).a, /kühlsten/);
+});
+
+test('Trainingsregionen: Monatsfrage – andere Monate, keine Daten, Monate aus ranking.content', () => {
+  const high = flat(10); high[10] = 25; high[11] = 24;
+  const rows = [{ name: 'A', climate: clim(high, flat(1)) }, { name: 'B', climate: clim(flat(20), flat(1)) }];
+  const f = guide.warmestFaq(rows, [11, 12], MONTHS);
+  assert.equal(f.q, 'Wo ist es im November–Dezember warm?');
+  assert.match(f.a, /hier: A Ø 25 °C/);
+  assert.equal(guide.warmestFaq([{ name: 'X', climate: [] }], [1, 2, 3], MONTHS), null);
+  assert.equal(guide.warmestFaq(rows, [], MONTHS), null);
+  assert.deepEqual(guide.faqMonths({}), [1, 2, 3]);
+  assert.deepEqual(guide.faqMonths({ regions_faq_months: [12, '1', 13, 'x'] }), [12, 1]);
+});

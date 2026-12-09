@@ -22,7 +22,8 @@
         <td class="num"><% if (BLOCKS[b.key].fixed) { %><input type="hidden" name="pos_<%= b.key %>" value="0"><small class="muted">oben</small><% } else { %><input type="number" name="pos_<%= b.key %>" value="<%= i + 1 %>" min="1" max="9" style="width:4.5em" aria-label="Position <%= BLOCKS[b.key].label %>"><% } %></td>
         <td><strong><%= BLOCKS[b.key].label %></strong>
           <% if (b.key === 'camps') { %><br><small class="muted">nur mit Trainingscamp-Seite</small><% } %>
-          <% if (b.key === 'regions') { %><br><small class="muted">nur mit aktiven Regionen</small><% } %></td>
+          <% if (b.key === 'regions') { %><br><small class="muted">nur mit aktiven Regionen</small><% } %>
+          <% if (b.key === 'topics') { %><br><small class="muted">erst ab 2 Einträgen (wie /ratgeber)</small><% } %></td>
         <td><label class="chip"><input type="checkbox" name="show_<%= b.key %>" value="1" <%= b.hidden ? '' : 'checked' %>> anzeigen</label></td>
         <% if (BLOCKS[b.key].picks) { %>
           <td><select name="mode_<%= b.key %>">
@@ -35,7 +36,7 @@
           </select></td>
           <td><input type="date" name="until_<%= b.key %>" value="<%= b.pick.until || '' %>"></td>
         <% } else { %>
-          <td colspan="3"><small class="muted">Kennzahlen und Grundsätze, keine Auswahl</small></td>
+          <td colspan="3"><small class="muted"><%= BLOCKS[b.key].note || 'keine Auswahl' %></small></td>
         <% } %>
       </tr>
     <% }) %>

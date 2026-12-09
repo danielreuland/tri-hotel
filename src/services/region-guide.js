@@ -395,6 +395,37 @@ function monthsFaq(region, climate, months, monthNames) {
   return { q: `Wie warm ist es ${region.nameIn} im ${list}?`, a: `${parts.join('; ')}. Modellwerte von Open-Meteo, Mittel der letzten drei Jahre.` };
 }
 
+// Frage „Wo ist es im Januar–März warm?“ für die Übersicht /trainingsregionen (B-32): Regionen nach dem Mittel der
+// Ø-Tageshöchstwerte über die Monate, die wärmsten `limit` mit Wasser und Regentagen, dazu die kühlste zum Vergleich.
+// rows: Ergebnis von load() ({ name, climate }); months aus ranking.content.regions_faq_months (Vorgabe 1–3).
+const FAQ_MONTHS_DEFAULT = [1, 2, 3];
+function faqMonths(content) {
+  const m = ((content || {}).regions_faq_months || []).map(Number).filter((x) => Number.isInteger(x) && x >= 1 && x <= 12);
+  return m.length ? [...new Set(m)] : FAQ_MONTHS_DEFAULT;
+}
+function warmestFaq(rows, months, monthNames, { limit = 5 } = {}) {
+  if (!Array.isArray(months) || !months.length) return null;
+  const list = (rows || []).map((r) => ({
+    name: r.name,
+    high: monthValue(r.climate || [], 'avg_high_c', months),
+    sea: monthValue(r.climate || [], 'sea_c', months),
+    rain: monthValue(r.climate || [], 'rain_days', months),
+  })).filter((r) => r.high !== null).sort((a, b) => b.high - a.high || a.name.localeCompare(b.name, 'de'));
+  if (!list.length) return null;
+  const span = seo.monthRanges(months, monthNames);
+  const line = (r) => `${r.name} Ø ${de(r.high)} °C am Tag` + (r.sea !== null ? `, Wasser ${de(r.sea)} °C` : '')
+    + (r.rain !== null ? `, ${de(r.rain)} Regentage im Monat` : '');
+  const top = list.slice(0, limit);
+  const rest = list.slice(limit);
+  const coolest = rest.length ? rest[rest.length - 1] : null;
+  return {
+    q: `Wo ist es im ${span} warm?`,
+    a: `Am wärmsten ist es im ${span} hier: ${top.map(line).join('; ')}.`
+      + (coolest ? ` Zum Vergleich am kühlsten: ${coolest.name} mit Ø ${de(coolest.high)} °C.` : '')
+      + ' Temperaturen und Wasser: Modellwerte von Open-Meteo, Mittel der letzten drei Jahre; Regentage von der nächsten Wetterstation.',
+  };
+}
+
 // Frage zu einer Veranstaltung mit den nächstgelegenen Objekten (region_texts.faq_event: { q, intro, lat, lng, limit })
 function eventFaq(event, entities, distanceKm) {
   if (!event || !event.q || !Number.isFinite(Number(event.lat)) || !Number.isFinite(Number(event.lng))) return null;
@@ -407,4 +438,4 @@ function eventFaq(event, entities, distanceKm) {
   return { q: event.q, a: `${event.intro ? `${event.intro} ` : ''}Am nächsten liegen (Luftlinie): ${near.map((n) => `${n.name} (${fmt(n.km)} km)`).join(', ')}.` };
 }
 
-module.exports = { monthsFaq, eventFaq, hasRegions, METRICS, SORTS, SEASONS, seasonFor, parsePeriod, monthValue, yearRange, inBestTime, sortText, sortRegions, bikeFacts, bikeText, bestTimeRule, bestTimeReasons, regionFaq, climatePointNote, load, pairSlug, parsePair };
+module.exports = { monthsFaq, eventFaq, warmestFaq, faqMonths, FAQ_MONTHS_DEFAULT, hasRegions, METRICS, SORTS, SEASONS, seasonFor, parsePeriod, monthValue, yearRange, inBestTime, sortText, sortRegions, bikeFacts, bikeText, bestTimeRule, bestTimeReasons, regionFaq, climatePointNote, load, pairSlug, parsePair };

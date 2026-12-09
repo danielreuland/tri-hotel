@@ -7,6 +7,7 @@ const config = require('../config');
 const rankings = require('../services/rankings');
 const areas = require('../services/areas');
 const areaTopics = require('../services/area-topics');
+const topics = require('../services/topics');
 const camps = require('../services/camps');
 const regionText = require('../services/region-text');
 const regionGuide = require('../services/region-guide');
@@ -88,16 +89,8 @@ router.get('/sitemap.xml', wrap(async (req, res) => {
     const areaMod = (type, a) => seo.latest([a.lastmod, ranking.updated_at, textMods.get(`${type}:${a.slug}`)]);
     for (const r of ov.regions.filter((x) => x.indexable)) urls.push({ loc: `${base}${bp}/region/${r.slug}`, lastmod: areaMod('region', r), priority: '0.9' });
     // Themenseiten der Regionen (nur mit genug Treffern, sonst noindex)
-    if (ranking.is_default) {
-      for (const r of ov.regions) {
-        const area = areas.regionArea(await areas.region(site.id, r.slug));
-        const topics = await areaTopics.list(ranking, r.slug);
-        if (!topics.length) continue;
-        const d = await areas.pageData(ranking, area, null);
-        for (const t of topics) {
-          if ((await areaTopics.matching(ranking, t, d.ranked)).length >= t.min_count) urls.push({ loc: `${base}/region/${r.slug}/${t.slug}`, lastmod: r.lastmod, priority: '0.7' });
-        }
-      }
+    for (const { region: r, topic: t } of await areaTopics.indexableForSite(ranking, site.id)) {
+      urls.push({ loc: `${base}/region/${r.slug}/${t.slug}`, lastmod: r.lastmod, priority: '0.7' });
     }
     for (const c of ov.countries.filter((x) => x.indexable)) urls.push({ loc: `${base}${bp}/land/${c.slug}`, lastmod: areaMod('land', c), priority: '0.7' });
   }
@@ -107,6 +100,11 @@ router.get('/sitemap.xml', wrap(async (req, res) => {
     for (const p of await regionText.comparePairs(site.id)) {
       urls.push({ loc: `${base}/trainingsregionen/vergleich/${regionGuide.pairSlug(p.slugs)}`, lastmod: p.lastmod, priority: '0.6' });
     }
+  }
+  // Übersicht Ratgeber und Themen (nur ab 2 Einträgen sichtbar, sonst 404)
+  if (req.hostRanking) {
+    const topicList = await topics.forSite(site, req.hostRanking);
+    if (topics.visible(topicList)) urls.push({ loc: `${base}/ratgeber`, lastmod: seo.latest(topicList.map((t) => t.lastmod)), priority: '0.6' });
   }
   // Ratgeber der Site (lastmod nur bei Inhaltsänderung)
   for (const g of await require('../services/guides').activeForSite(site.id)) {

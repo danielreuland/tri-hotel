@@ -167,6 +167,11 @@ figcaption { font-size: .78rem; color: var(--muted); }
 .area-camps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
 .area-camps a.card { display: grid; gap: 6px; justify-items: start; text-decoration: none; color: inherit; }
 .area-camps a.card:hover { border-color: var(--accent-strong); }
+/* Ratgeber und Themen (B-32): Übersicht /ratgeber und Startseiten-Bereich „Beliebte Themen“ */
+.topic-cards a.card { display: grid; gap: 6px; align-content: start; text-decoration: none; color: inherit; }
+.topic-cards a.card:hover { border-color: var(--accent-strong); }
+.topic-cards .topic-card-title { font-size: 1.15rem; margin: 0; }
+.topic-cards .muted { margin: 0; }
 .area-text { max-width: 75ch; }
 .area-subline { margin: -4px 0 10px; color: var(--muted); font-weight: 700; }
 .area-hero .area-intro-more { max-width: 70ch; }

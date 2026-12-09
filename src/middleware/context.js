@@ -4,6 +4,7 @@ const media = require('../services/media');
 const regionGuide = require('../services/region-guide');
 const seo = require('../lib/seo');
 const about = require('../services/about');
+const topics = require('../services/topics');
 const fs = require('fs');
 const path = require('path');
 
@@ -37,6 +38,8 @@ async function rankingContext(req, res, next) {
     res.locals.aboutLabel = aboutPage ? aboutPage.meta.footer_label || `Über ${site.code}` : null;
     res.locals.listPath = ranking ? seo.listPath(ranking) : null;
     res.locals.regionGuide = Boolean(ranking) && !req.path.startsWith('/admin') && (await regionGuide.hasRegions(site && site.id));
+    // Übersicht /ratgeber (Ratgeber und Themenseiten, ab 2 Einträgen): Link in Menü und Fußzeile (zwischengespeichert)
+    res.locals.topicsOverview = Boolean(ranking) && !req.path.startsWith('/admin') && topics.visible(await topics.forSite(site, ranking));
     // Stimmungsbilder der Site je Platz/Region (nur für öffentliche Seiten relevant, zwischengespeichert)
     res.locals.siteMedia = site && !req.path.startsWith('/admin') ? await media.forSite(site.id) : { slots: {}, regions: {} };
     res.locals.scorePath = ranking ? `/${slugify(ranking.score_name)}` : '/methodik';

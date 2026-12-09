@@ -5,10 +5,19 @@ const seo = require('../src/lib/seo');
 
 test('Startseite: Reihenfolge aus dem Admin, unbekannte Bereiche weg, fehlende hinten angehängt', () => {
   const cfg = home.normalizeConfig({ blocks: [{ key: 'regions' }, { key: 'xyz' }, { key: 'about', hidden: true }, { key: 'regions' }] });
-  assert.deepEqual(cfg.map((b) => b.key), ['regions', 'about', 'entities', 'camps']);
+  assert.deepEqual(cfg.map((b) => b.key), ['regions', 'about', 'entities', 'camps', 'topics']);
   assert.equal(cfg[1].hidden, true);
   assert.deepEqual(home.normalizeConfig({}).map((b) => b.key), home.DEFAULT_ORDER);
-  assert.deepEqual(home.normalizeConfig(null).map((b) => b.pick.mode), ['auto', 'auto', 'auto', 'auto']);
+  assert.deepEqual(home.normalizeConfig(null).map((b) => b.pick.mode), ['auto', 'auto', 'auto', 'auto', 'auto']);
+});
+
+test('Startseite: „Beliebte Themen“ (B-32) wird an ältere Einstellungen angehängt, Ausblenden bleibt erhalten', () => {
+  const old = home.normalizeConfig({ blocks: [{ key: 'about' }, { key: 'regions' }, { key: 'entities' }, { key: 'camps' }] });
+  assert.equal(old[old.length - 1].key, 'topics');
+  assert.equal(old[old.length - 1].hidden, false);
+  const hidden = home.normalizeConfig({ blocks: [{ key: 'topics', hidden: true }] });
+  assert.equal(hidden.find((b) => b.key === 'topics').hidden, true);
+  assert.equal(home.BLOCKS.topics.picks, false);
 });
 
 test('Startseite: Redaktion nur mit Eintrag und bis einschließlich Enddatum', () => {

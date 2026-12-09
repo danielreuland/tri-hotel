@@ -125,6 +125,15 @@
   <p class="muted"><small>Markiert: beste Reisezeit<% if (bt && bt.metric && METRICS[bt.metric]) { %> (<%= METRICS[bt.metric].label %> <%= bt.min !== undefined && bt.max !== undefined ? bt.min + '–' + bt.max : bt.min !== undefined ? 'ab ' + bt.min : 'bis ' + bt.max %> <%= METRICS[bt.metric].unit %>)<% } %>. Monatsnamen anklicken, um nach Eignung in diesem Monat zu sortieren.</small></p>
 </section>
 
+<% if (locals.faq && faq.length) { %>
+<section id="fragen" class="area-faq">
+  <h2>Häufige Fragen</h2>
+  <% faq.forEach(function (f) { %>
+    <details open><summary><%= f.q %></summary><p><%= f.a %></p></details>
+  <% }) %>
+</section>
+<% } %>
+
 <section class="page-notes">
   <p><small>Quellen: Temperatur, Sonne und Wassertemperatur von Open-Meteo (Modell, CC BY 4.0; Mittel der letzten drei vollen Jahre; Klima an einem typischen Ort der Region – Lage der Hotels ab drei Hotels, sonst ein tiefer gelegener Ort nahe der Mitte –, Wasser als Mittel küstennaher Meerespunkte). Wind und Regentage gemessen an der nächsten Wetterstation (NOAA, gemeinfrei; Modellwert, wo es keine gibt). Radrevier aus OpenStreetMap (© OpenStreetMap-Mitwirkende), bewertet mit derselben Regel wie bei den <%= ranking.entity_label_pl %>. Die Regionsdaten fließen nicht in den <%= scoreName %> ein.</small></p>
 </section>

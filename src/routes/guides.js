@@ -9,6 +9,7 @@ const partners = require('../services/partners');
 const seo = require('../lib/seo');
 const richtext = require('../lib/richtext');
 const describer = require('../services/describer');
+const topics = require('../services/topics');
 
 const router = express.Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -79,6 +80,24 @@ async function render(req, res, guide) {
     entityPath: (e) => `/${ranking.entity_type}/${e.slug}`,
   });
 }
+
+// Übersicht aller Ratgeber und Themenseiten der Site (B-32) – erst ab topics.MIN_FOR_OVERVIEW Einträgen, sonst 404
+router.get('/ratgeber', wrap(async (req, res, next) => {
+  const ranking = req.hostRanking;
+  if (!req.site || !ranking) return next();
+  const list = await topics.forSite(req.site, ranking);
+  if (!topics.visible(list)) return next();
+  const siteUrl = res.locals.siteUrl;
+  const crumbs = [{ name: req.site.name, url: `${siteUrl}/` }, { name: 'Ratgeber', url: `${siteUrl}/ratgeber` }];
+  const items = list.map((t) => ({ name: t.title, url: `${siteUrl}${t.href}` }));
+  res.render('public/guides-overview', {
+    title: `Ratgeber und Themen | ${req.site.name}`.length <= 60 ? `Ratgeber und Themen | ${req.site.name}` : 'Ratgeber und Themen',
+    description: `Ratgeber und Themenseiten rund um ${ranking.entity_label_pl}: ${list.slice(0, 3).map((t) => t.title).join(', ')}.`.slice(0, 165),
+    canonical: `${siteUrl}/ratgeber`,
+    jsonLd: [seo.breadcrumbLd(crumbs), { ...seo.itemListLd('Ratgeber und Themen', items), itemListOrder: 'https://schema.org/ItemListUnordered' }],
+    list, ranking, crumbs,
+  });
+}));
 
 router.get('/ratgeber/:slug', wrap(async (req, res, next) => {
   if (!req.site) return next();

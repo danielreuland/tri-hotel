@@ -9,12 +9,14 @@ const camps = require('./camps');
 const regionGuide = require('./region-guide');
 
 const BLOCKS = {
-  about: { label: 'Kopfbereich: Kennzahlen und Grundsätze (immer oben)', picks: false, fixed: true },
+  about: { label: 'Kopfbereich: Kennzahlen und Grundsätze (immer oben)', picks: false, fixed: true, note: 'Kennzahlen und Grundsätze, keine Auswahl' },
   entities: { label: 'Objekte des Rankings (z. B. Hotels)', picks: true },
   camps: { label: 'Camp-Anbieter', picks: true },
   regions: { label: 'Trainingsregionen', picks: true },
+  topics: { label: 'Beliebte Themen (Ratgeber und Themenseiten)', picks: false, note: 'Feste Reihenfolge: Ratgeber, dann Themenseiten; keine Auswahl' },
 };
-const DEFAULT_ORDER = ['about', 'entities', 'camps', 'regions'];
+const DEFAULT_ORDER = ['about', 'entities', 'camps', 'regions', 'topics'];
+const TOPICS_MAX = 6;
 
 // sites.home → vollständige, geordnete Liste aller Bereiche (unbekannte entfernt, fehlende angehängt)
 function normalizeConfig(home) {
@@ -129,6 +131,13 @@ async function regionsBlock(ranking, siteId, pick) {
   return { featured, reason, season, avg, fitMonths, others: rows.filter((r) => r.slug !== featured.slug), count: rows.length };
 }
 
+// Ratgeber und Themenseiten (services/topics.js), erst ab topics.MIN_FOR_OVERVIEW Einträgen
+async function topicsBlock(site, ranking) {
+  const topics = require('./topics');
+  const list = await topics.forSite(site, ranking);
+  return topics.visible(list) ? { list: list.slice(0, TOPICS_MAX), count: list.length } : null;
+}
+
 // Alle sichtbaren Bereiche mit Daten, in der eingestellten Reihenfolge. Bereiche ohne Inhalt entfallen.
 async function load(site, ranking, { campGuide = false, regionGuide: hasRegions = false } = {}) {
   const config = normalizeConfig(site.home);
@@ -140,6 +149,7 @@ async function load(site, ranking, { campGuide = false, regionGuide: hasRegions 
     else if (b.key === 'entities') data = await entitiesBlock(ranking, b.pick);
     else if (b.key === 'camps' && campGuide) data = await campsBlock(site.id, b.pick, ranking.id);
     else if (b.key === 'regions' && hasRegions) data = await regionsBlock(ranking, site.id, b.pick);
+    else if (b.key === 'topics') data = await topicsBlock(site, ranking);
     if (data) out.push({ key: b.key, ...data });
   }
   return out;

@@ -39,14 +39,17 @@ router.get('/trainingsregionen', wrap(async (req, res, next) => {
   const rows = guide.sortRegions(await guide.load(ranking, req.site.id, { month }), { sort, month: months, formula: ranking.formula });
   const siteUrl = res.locals.siteUrl;
   const crumbs = [{ name: ranking.name, url: `${siteUrl}/` }, { name: 'Trainingsregionen', url: `${siteUrl}/trainingsregionen` }];
+  // Häufige Fragen nur auf der indexierten Standardansicht (ohne Monat/Sortierung), Monate aus ranking.content
+  const warm = !period && sort === 'standard' ? guide.warmestFaq(rows, guide.faqMonths(ranking.content), MONTHS) : null;
+  const faq = warm ? [warm] : [];
   res.render('public/regions', {
     title: period ? `Trainingsregionen ${period.label} – Klima, Wasser, Radrevier` : 'Trainingsregionen im Überblick – Klima, Wasser, Radrevier',
     description: `Trainingsregionen im Überblick: Temperatur, Regentage, Sonne, Wind und Wasser je Monat, Radrevier und geprüfte ${ranking.entity_label_pl} mit ${ranking.score_name}.`,
     canonical: `${siteUrl}/trainingsregionen`,
     noindex: Boolean(period) || sort !== 'standard',
     ogImage: `${siteUrl}/og/trainingsregionen.png`,
-    jsonLd: [seo.breadcrumbLd(crumbs)],
-    rows, period, months, sort, ranking, crumbs,
+    jsonLd: [seo.breadcrumbLd(crumbs), ...(faq.length ? [seo.faqLd(faq)] : [])],
+    rows, period, months, sort, ranking, crumbs, faq,
     sorts: guide.SORTS,
     seasons: guide.SEASONS,
     sortText: guide.sortText(sort, period, ranking.formula),
