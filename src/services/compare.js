@@ -60,7 +60,7 @@ async function load(ranking, slugs) {
     e.bestTime = seo.monthRanges(seo.bestMonths(formula, climate), MONTHS) || null;
     e.featureList = await features.forEntity(ranking.entity_type, e.id);
     e.partnerGroups = partners.groupLinks(await partners.linksFor(e), e.slug);
-    e.campList = await camps.forEntity(e.id);
+    e.campList = await camps.forEntity(e.id, ranking.id);
   }
 
   // Kriterien je Kategorie (Klima-Kriterien zählen nicht und werden nicht verglichen)

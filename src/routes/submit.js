@@ -46,7 +46,7 @@ async function formRanking(req, res, next) {
 async function render(req, res, form = { hints: {} }, errors = []) {
   const reviewCfg = reviews.config(req.ranking);
   const camps = reviewCfg.enabled
-    ? await db.many(`SELECT id, name FROM camp_providers WHERE site_id = $1 AND status = 'active' ORDER BY name`, [req.site.id])
+    ? (await require('../services/camps').list(req.site.id, {}, { rankingId: req.ranking ? req.ranking.id : null })).map((p) => ({ id: p.id, name: p.name }))
     : [];
   const months = [];
   const now = new Date();

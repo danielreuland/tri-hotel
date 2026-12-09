@@ -117,7 +117,9 @@ router.get('/sitemap.xml', wrap(async (req, res) => {
   // Trainingscamps (falls die Site die Seite hat)
   if (res.locals.campGuide) {
     // nur Profile mit ausreichend eigenem Text (die übrigen sind noindex)
-    const cpAll = await db.many(`SELECT slug, summary, updated_at FROM camp_providers WHERE site_id = $1 AND status = 'active' ORDER BY slug`, [site.id]);
+    // nur Anbieter des Rankings der Seite (Migration 143)
+    const cpAll = (await camps.list(site.id, {}, { rankingId: req.hostRanking ? req.hostRanking.id : null }))
+      .map((p) => ({ slug: p.slug, summary: p.summary, updated_at: p.updated_at })).sort((a, b) => a.slug.localeCompare(b.slug));
     const cps = cpAll.filter(camps.indexable);
     // Übersicht: Vorlage der Site (Title/H1/Texte, Stand der Dateien) und die gelisteten Anbieter
     urls.push({ loc: `${base}/trainingscamp`, lastmod: seo.latest([...campGuideDates(site), ...cpAll.map((c) => c.updated_at)]), priority: '0.9' });

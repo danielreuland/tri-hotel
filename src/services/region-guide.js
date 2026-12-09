@@ -343,7 +343,7 @@ async function load(ranking, siteId, { month = null, slugs = null, groups = fals
   const [climateRows, bikeRows, campRows, live] = await Promise.all([
     db.many('SELECT * FROM region_climate_monthly WHERE region_id = ANY($1::uuid[]) ORDER BY month', [ids]),
     db.many('SELECT * FROM bike_areas WHERE key = ANY($1::text[])', [ids.map((id) => `region:${id}`)]),
-    require('./camps').list(siteId),
+    require('./camps').list(siteId, {}, { rankingId: ranking ? ranking.id : null }),
     ranking ? areas.liveWithRank(ranking, month) : { ranked: [], incomplete: [] },
   ]);
   const bt = ranking ? (ranking.formula || {}).best_time : null;

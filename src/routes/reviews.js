@@ -29,7 +29,8 @@ async function target(req) {
 async function render(req, res, t, extra = {}) {
   const camps = await db.many(
     `SELECT DISTINCT p.id, p.name FROM camp_providers p LEFT JOIN camp_provider_hotels h ON h.provider_id = p.id
-      WHERE p.site_id = $1 AND p.status = 'active' ORDER BY p.name`, [req.site.id]);
+      WHERE p.site_id = $1 AND p.status = 'active'
+        AND EXISTS (SELECT 1 FROM camp_provider_rankings cr WHERE cr.provider_id = p.id AND cr.ranking_id = $2) ORDER BY p.name`, [req.site.id, t.ranking.id]);
   const months = [];
   const now = new Date();
   for (let i = 0; i < 36; i++) {

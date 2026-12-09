@@ -48,15 +48,19 @@ function parseFilters(q) {
   return f;
 }
 
-async function list(siteId, filters = {}) {
+// Anbieter eines Rankings (camp_provider_rankings, Migration 143); rankingId null = alle Anbieter der Site (Admin)
+const IN_RANKING = (param) => `(${param}::uuid IS NULL OR EXISTS (SELECT 1 FROM camp_provider_rankings cr WHERE cr.provider_id = p.id AND cr.ranking_id = ${param}))`;
+
+// rankingId: öffentlich immer das Ranking der Seite (req.hostRanking), damit Triathlon- und Fitness-Racing-Anbieter getrennt bleiben
+async function list(siteId, filters = {}, { rankingId = null } = {}) {
   const rows = await db.many(
     `SELECT p.*, COALESCE(json_agg(json_build_object('hotel_name', h.hotel_name, 'place', h.place, 'region', h.region, 'entity_id', h.entity_id,
               'lat', e.lat, 'lng', e.lng, 'country', e.country)
               ORDER BY h.sort_order) FILTER (WHERE h.id IS NOT NULL), '[]') AS hotels
        FROM camp_providers p LEFT JOIN camp_provider_hotels h ON h.provider_id = p.id LEFT JOIN entities e ON e.id = h.entity_id
-      WHERE p.site_id = $1 AND p.status = 'active'
+      WHERE p.site_id = $1 AND p.status = 'active' AND ${IN_RANKING('$2')}
       GROUP BY p.id ORDER BY lower(p.name)`,
-    [siteId]
+    [siteId, rankingId]
   );
   const siteRegions = filters.region ? await require('./areas').regions(siteId) : [];
   return rows.filter((p) =>
@@ -120,13 +124,32 @@ function filterRegions(providers, siteRegions) {
   return { site, other };
 }
 
-async function regions(siteId, providers = null) {
-  const [all, siteRegions] = await Promise.all([providers || list(siteId), require('./areas').regions(siteId)]);
+async function regions(siteId, providers = null, { rankingId = null } = {}) {
+  const [all, siteRegions] = await Promise.all([providers || list(siteId, {}, { rankingId }), require('./areas').regions(siteId)]);
   return filterRegions(all, siteRegions);
 }
 
-async function bySlug(siteId, slug) {
-  return db.one(`SELECT * FROM camp_providers WHERE site_id = $1 AND slug = $2 AND status = 'active'`, [siteId, slug]);
+async function bySlug(siteId, slug, rankingId = null) {
+  return db.one(`SELECT p.* FROM camp_providers p WHERE p.site_id = $1 AND p.slug = $2 AND p.status = 'active' AND ${IN_RANKING('$3')}`, [siteId, slug, rankingId]);
+}
+
+// ---------- Rankings je Anbieter (Admin) ----------
+async function rankingsOf(providerId) {
+  return (await db.many('SELECT ranking_id FROM camp_provider_rankings WHERE provider_id = $1', [providerId])).map((r) => r.ranking_id);
+}
+
+// Auswahl aus dem Formular: nur Rankings der Site; mindestens eins (sonst erscheint der Anbieter nirgends öffentlich)
+function parseRankingIds(body, siteRankings) {
+  const allowed = new Set((siteRankings || []).map((r) => r.id));
+  const ids = [...new Set([].concat((body && body.ranking_ids) || []))].filter((id) => allowed.has(id));
+  return { ids, error: ids.length ? null : 'Bitte mindestens ein Ranking wählen.' };
+}
+
+async function setRankings(client, providerId, ids) {
+  await client.query('DELETE FROM camp_provider_rankings WHERE provider_id = $1 AND NOT (ranking_id = ANY($2::uuid[]))', [providerId, ids]);
+  for (const id of ids) {
+    await client.query('INSERT INTO camp_provider_rankings (provider_id, ranking_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [providerId, id]);
+  }
 }
 
 // Hotels eines Anbieters, mit Link und Score, falls das Hotel im Ranking live ist
@@ -265,12 +288,12 @@ async function autoLink() {
   return linked;
 }
 
-async function forEntity(entityId) {
+async function forEntity(entityId, rankingId = null) {
   return db.many(
     `SELECT DISTINCT p.id, p.slug, p.name, p.model, p.model_label, p.partner, p.lead_active
        FROM camp_provider_hotels h JOIN camp_providers p ON p.id = h.provider_id
-      WHERE h.entity_id = $1 AND p.status = 'active' ORDER BY p.name`,
-    [entityId]
+      WHERE h.entity_id = $1 AND p.status = 'active' AND ${IN_RANKING('$2')} ORDER BY p.name`,
+    [entityId, rankingId]
   );
 }
 
@@ -310,4 +333,4 @@ async function clickStats(siteId) {
 }
 
 module.exports = {
-  matchEntity, autoLink, entityOptions, providerOptions, suggestEntity, sameHotel, saveProviderHotels, setEntityProviders, MODELS, FLAGS, HOTEL_VALUES, FLIGHT_VALUES, flag, MIN_PROFILE_WORDS, profileWords, indexable, parseFilters, list, regions, inArea, matchRegion, filterRegions, siteRegion, bySlug, hotelsOf, forEntity, outboundUrl, countClick, clickStats };
+  matchEntity, autoLink, entityOptions, providerOptions, suggestEntity, sameHotel, saveProviderHotels, setEntityProviders, MODELS, FLAGS, HOTEL_VALUES, FLIGHT_VALUES, flag, MIN_PROFILE_WORDS, profileWords, indexable, parseFilters, list, regions, inArea, matchRegion, filterRegions, siteRegion, bySlug, rankingsOf, parseRankingIds, setRankings, hotelsOf, forEntity, outboundUrl, countClick, clickStats };

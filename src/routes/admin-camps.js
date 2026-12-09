@@ -85,25 +85,39 @@ async function siteId() {
   return (await db.one(`SELECT id FROM sites ORDER BY is_default DESC LIMIT 1`)).id;
 }
 
+// Rankings der Site für die Zuordnung der Anbieter (Migration 143), Standard-Ranking zuerst
+async function siteRankings(sid) {
+  return db.many('SELECT id, name, score_name, status, is_default FROM rankings WHERE site_id = $1 ORDER BY is_default DESC, name', [sid]);
+}
+
 router.get('/', wrap(async (req, res) => {
   const sid = await siteId();
+  const rankingList = await siteRankings(sid);
+  const rankingFilter = rankingList.find((r) => r.id === req.query.ranking) || null;
   const rows = await db.many(
     `SELECT p.*, (SELECT count(*)::int FROM camp_provider_hotels h WHERE h.provider_id = p.id) AS hotels,
-            (SELECT count(*)::int FROM camp_provider_hotels h WHERE h.provider_id = p.id AND h.entity_id IS NOT NULL) AS linked
-       FROM camp_providers p WHERE p.site_id = $1 ORDER BY p.status, lower(p.name)`, [sid]);
+            (SELECT count(*)::int FROM camp_provider_hotels h WHERE h.provider_id = p.id AND h.entity_id IS NOT NULL) AS linked,
+            COALESCE((SELECT array_agg(cr.ranking_id) FROM camp_provider_rankings cr WHERE cr.provider_id = p.id), '{}') AS ranking_ids
+       FROM camp_providers p WHERE p.site_id = $1
+        AND ($2::uuid IS NULL OR EXISTS (SELECT 1 FROM camp_provider_rankings cr WHERE cr.provider_id = p.id AND cr.ranking_id = $2))
+      ORDER BY p.status, lower(p.name)`, [sid, rankingFilter ? rankingFilter.id : null]);
   res.render('admin/camps', { title: 'Camp-Anbieter', rows, stats: await camps.clickStats(sid), MODELS: camps.MODELS, flash: req.query.ok || null,
-    indexable: camps.indexable, minProfileWords: camps.MIN_PROFILE_WORDS });
+    indexable: camps.indexable, minProfileWords: camps.MIN_PROFILE_WORDS, rankingList, rankingFilter });
 }));
 
 async function renderForm(res, p, extra = {}) {
   // Verknüpfte Objekte in die Auswahl, freie Zeilen ins Textfeld (mit Vorschlag, falls ein Objekt im Ranking passt)
-  const options = await camps.entityOptions(await siteId());
+  const sid = await siteId();
+  const options = await camps.entityOptions(sid);
+  // Rankings: aus dem Formular (Fehlerfall), sonst gespeichert, bei neuen Anbietern das Standard-Ranking
+  const rankingList = await siteRankings(sid);
+  const rankingIds = p.rankingIds || (p.id ? await camps.rankingsOf(p.id) : rankingList.filter((r) => r.is_default).map((r) => r.id));
   const selectedIds = p.entityIds || (p.hotels || []).filter((h) => h.entity_id).map((h) => h.entity_id);
   const freeRows = p.free || (p.hotels || []).filter((h) => !h.entity_id);
   const hotelsText = freeRows.map((h) => [h.hotel_name, h.place, h.region].filter((x) => x !== undefined && x !== null).join(' | ')).join('\n');
   const suggestions = freeRows.map((h) => ({ row: h, hit: camps.suggestEntity(h, options.filter((o) => !selectedIds.includes(o.id))) })).filter((x) => x.hit);
   const pricesText = (p.prices || []).map((x) => [x.label, x.duration, x.price, x.included, x.excluded].join(' | ')).join('\n');
-  res.render('admin/camp-form', { title: p.id ? `Anbieter: ${p.name}` : 'Neuer Anbieter', p, hotelsText, entityOptions: options, selectedIds, suggestions, pricesText, MODELS: camps.MODELS, HOTEL_VALUES: camps.HOTEL_VALUES, FLIGHT_VALUES: camps.FLIGHT_VALUES,
+  res.render('admin/camp-form', { title: p.id ? `Anbieter: ${p.name}` : 'Neuer Anbieter', p, rankingList, rankingIds, hotelsText, entityOptions: options, selectedIds, suggestions, pricesText, MODELS: camps.MODELS, HOTEL_VALUES: camps.HOTEL_VALUES, FLIGHT_VALUES: camps.FLIGHT_VALUES,
     QUALIFICATION: campCheck.QUALIFICATION, profileWords: camps.profileWords, minProfileWords: camps.MIN_PROFILE_WORDS, errors: [], flash: null, flashError: null, pendingHotels: [], ...extra });
 }
 
@@ -193,8 +207,11 @@ router.get('/:id', wrap(async (req, res, next) => {
 
 router.post('/:id?', wrap(async (req, res) => {
   const { f, errors } = readForm(req.body);
-  if (errors.length) return renderForm(res, { ...f, id: req.params.id }, { errors });
   const sid = await siteId();
+  const rk = camps.parseRankingIds(req.body, await siteRankings(sid));
+  f.rankingIds = rk.ids;
+  if (rk.error) errors.push(rk.error);
+  if (errors.length) return renderForm(res, { ...f, id: req.params.id }, { errors });
   try {
     const id = await db.tx(async (c) => {
       const vals = [f.slug, f.name, f.model, f.model_label, f.seat, f.summary, f.website, f.destinations, f.regions, JSON.stringify(f.features),
@@ -210,6 +227,8 @@ router.post('/:id?', wrap(async (req, res) => {
             lead_active, lead_email, lead_model, lead_fee, lead_commission, lead_since, lead_notes)
           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24) RETURNING id`, [sid, ...vals])).rows[0].id;
       }
+      // Rankings, in denen der Anbieter öffentlich erscheint (ersetzt beim Anlegen das Standard-Ranking aus dem Trigger)
+      await camps.setRankings(c, pid, f.rankingIds);
       // Hotels: Auswahl aus dem Ranking + freie Zeilen; nichts wird über den Namen automatisch verknüpft
       const hotels = await camps.saveProviderHotels(c, pid, { entityIds: f.entityIds, free: f.free });
       await c.query(
@@ -223,7 +242,7 @@ router.post('/:id?', wrap(async (req, res) => {
            contact_evidence = CASE WHEN contact_email IS DISTINCT FROM $2 OR contact_phone IS DISTINCT FROM $3 THEN NULL ELSE contact_evidence END,
            contact_email = $2, contact_phone = $3 WHERE id = $1`,
         [pid, f.contact_email, f.contact_phone]);
-      await logAction(req.session.admin.id, 'camp_provider', pid, req.params.id ? 'edit_camp_provider' : 'create_camp_provider', { name: f.name, partner: f.partner, status: f.status, lead_active: f.lead_active, lead_model: f.lead_model, lead_fee: f.lead_fee, hotels }, c);
+      await logAction(req.session.admin.id, 'camp_provider', pid, req.params.id ? 'edit_camp_provider' : 'create_camp_provider', { name: f.name, partner: f.partner, status: f.status, rankings: f.rankingIds, lead_active: f.lead_active, lead_model: f.lead_model, lead_fee: f.lead_fee, hotels }, c);
       return pid;
     });
     // Ampel neu bewerten (z. B. Kontakt jetzt eingetragen) – ohne neue Prüfung

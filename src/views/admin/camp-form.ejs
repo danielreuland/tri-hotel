@@ -18,6 +18,9 @@
     <div><label>Typ genauer</label><input name="model_label" type="text" value="<%= p.model_label || '' %>" placeholder="Coach (Ex-Profi)"></div>
     <div><label>Sitz</label><input name="seat" type="text" value="<%= p.seat || '' %>"></div>
   </div>
+  <fieldset class="chip-row" style="border:0;padding:0;margin:8px 0 12px"><legend style="font-weight:700">Rankings <small class="muted">öffentlich nur auf den Seiten dieser Rankings (z. B. Triathlon oder Fitness-Racing)</small></legend>
+    <% rankingList.forEach(function (r) { %><label class="chip"><input type="checkbox" name="ranking_ids" value="<%= r.id %>" <%= rankingIds.indexOf(r.id) >= 0 ? 'checked' : '' %>> <%= r.name %> <small class="muted">(<%= r.score_name %><%= r.status !== 'active' ? ', ' + r.status : '' %>)</small></label><% }) %>
+  </fieldset>
   <label>Kurzprofil <small class="muted">in eigenen Worten, keine Werbetexte übernehmen</small></label><textarea name="summary" rows="3"><%= p.summary || '' %></textarea>
   <% var words = profileWords(p); %><small class="muted"><%= words %> Wörter · <%= words >= minProfileWords ? 'Profil wird von Suchmaschinen indexiert' : 'ab ' + minProfileWords + ' Wörtern indexieren Suchmaschinen das Profil (bis dahin noindex, nicht in der Sitemap)' %></small>
   <div class="form-row">

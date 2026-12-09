@@ -75,3 +75,10 @@ test('camps.matchRegion/filterRegions: Site-Regionen per Name oder Slug, übrige
   assert.deepEqual(f.site.map((r) => [r.name, r.sub, r.count]), [['Mallorca', false, 1], ['Kanaren', false, 1], ['Lanzarote', true, 1]]);
   assert.deepEqual(f.other, ['Alpen', 'Südafrika'], '„Kanaren“/„Mallorca“ stehen schon als Site-Region');
 });
+
+test('camps.parseRankingIds: nur Rankings der Site, mindestens eins (Migration 143)', () => {
+  const site = [{ id: 'tri' }, { id: 'fr' }];
+  assert.deepEqual(camps.parseRankingIds({ ranking_ids: ['fr', 'fremd', 'fr'] }, site), { ids: ['fr'], error: null });
+  assert.deepEqual(camps.parseRankingIds({ ranking_ids: 'tri' }, site).ids, ['tri'], 'ein Kästchen kommt als Text');
+  assert.match(camps.parseRankingIds({}, site).error, /mindestens ein Ranking/);
+});

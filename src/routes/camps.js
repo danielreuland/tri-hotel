@@ -13,6 +13,8 @@ const { ipHash, isEmail } = require('../lib/util');
 const router = express.Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const SITES_DIR = path.join(__dirname, '..', 'views', 'sites');
+// Ranking der Seite: öffentlich nur dessen Camp-Anbieter (Triathlon und Fitness-Racing getrennt, Migration 143)
+const rid = (req) => (req.hostRanking ? req.hostRanking.id : null);
 const limiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false });
 
 // Ratgeber-Inhalt der Site (Vorlage + Metadaten); ohne Vorlage gibt es die Seite für diese Site nicht
@@ -36,7 +38,7 @@ router.get('/trainingscamp', wrap(async (req, res, next) => {
   const guide = guideFor(req.site);
   if (!guide) return next();
   const filters = camps.parseFilters(req.query);
-  const [providers, all] = await Promise.all([camps.list(req.site.id, filters), filters.active ? camps.list(req.site.id, {}) : null]);
+  const [providers, all] = await Promise.all([camps.list(req.site.id, filters, { rankingId: rid(req) }), filters.active ? camps.list(req.site.id, {}, { rankingId: rid(req) }) : null]);
   const regions = await camps.regions(req.site.id, all || providers); // Auswahl aus allen Anbietern, nicht nur den gefilterten
   const siteUrl = res.locals.siteUrl;
   const m = guide.meta;
@@ -59,7 +61,7 @@ router.get('/trainingscamp', wrap(async (req, res, next) => {
 router.get('/og/trainingscamp.png', wrap(async (req, res, next) => {
   const guide = guideFor(req.site);
   if (!guide || !guide.meta.og) return next();
-  const n = String((await camps.list(req.site.id, {})).length);
+  const n = String((await camps.list(req.site.id, {}, { rankingId: rid(req) })).length);
   const t = (x) => String(x || '').replace(/\{anbieter\}/g, n);
   const buf = await require('../services/og').png({ eyebrow: t(guide.meta.og.eyebrow), title: t(guide.meta.og.title), subtitle: t(guide.meta.og.subtitle), site: req.site });
   res.set('Cache-Control', 'public, max-age=86400').type('png').send(buf);
@@ -87,7 +89,7 @@ async function renderProvider(req, res, p, extra = {}) {
 
 router.get('/trainingscamp/anbieter/:slug', wrap(async (req, res, next) => {
   if (!guideFor(req.site)) return next();
-  const p = await camps.bySlug(req.site.id, req.params.slug);
+  const p = await camps.bySlug(req.site.id, req.params.slug, rid(req));
   if (!p) return next();
   await renderProvider(req, res, p);
 }));
@@ -98,7 +100,7 @@ const leadLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHea
 
 router.post('/trainingscamp/anbieter/:slug/anfrage', leadLimiter, wrap(async (req, res, next) => {
   if (!guideFor(req.site)) return next();
-  const p = await camps.bySlug(req.site.id, req.params.slug);
+  const p = await camps.bySlug(req.site.id, req.params.slug, rid(req));
   if (!p || !p.lead_active) return next();
   const done = `/trainingscamp/anbieter/${p.slug}/anfrage/danke`;
   if (req.body.company_url) return res.redirect(303, done); // Honeypot
@@ -111,7 +113,7 @@ router.post('/trainingscamp/anbieter/:slug/anfrage', leadLimiter, wrap(async (re
 }));
 
 router.get('/trainingscamp/anbieter/:slug/anfrage/danke', wrap(async (req, res, next) => {
-  const p = req.site && (await camps.bySlug(req.site.id, req.params.slug));
+  const p = req.site && (await camps.bySlug(req.site.id, req.params.slug, rid(req)));
   if (!p) return next();
   res.render('public/lead-done', { title: 'Anfrage gesendet', noindex: true, provider: p, status: 'sent' });
 }));
@@ -124,7 +126,7 @@ router.get('/anfrage-bestaetigen/:token', wrap(async (req, res) => {
 
 // Klick auf einen Anbieter-Link unserer Seiten (Beacon aus public/js/site.js), nur Anzahl je Tag
 router.post('/go/camp/:slug/klick', wrap(async (req, res) => {
-  const p = req.site && /^[a-z0-9-]+$/.test(req.params.slug) && (await camps.bySlug(req.site.id, req.params.slug));
+  const p = req.site && /^[a-z0-9-]+$/.test(req.params.slug) && (await camps.bySlug(req.site.id, req.params.slug, rid(req)));
   const partners = require('../services/partners');
   if (p && partners.countable(req, `camp/${req.params.slug}`)) await camps.countClick(p.id, partners.clickSource({ referer: req.get('referer') }));
   res.set('Cache-Control', 'no-store');
@@ -133,7 +135,7 @@ router.post('/go/camp/:slug/klick', wrap(async (req, res) => {
 
 // Gezählte Weiterleitung zum Anbieter (nur Anzahl je Tag, keine personenbezogenen Daten)
 router.get('/go/camp/:slug', wrap(async (req, res, next) => {
-  const p = req.site && (await camps.bySlug(req.site.id, req.params.slug));
+  const p = req.site && (await camps.bySlug(req.site.id, req.params.slug, rid(req)));
   if (!p) return next();
   // Bots und Vorschau-Abrufe nicht zählen
   // Gezählt wird per Beacon (POST …/klick); hier nur Links von außen mit ?von=, siehe routes/partners.js
@@ -147,7 +149,8 @@ router.get('/go/camp/:slug', wrap(async (req, res, next) => {
 const REQUESTS = { korrektur: 'Angaben korrigieren', aufnahme: 'Aufnahme in die Übersicht', partner: 'Partnerschaft / Anfragen erhalten', sonstiges: 'Sonstiges' };
 
 async function renderProviderForm(req, res, extra = {}) {
-  const providers = await db.many(`SELECT id, name FROM camp_providers WHERE site_id = $1 AND status <> 'archived' ORDER BY lower(name)`, [req.site.id]);
+  const providers = await db.many(`SELECT p.id, p.name FROM camp_providers p WHERE p.site_id = $1 AND p.status <> 'archived'
+      AND ($2::uuid IS NULL OR EXISTS (SELECT 1 FROM camp_provider_rankings cr WHERE cr.provider_id = p.id AND cr.ranking_id = $2)) ORDER BY lower(p.name)`, [req.site.id, rid(req)]);
   res.render('public/camp-partners', {
     title: 'Für Camp-Anbieter', description: 'Angaben korrigieren, Aufnahme beantragen oder Anfragen von Interessenten erhalten.',
     canonical: `${res.locals.siteUrl}/trainingscamp/fuer-anbieter`, providers, REQUESTS, errors: [], form: {}, sent: false, ...extra,

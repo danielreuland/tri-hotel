@@ -353,7 +353,7 @@ async function renderEntity(req, res, ranking, slug) {
   );
   const formula = scoring.withDefaults(ranking.formula);
   // Redaktioneller Text (nur freigegeben); Kurzbeschreibung = Meta-Beschreibung
-  const campProviders = res.locals.campGuide ? await camps.forEntity(entity.id) : [];
+  const campProviders = res.locals.campGuide ? await camps.forEntity(entity.id, ranking.id) : [];
   // Partnerlinks je Anbieter gruppiert (alphabetisch, ohne Einfluss auf Score/Reihenfolge)
   const partnerGroups = partners.groupLinks(await partners.linksFor(entity), entity.slug, { placement: 'hotelseite' });
   const reviewCfg = reviewsService.config(ranking);
@@ -696,7 +696,7 @@ async function renderArea(req, res, ranking, area) {
       d.bestMonths = row.bestMonths;
     }
     // Camps der Region: Name (auch Unterregionen einer Gruppe) oder verknüpftes Hotel in der Region (camps.inArea)
-    if (res.locals.campGuide) regionCamps = (await camps.list(req.site.id)).filter((p) => camps.inArea(p, area.region));
+    if (res.locals.campGuide) regionCamps = (await camps.list(req.site.id, {}, { rankingId: ranking.id })).filter((p) => camps.inArea(p, area.region));
     const t = await regionText.published(area.region.id);
     if (t) text = { ...t, blocks: describer.parseBody(t.body) };
     compares = (await regionText.comparesFor(req.site.id, area.region))
