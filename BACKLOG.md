@@ -62,7 +62,7 @@ Neue Themen: Überschrift `### B-NN Titel`, darunter `*Stand: …*`, und hier (L
 | B-16 | Plausible-Ziele und Funnel für alle Sites | P1 | Daniel | S | Z1 | – | ✅ tri-hotel.de | **offen:** Custom Events und Funnel fitnessracing-hotel.de / „alle zusammen“ (Zu erledigen) |
 | B-17 | Search Console auswerten, auch fitnessracing-hotel.de | P1 | Daniel | S | Z1 | – | ✅ tri-hotel.de | `claude/search-console-2026-11.md`; fitnessracing-hotel.de mit der Monatsauswertung Mitte Dezember |
 | B-18 | Keywords validieren (Keyword Planner, Trends) | P1 | Daniel | M | Z1 | – | ✅ erledigt | `claude/keyword-analyse-2026-11.md` |
-| B-19 | Better Stack: Konto, Monitore, Heartbeat `WATCHDOG_HEARTBEAT_URL` | P1 | Daniel | S | Z1 | – | 🔧 offen | siehe [Ausfallüberwachung](#ausfallüberwachung) |
+| B-19 | Better Stack: Konto, Monitore, Heartbeat `WATCHDOG_HEARTBEAT_URL` | P1 | Daniel | S | Z1 | – | ✅ live 14.12. | siehe [Ausfallüberwachung](#ausfallüberwachung) |
 | B-30 | Seitenprüfung Paket B: Quellen-Satz, Stand auf /triscore, Über-Seite | P1 | Dev | M | Z3 | B-10, B-12 | ✅ erledigt | [Paket B](#paket-b-vertrauen) |
 | B-31 | Seitenprüfung Paket C: Vergleichs-, Länderseiten, Camp-FAQ, Hotel-Texte | P1 | Dev | L | Z1 | B-11 | 🔧 **teilweise** | 1–3 erledigt 08.11.; Punkt 4: **Sammellauf live seit 23.11.** (mit dem Deploy von Migration 129, Migration 128 eingespielt; Lauf selbst noch nicht gestartet) – 46 Live-Hotels ohne Text, ca. 0,03 $ je Text; Punkt 5 Camp-Kurzprofile → [B-91](#b-91-camp-bereich-neu-planen); siehe [B-31](#paket-c-seo-inhalte) |
 | B-32 | Seite „25-m-Becken Mallorca“, FAQ „Wo ist es im Januar–März warm?“, Ratgeber-Übersicht /ratgeber | P1 | Dev | M | Z1 | B-18 | ✅ live | `/region/mallorca/hotels-mit-25-m-becken` live seit 13.11.; live seit 09.12.: Frage „Wo ist es im Januar–März warm?“ auf `/trainingsregionen`, Monatsfrage auf allen Regionsseiten mit Text (Migration 144), `/ratgeber` mit Footer-Link (nicht im Menü oben, Daniel 09.12.), Startseiten-Bereich „Beliebte Themen“. Ratgeber **und** indexierbare Themenseiten zählen für „ab 2“ (Entscheidung Daniel 09.12.). „70.3 Mallorca“ entfällt (21.11.). [B-45/B-32](#b-45-und-b-32-seo-titel-und-saisonseiten) |
@@ -657,9 +657,12 @@ Zwei Ebenen: **intern** Server-Wächter, **extern** ein Überwachungsdienst (fä
   danielreuland.com, fitnessracing-hotel.de), Zertifikate < 14 Tage, Backup fehlgeschlagen/älter 30 h, fehlgeschlagene
   Systemdienste, PM2-Logs > 1 GB. Mail bei neuem Problem, Erinnerung alle 24 h, Mail „behoben“. Probelauf auf dem Server ok.
 - Umzug nach `ops/` im Hub-Repo, sobald es steht (Aufteilung: `docs/admin-aufteilung.md`).
-- Offen (Daniel, B-19): externes Konto anlegen – Vorschlag Better Stack (Free: 10 Monitore, 3-min-Takt, Heartbeat) → Monitore für
-  tri-hotel.de/healthz (Schlüsselwort „ok“), triprep.de, api.triprep.de/health, danielreuland.com, fitnessracing-hotel.de +
-  Heartbeat-URL → `WATCHDOG_HEARTBEAT_URL`. UptimeRobot nur, wenn die AGB gewerbliche Nutzung im Free-Plan erlauben.
+- **Extern live seit 14.12. (B-19):** Better Stack Uptime (Free, Konto daniel@), 5 Monitore im 3-min-Takt: tri-hotel.de/healthz
+  (Schlüsselwort „ok“), triprep.de, api.triprep.de/health, danielreuland.com, fitnessracing-hotel.de. Alarm per E-Mail.
+  **Nur Region Europa** und Bestätigung 3 min: Mit allen vier Regionen liefen ständig Timeouts auf (Antwortcode 0, „no headers
+  received“), obwohl Nginx jede ankommende Prüfanfrage mit 200 beantwortete – die Anfragen aus einzelnen Regionen erreichten den
+  Server nicht. Heartbeat „Server-Wächter“ (alle 5 min, Grace 5 min) → `WATCHDOG_HEARTBEAT_URL` in der Server-`.env`.
+  Ein doppelter Monitor tri-hotel.de/healthz ist pausiert (Löschen nur im eigenen Browser, Bestätigungsdialog).
 - `pm2-logrotate` 3.0.0 eingerichtet 29.10. (gilt für alle PM2-Apps): je Log max. 50 MB, täglich um Mitternacht, 10 Dateien
   behalten, gzip, Prüfung alle 5 min; `pm2 save` ausgeführt. Testmail des Wächters angekommen (29.10.).
 
