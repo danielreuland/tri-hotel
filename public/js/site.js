@@ -1,6 +1,29 @@
 // Öffentliche Seiten: Monatsfilter, Zwei-Klick-Karte (Leaflet erst nach Zustimmung laden), Plausible-Ziele.
 // Links und Buttons zählen beim Klick, alles andere (z. B. Überschrift einer Dankeseite) beim Aufruf.
-// Zusatzangaben für Plausible: data-goal-prop-<name>="wert" (z. B. data-goal-prop-anbieter="Booking.com")
+
+// Klicks auf Links mit data-count zählen (Partner-Direktlinks wie CHECK24/Expedia ohne eigene Zwischenadresse, /go/-Links,
+// Camp-Anbieter, Detailklicks der Rangliste). Steht ganz oben, damit ein Fehler weiter unten die Zählung nicht verhindert.
+// Auch der Mittelklick zählt: Er öffnet den Link in einem neuen Tab, löst aber nur „auxclick“ aus, kein „click“.
+// Senden mit fetch + keepalive (übersteht das Verlassen der Seite); sendBeacon nur, wo keepalive fehlt – Werbeblocker
+// (z. B. „Hyperlink-Auditing deaktivieren“) sperren Beacons oft pauschal. Mehrfachmeldungen verwirft der Server (je Tag).
+(function () {
+  function send(url) {
+    var keepalive = typeof Request === 'function' && 'keepalive' in Request.prototype;
+    try {
+      if (!keepalive && navigator.sendBeacon && navigator.sendBeacon(url)) return;
+      if (typeof fetch === 'function') fetch(url, { method: 'POST', keepalive: true, credentials: 'same-origin' }).catch(function () { /* Zählung ist optional */ });
+    } catch (err) { /* Zählung ist optional */ }
+  }
+  function onClick(e) {
+    if (e.type === 'auxclick' && e.button !== 1) return;
+    var a = e.target && e.target.closest && e.target.closest('a[data-count]');
+    if (a) send(a.getAttribute('data-count'));
+  }
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('auxclick', onClick, true);
+})();
+
+// Plausible-Ziele. Zusatzangaben: data-goal-prop-<name>="wert" (z. B. data-goal-prop-anbieter="Booking.com")
 document.querySelectorAll('[data-goal]').forEach(function (el) {
   var props = {};
   for (var i = 0; i < el.attributes.length; i++) {
@@ -240,13 +263,6 @@ document.querySelectorAll('form[data-sending]').forEach(function (form) {
     });
   });
 })();
-
-// Partner-Direktlinks: Klick zählen, ohne die Weiterleitung zu verändern (keine eigene Zwischenadresse)
-document.addEventListener('click', function (e) {
-  var a = e.target.closest && e.target.closest('a[data-count]');
-  if (!a || !navigator.sendBeacon) return;
-  try { navigator.sendBeacon(a.getAttribute('data-count')); } catch (err) { /* Zählung ist optional */ }
-}, true);
 
 // Partner-Button-Test: Aufruf der Rangliste zählen (eigene Zählung je Tag, Liste und Variante; nur während des Tests)
 document.querySelectorAll('[data-list-view]').forEach(function (el) {
