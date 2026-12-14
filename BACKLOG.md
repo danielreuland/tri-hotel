@@ -32,7 +32,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 | [SEO: Bestandsaufnahme und nächste Schritte](#1-seo--bestandsaufnahme-26102026-und-nächste-schritte) | 🔧 offen | 26.10. |
 | [Hotelseite überarbeiten (A–C)](#hotelseite-überarbeiten) | 🔧 A umgesetzt, B/C offen | 26.10. |
 | [Dach danielreuland.com (Hub)](#dach-danielreulandcom) | 💡 Idee / läuft im Hub | 29.10. |
-| [Ausfallüberwachung](#ausfallüberwachung) | 🔧 intern live, extern offen | 29.10. |
+| [Ausfallüberwachung](#ausfallüberwachung) | ✅ intern und extern live (B-19) | 14.12. |
 | [Grunddaten: Website per Klick](#grunddaten-website-per-klick) | ✅ live | 06.11. |
 | [Zustellung der Anfrage-Mails](#zustellung-der-anfrage-mails) | ✅ gebaut | 06.11. |
 | [Klickzählung ohne Bots](#klickzählung-ohne-bots) | ✅ umgesetzt | 08.11. |
@@ -648,7 +648,7 @@ in einigen Tagen prüfen.
    Ergebnis in die Aufteilung übernehmen.
 
 ### Ausfallüberwachung
-*Stand: begonnen 29.10.2026, sicherheitsrelevant*
+*Stand: 14.12.2026, intern und extern live, sicherheitsrelevant*
 
 Zwei Ebenen: **intern** Server-Wächter, **extern** ein Überwachungsdienst (fällt der Server ganz aus, kann er nichts melden).
 - **Live seit 29.10.** (Timer alle 5 min, Mails an daniel@danielreuland.com, Testmail versendet): `/healthz` in tri-hotel (App + DB, `ok`/503); `scripts/watchdog.js` + `src/lib/watchdog.js`
@@ -962,6 +962,9 @@ Weiterleitungs-URIs stehen in der Console. Wer das Secret wechselt, muss es in b
 `MAIL_PROVIDER=smtp` über info@tri-hotel.de (IONOS), `MAIL_INBOUND=imap`, `NOINDEX=false`; Site-Absender `info@tri-hotel.de`.
 Search Console bestätigt, Sitemap eingereicht. PM2 im Cluster-Modus (Reload ohne Ausfall). Server-Sicherung der früheren
 `package-lock.json`: `/root/package-lock.server-backup.json`.
+Server-Wächter (14.12.2026): `WATCHDOG_HEARTBEAT_URL` = Heartbeat „Server-Wächter“ bei Better Stack (URL nur in der `.env` und im
+Better-Stack-Konto, nicht im Repo); Sicherung der `.env` davor: `/var/www/tri-hotel/.env.bak-heartbeat`. Kein Neustart nötig –
+der Timer liest die `.env` bei jedem Lauf.
 
 ## Erledigt (Oktober 2026, Kurzfassung)
 [↑ Übersicht](#übersicht)
