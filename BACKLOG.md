@@ -662,7 +662,7 @@ Zwei Ebenen: **intern** Server-Wächter, **extern** ein Überwachungsdienst (fä
   **Nur Region Europa** und Bestätigung 3 min: Mit allen vier Regionen liefen ständig Timeouts auf (Antwortcode 0, „no headers
   received“), obwohl Nginx jede ankommende Prüfanfrage mit 200 beantwortete – die Anfragen aus einzelnen Regionen erreichten den
   Server nicht. Heartbeat „Server-Wächter“ (alle 5 min, Grace 5 min) → `WATCHDOG_HEARTBEAT_URL` in der Server-`.env`.
-  Ein doppelter Monitor tri-hotel.de/healthz ist pausiert (Löschen nur im eigenen Browser, Bestätigungsdialog).
+  Test-Alarm per E-Mail angekommen (14.12.).
 - `pm2-logrotate` 3.0.0 eingerichtet 29.10. (gilt für alle PM2-Apps): je Log max. 50 MB, täglich um Mitternacht, 10 Dateien
   behalten, gzip, Prüfung alle 5 min; `pm2 save` ausgeführt. Testmail des Wächters angekommen (29.10.).
 
