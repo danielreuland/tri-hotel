@@ -64,13 +64,13 @@ Neue Themen: Überschrift `### B-NN Titel`, darunter `*Stand: …*`, und hier (L
 | B-18 | Keywords validieren (Keyword Planner, Trends) | P1 | Daniel | M | Z1 | – | ✅ erledigt | `claude/keyword-analyse-2026-11.md` |
 | B-19 | Better Stack: Konto, Monitore, Heartbeat `WATCHDOG_HEARTBEAT_URL` | P1 | Daniel | S | Z1 | – | ✅ live 14.12. | siehe [Ausfallüberwachung](#ausfallüberwachung) |
 | B-30 | Seitenprüfung Paket B: Quellen-Satz, Stand auf /triscore, Über-Seite | P1 | Dev | M | Z3 | B-10, B-12 | ✅ erledigt | [Paket B](#paket-b-vertrauen) |
-| B-31 | Seitenprüfung Paket C: Vergleichs-, Länderseiten, Camp-FAQ, Hotel-Texte | P1 | Dev | L | Z1 | B-11 | 🔧 **teilweise** | 1–3 erledigt 08.11.; Punkt 4: **Sammellauf live seit 23.11.** (mit dem Deploy von Migration 129, Migration 128 eingespielt; Lauf selbst noch nicht gestartet) – 46 Live-Hotels ohne Text, ca. 0,03 $ je Text; Punkt 5 Camp-Kurzprofile → [B-91](#b-91-camp-bereich-neu-planen); siehe [B-31](#paket-c-seo-inhalte) |
+| B-31 | Seitenprüfung Paket C: Vergleichs-, Länderseiten, Camp-FAQ, Hotel-Texte | P1 | Dev | L | Z1 | B-11 | 🔧 **teilweise** | 1–3 erledigt 08.11.; Punkt 4: **Sammellauf live seit 23.11.**, noch nie gestartet (`text_batch_items` leer). **Geprüft 15.12.:** Triathlon 127 live, davon 77 mit freigegebenem Text, 3 nur mit Entwurf, **47 ohne Text**; Fitness-Racing 2 live ohne Text. Ca. 0,03 $ je Text; Punkt 5 Camp-Kurzprofile → [B-91](#b-91-camp-bereich-neu-planen); siehe [B-31](#paket-c-seo-inhalte) |
 | B-32 | Seite „25-m-Becken Mallorca“, FAQ „Wo ist es im Januar–März warm?“, Ratgeber-Übersicht /ratgeber | P1 | Dev | M | Z1 | B-18 | ✅ live | `/region/mallorca/hotels-mit-25-m-becken` live seit 13.11.; live seit 09.12.: Frage „Wo ist es im Januar–März warm?“ auf `/trainingsregionen`, Monatsfrage auf allen Regionsseiten mit Text (Migration 144), `/ratgeber` mit Footer-Link (nicht im Menü oben, Daniel 09.12.), Startseiten-Bereich „Beliebte Themen“. Ratgeber **und** indexierbare Themenseiten zählen für „ab 2“ (Entscheidung Daniel 09.12.). „70.3 Mallorca“ entfällt (21.11.). [B-45/B-32](#b-45-und-b-32-seo-titel-und-saisonseiten) |
 | B-45 | Titel und H1 für die A-Keywords (+ Nachzügler aus B-17) | P1 | Dev | S | Z1 | B-18 | ✅ erledigt | [B-45/B-32](#b-45-und-b-32-seo-titel-und-saisonseiten) |
 | B-46 | Indexierung bereinigen | P1 | Dev + Daniel | S | Z1 | B-17 | ✅ erledigt 22.11. | Rest (Texte) in B-31; [B-46](#b-46-indexierung-bereinigen) |
 | B-33 | Zieldestinationen auf 10–20 Hotels | P1 | Dev + Daniel | L | Z1 | – | ✅ live seit 08.12. (Folgeschritte offen) | Neu gefasst 08.12.: 5 Ziele Mallorca 21, Kanaren 19, Spanien Festland 15, Italien 20, Österreich 12 (live) – alle ≥ 10. Regionsgruppen + Toskana (Migration 141); [B-33](#b-33-zieldestinationen-und-regionsgruppen) |
 | B-44 | Option C (Belegpflicht, „Herkunft“); Altwerte nachtragen | P1 | Dev + Daniel | L | Z3 | B-10 | ✅ live 08.11. | **offen:** Altwerte mit „Beleg fehlt“ nach und nach |
-| B-20 | 99 geparkte Import-Hotels in Etappen prüfen | P2 | Daniel | S | Z3 | E-04 | ⏳ in Arbeit | ca. 0,16 $ je Hotel; 29.11.: alle 47 hängenden Meldungen gestartet, 44 wieder angehalten (KI-Limit bis 01.12.) – ab 01.12. alle 47 neu starten (`scripts/rerun-auto-check.js`), auch Titanic Deluxe, Sentido Zeynep, Hotel am Vitalpark (ohne KI gelaufen) |
+| B-20 | 99 geparkte Import-Hotels in Etappen prüfen | P2 | Daniel | S | Z3 | E-04 | ✅ erledigt | Alle hängenden Meldungen neu gestartet; Stand 15.12. (Daniel): keine Meldung mehr unter „Auto-Prüfung hängt“ |
 | B-21 | Farbvorschlag und Fotoauswahl (Unsplash-Regionsfotos) | P2 | Daniel | S | Z1 | – | 🔧 offen |  |
 | B-22 | FeWo-direkt: CJ-Linkformat, Advertiser-ID, Suchadresse je Region, Position | P2 | Daniel | S | Z2 | – | 🔧 offen | Ratgeber nutzt CJ-Deeplinks schon (19.11.) – prüfen, was davon noch fehlt; [FeWo-direkt](#partner-fewo-direkt--hinweis-oder-doch-lieber-in-eine-ferienwohnung) |
 | B-34 | Stationswahl im Admin überschreibbar | P2 | Dev | S | Z3 | – | 🔧 offen | Admin zeigt die Station nur an (`admin/regions.ejs`) |
@@ -154,7 +154,7 @@ Hinweis: Hotels der Toskana und Campeggio Arco bekommen beim nächsten Geo-Lauf 
 | B-50 | Kanzlei prüft die Hotel-Ansprache: (a) Sind Anfrage-Mail und Erinnerungen Werbung nach § 7 UWG bzw. Art. 21 LSSI (DE und ES)? (b) Reicht die Kooperations-Einwilligung per persönlichem Link ohne Double-Opt-in? | P0 | Daniel | M | Z6 | – | offen |
 | B-56 | Double-Opt-in für die Kooperations-Einwilligung vor der ersten Werbemail (oder B-50 (b) abwarten); keine Werbemail ohne bestätigte Einwilligung. Anfrage-Mail ist schon redaktionell (D1) | P1 | Dev | S | Z6 | B-50 (b) | offen |
 | B-51 | Gewerbe anmelden (Kleinunternehmerregelung prüfen) | P1 | Daniel | S | Z2 | – | offen |
-| B-52 | Open-Meteo: Abo oder eigener Server (E-13) | P1 | Daniel + Dev | M | Z3 | – | offen |
+| B-52 | Open-Meteo: Abo oder eigener Server (E-13) | P1 | Daniel + Dev | M | Z3 | – | ⏸ zurückgestellt 15.12. |
 | B-53 | Datenschutz im Hub prüfen, dann `PRIVACY_CRM_SECTION=on` | P1 | Daniel | S | Z6 | – | offen |
 | B-54 | Steuerliche Behandlung klären (Umsatzsteuer ab Überschreiten von 25.000 €) | P2 | Daniel | S | Z2 | B-51 | offen |
 | B-55 | AGB für Partnerleistungen; Datenschutzerklärung um Partneranfragen und Tracking erweitern | P2 | Daniel + Dev | M | Z2 | B-51 | offen |
@@ -169,7 +169,8 @@ Befund 22.11. (Code und Live-Stand):
 - **B-51:** **Dringender als P1:** Partnerlinks mit Provision sind seit Oktober live (Expedia, Hotels.com, CHECK24, trivago,
   hotel.de, FeWo-direkt) und der Partner-Button-Test (B-89) läuft – Einnahmen können also schon entstehen. Ersetzt den alten
   Punkt „Gewerbeanmeldung vor Provisionen“ (Zu erledigen) und ist Voraussetzung für [Paket D](#paket-d-conversion).
-- **B-52:** Genutzt werden die freien Endpunkte ohne Schlüssel: `archive-api` und `marine-api` (`services/climate.js`),
+- **B-52 – Entscheidung 15.12. (Daniel): vorerst so lassen**, weil derzeit kaum neue Hotels dazukommen (Klimadaten werden je Objekt
+  einmal abgerufen). Wieder aufgreifen, wenn wieder mehr Hotels geprüft werden. Genutzt werden die freien Endpunkte ohne Schlüssel: `archive-api` und `marine-api` (`services/climate.js`),
   `api.open-meteo.com/v1/elevation` (`services/geo.js`). Für ein Abo kommen `customer-…`-Adressen und `apikey` dazu (Dev, klein);
   eigener Server = Docker-Instanz mit eigenem Datenbestand (Dev, groß). Ersetzt den Punkt „Lizenz Open-Meteo“ unter Partner.
   E-13 ist im Repo nicht zu finden – Verweis bitte ergänzen.
