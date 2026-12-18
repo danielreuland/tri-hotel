@@ -73,6 +73,27 @@ function regionExamples(data, regionId) {
   return out.slice(0, MAX_REGION_EXAMPLES);
 }
 
+// Symbolbilder auf die Objekte einer Region verteilen (rein, testbar): Ohne eigenes Foto bekam bisher jedes Objekt das
+// erste Regionsbild – auf der Startseite und in Listen standen so gleiche Bilder nebeneinander. Reihenfolge je Region nach
+// Score (höchster zuerst), dann Name; das n-te Objekt bekommt das n-te Bild (reihum). Nur Bilder mit Varianten.
+// entities: [{ id, score, name, regionId }], examplesOf(regionId) → Bilder. Rückgabe Map(id → { image, regionId })
+function spreadExamples(entities, examplesOf) {
+  const out = new Map();
+  const byRegion = new Map();
+  for (const e of entities) {
+    if (!e.regionId) continue;
+    if (!byRegion.has(e.regionId)) byRegion.set(e.regionId, []);
+    byRegion.get(e.regionId).push(e);
+  }
+  for (const [regionId, list] of byRegion) {
+    const images = (examplesOf(regionId) || []).filter((x) => (x.variants || []).length);
+    if (!images.length) continue;
+    list.sort((a, b) => (Number(b.score) || -1) - (Number(a.score) || -1) || String(a.name).localeCompare(String(b.name), 'de') || String(a.id).localeCompare(String(b.id)));
+    list.forEach((e, i) => out.set(e.id, { image: images[i % images.length], regionId }));
+  }
+  return out;
+}
+
 function invalidate() {
   cache.clear();
 }
@@ -109,7 +130,7 @@ function removeEntityFiles(img) {
 const entityImgAttrs = (img) => imgAttrs(img, '/media');
 
 module.exports = {
-  regionExamples, MAX_REGION_EXAMPLES,
+  regionExamples, spreadExamples, MAX_REGION_EXAMPLES,
   SLOTS, WIDTHS, DIR, fileFor, processImage, processUpload, removeFiles, forSite, invalidate, imgAttrs,
   ENTITY_DIR, MAX_PER_ENTITY, entityFileFor, processEntityImage, removeEntityFiles, entityImgAttrs,
 };

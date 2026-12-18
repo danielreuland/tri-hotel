@@ -178,22 +178,25 @@ async function listThumbs(ranking, entityIds) {
   return out;
 }
 
-// Ohne eigenes Bild und Gastfoto: Beispielbild der Region (wie auf der Objektseite: erste passende Region),
-// in der Liste als „Symbolbild“ gekennzeichnet. entities: Zeilen mit id, lat, lng
+// Ohne eigenes Bild und Gastfoto: Beispielbild der Region (erste passende Region wie auf der Objektseite), in der Liste als
+// „Symbolbild“ gekennzeichnet. Die Bilder einer Region werden reihum verteilt (media.spreadExamples), damit benachbarte
+// Karten nicht dasselbe Bild zeigen. entities: Zeilen mit id, lat, lng, score, name – für stabile Zuordnung alle Live-Objekte
 async function regionThumbs(ranking, entities) {
   const out = new Map();
   if (!entities.length || !ranking.site_id) return out;
   const media = require('./media');
   const seo = require('../lib/seo');
   const [regionList, siteMedia] = await Promise.all([require('./areas').regions(ranking.site_id), media.forSite(ranking.site_id)]);
-  for (const e of entities) {
+  const regionById = new Map(regionList.map((r) => [r.id, r]));
+  const withRegion = entities.map((e) => {
     const region = seo.primaryRegion(e, regionList);
-    const m = region && media.regionExamples(siteMedia, region.id).find((x) => (x.variants || []).length);
-    if (!m) continue;
+    return { id: e.id, score: e.score, name: e.name, regionId: region ? region.id : null };
+  });
+  for (const [id, { image: m, regionId }] of media.spreadExamples(withRegion, (rid) => media.regionExamples(siteMedia, rid))) {
     const w = m.variants.includes(640) ? 640 : m.variants[0];
-    out.set(e.id, {
+    out.set(id, {
       src: `/bild/${m.id}-${w}.webp`, srcset: m.variants.filter((v) => v <= 1280).map((v) => `/bild/${m.id}-${v}.webp ${v}w`).join(', '),
-      width: m.width, height: m.height, focal: m.focal || null, credit: m.credit, example: region.name,
+      width: m.width, height: m.height, focal: m.focal || null, credit: m.credit, example: regionById.get(regionId).name,
     });
   }
   return out;
@@ -222,9 +225,10 @@ async function listLive(ranking, { month } = {}) {
     // climate: Monatswerte für den Hotel-Finder (Wunschwetter), bestMonths: beste Reisezeit laut Formel
     list.push({ ...row, score, completeness, eligible, bestMonths: best, climate, label: scoring.labelFor(score, ranking.labels) });
   }
-  // Vorschaubild je Objekt (wie auf der Objektseite: nur freigegeben und mit gültigen Rechten)
-  const thumbs = await listThumbs(ranking, list.map((e) => e.id));
-  const examples = await regionThumbs(ranking, list.filter((e) => !thumbs.has(e.id)));
+  // Vorschaubild je Objekt (wie auf der Objektseite: nur freigegeben und mit gültigen Rechten). Symbolbilder über alle
+  // Live-Objekte verteilen, nicht nur die gefilterten – sonst wechselt das Bild eines Objekts mit dem Reisemonat
+  const thumbs = await listThumbs(ranking, rows.map((e) => e.id));
+  const examples = await regionThumbs(ranking, rows.filter((e) => !thumbs.has(e.id)));
   for (const e of list) e.thumb = thumbs.get(e.id) || examples.get(e.id) || null;
   // Sortierung ausschließlich nach Score – Partner-Status spielt keine Rolle.
   list.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.name.localeCompare(b.name, 'de'));

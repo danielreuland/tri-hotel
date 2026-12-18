@@ -19,3 +19,25 @@ test('media.entityImgAttrs: Objektbilder unter /media, Altbestand ohne Varianten
   assert.equal(media.entityImgAttrs({ ...img, variants: [] }), '');
   assert.equal(media.MAX_PER_ENTITY, 8);
 });
+
+test('Symbolbilder: Objekte einer Region bekommen reihum verschiedene Regionsbilder, bestes Objekt das erste', () => {
+  const media = require('../src/services/media');
+  const img = (id, variants = [640]) => ({ id, variants });
+  const examples = { lz: [img('a'), img('b'), img('leer', []), img('c')], ma: [img('m')], leer: [] };
+  const out = media.spreadExamples([
+    { id: 'barcelo', score: 77, name: 'Barceló', regionId: 'lz' },
+    { id: 'cls', score: 91, name: 'Club La Santa', regionId: 'lz' },
+    { id: 'villa', score: 73, name: 'Villa Paraiso', regionId: 'lz' },
+    { id: 'sands', score: 69, name: 'Sands Beach', regionId: 'lz' },
+    { id: 'm1', score: 80, name: 'Mallorca 1', regionId: 'ma' },
+    { id: 'm2', score: 70, name: 'Mallorca 2', regionId: 'ma' },
+    { id: 'x', score: 60, name: 'Ohne Bilder', regionId: 'leer' },
+    { id: 'y', score: 60, name: 'Ohne Region', regionId: null },
+  ], (rid) => examples[rid]);
+  assert.deepEqual(['cls', 'barcelo', 'villa', 'sands'].map((id) => out.get(id).image.id), ['a', 'b', 'c', 'a'], 'Bilder ohne Varianten zählen nicht');
+  assert.equal(out.get('m1').image.id, 'm');
+  assert.equal(out.get('m2').image.id, 'm', 'nur ein Bild: alle bekommen es');
+  assert.equal(out.has('x'), false);
+  assert.equal(out.has('y'), false);
+  assert.equal(out.get('cls').regionId, 'lz');
+});
