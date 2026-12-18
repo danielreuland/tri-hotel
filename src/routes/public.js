@@ -527,7 +527,10 @@ async function renderMethod(req, res, ranking) {
       const scaleMax = Number((c.scoring || {}).max ?? full);
       // Beispiel: zwei Drittel der Teilwerte
       const exTotal = Math.round((full * 2) / 3 * 10) / 10;
-      return { label: c.label, parts: Object.keys(parts).map((k) => ({ label: labels[k] || k, max: parts[k] })), full, scaleMax,
+      // Reihenfolge wie auf der Objektseite (Netz, Verkehr, Gelände, Routen), weitere Teilwerte dahinter
+      const order = ['network', 'traffic', 'terrain', 'routes'];
+      const keys = [...order.filter((k) => k in parts), ...Object.keys(parts).filter((k) => !order.includes(k))];
+      return { label: c.label, parts: keys.map((k) => ({ label: labels[k] || k, max: parts[k] })), full, scaleMax,
         maxPoints: Number(c.max_points), category: cat ? cat.label : null,
         categoryMax: criteria.filter((x) => x.active !== false && x.category_id === c.category_id).reduce((sum, x) => sum + Number(x.max_points), 0),
         example: { total: exTotal, scaled: bikeArea.toCriterionScale(exTotal, { max: parts }, c.scoring) } };

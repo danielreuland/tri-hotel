@@ -841,7 +841,7 @@ Nach Klärung der Gewerbeanmeldung, siehe [B-51](#b-50-bis-b-56-rechtliches-gewe
 ### Seitenprüfung vom 18.12.2026
 Externe Prüfung (Club La Santa, Liste, Startseite, `/triscore`) gegen Code und Live-Seite geprüft.
 
-**Gebaut 18.12. (Migration 145, noch nicht deployt):**
+**Gebaut und deployt 18.12. (Migration 145, Tests auf dem Server 508/508, 5 ohne DB übersprungen, `pm2 reload`, `/healthz` 200):**
 - Rechenweg unter den Kategorie-Balken der Hotelseite, sobald die Summe nicht selbst der Score ist: „Summe 90 Punkte + 0,5 für eine unbekannte Angabe (Durchschnitt aller geprüften Hotels) = 90,5 von 100 → TriScore 91 (gerundet)“ (`scoring.explainFactScore`). Ursache der Lücke 90 ↔ 91: Ersatzwert für „GPX-Routen“ (unknown_policy average) plus Rundung – kein Rechenfehler, aber unerklärt.
 - Radrevier: Teilwerte mit Umrechnung („= 4 von 6, umgerechnet auf die Skala bis 10: 7“; weicht der Wert ab: „von der Redaktion auf X gesetzt“). Methodik-Seite erklärt die Gebietswertung und die Punkte (eine Stufe = ein Punkt, bis 10 der 30 Rad-Punkte) – aus der `bike_area`-Regel, nicht hartcodiert.
 - Badge: „· derzeit nur aus Fakten“ neben dem Scorenamen, solange Bewertungen nicht einfließen.
@@ -853,6 +853,8 @@ Externe Prüfung (Club La Santa, Liste, Startseite, `/triscore`) gegen Code und 
 **Nicht übernehmen / schon erledigt:** „131 Hotels vs. 68 im Ranking“ – live inzwischen einheitlich 131 (alte Version gesehen). Vergleich von bis zu 3 Hotels gibt es (`/hotels` → „Hotels vergleichen“, `services/compare.js`); laut Konzept war er für Version 2 geplant. Gleiche Bild-URL auf Startseiten-Karten = Symbolbild der Region bei Hotels ohne Foto (gekennzeichnet).
 
 **Offen:**
+- **Radreviere neu berechnen (Daniel):** Die gespeicherten Teilwerte der Hotels stammen aus einer älteren Regel (Club La Santa: Netz bis 2, Verkehr bis 1; Regel heute Netz bis 1, Verkehr bis 2). Hotelseite und Methodik zeigen daher verschiedene Höchstwerte. Admin → Radreviere → neu berechnen; bestätigte Werte bleiben.
+- **Server:** `package-lock.json` dort verändert (früheres `npm install`) – `git checkout package-lock.json`, sonst kann ein späterer Pull scheitern.
 - **Leistungs-Belege im Admin:** Leistungen per Häkchen (`admin.js`, trust 2) speichern keine Fundstelle/Vermerk. Feld für Beleg ergänzen, dann z. B. Kinderbetreuung bei Club La Santa (Kids Club) mit Fundstelle nachtragen.
 - **Hotelliste, Filter Reisemonat:** nutzt die beste Reisezeit ohne Wind (Hotels haben keine eigene Windstation; `rankings.listLive`). Für Konsistenz Starkwind der Region (`seo.primaryRegion` + Messstation) einbeziehen; Hinweistext in `ranking.ejs` nennt nur die Temperatur.
 - **Fotos (Daniel):** Top-Hotels ohne Foto (Thanyapura, Valamar, Riva del Sole, Marinetta, Les Stables, Gloria, Club La Santa) um Pressefotos mit Freigabe bitten – passt zur Hotel-Ansprache / Hub-CRM.
