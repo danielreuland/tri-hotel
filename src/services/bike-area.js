@@ -318,7 +318,8 @@ async function applyToEntities(area, adminId) {
     const text = `${describe(area, merged, c.rule)} Gebiet ${score} von 6${info.adjust ? `, am Hotel ${info.adjust} (${info.adjustReason})` : ''} → Vorschlag ${value} (Skala ${(c.scoring || {}).min ?? 0}–${(c.scoring || {}).max ?? 6}).`;
     await db.query(
       `UPDATE entities SET attributes = jsonb_set(attributes, '{geo_info,bike_terrain}', $2::jsonb), updated_at = now() WHERE id = $1`,
-      [e.id, JSON.stringify({ ...info, subscores: merged, areaScore: score, suggestion: value, text })]);
+      // Höchstwerte und Beschriftungen aus der aktuellen Regel (sonst zeigt die Objektseite die Skala des ersten Abgleichs)
+      [e.id, JSON.stringify({ ...info, subscores: merged, max: c.rule.max, labels: c.rule.labels, areaScore: score, suggestion: value, text })]);
     if (e.trust_level === 4 && e.fact_source === 'auto' && Number((e.fact_value || {}).number) !== value) {
       await db.query(
         `UPDATE entity_facts SET value = $3, evidence_text = $4, checked_at = now() WHERE entity_id = $1 AND criterion_id = $2 AND trust_level = 4`,
