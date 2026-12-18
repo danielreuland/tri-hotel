@@ -17,6 +17,7 @@ const camps = require('../services/camps');
 const reviewsService = require('../services/reviews');
 const home = require('../services/home');
 const regionGuide = require('../services/region-guide');
+const bikeArea = require('../services/bike-area');
 const pageSeo = require('../services/page-seo');
 const regionText = require('../services/region-text');
 const areaTopics = require('../services/area-topics');
@@ -247,7 +248,7 @@ async function renderHome(req, res, ranking) {
 const LIST_PARAMS = ['q', 'land', 'monat', 'min', 'l', 'wetter', 'regen'];
 
 // Herkunft eines Werts für die Hotelseite (Fundstelle als Link folgt dahinter, siehe entity.ejs) – auch im Ratgeber
-const { trustText } = require('../lib/provenance');
+const { trustText, featureSourceText } = require('../lib/provenance');
 
 async function renderEntity(req, res, ranking, slug) {
   const entity = await db.one(`SELECT * FROM entities WHERE entity_type = $1 AND slug = $2`, [ranking.entity_type, slug]);
@@ -287,6 +288,7 @@ async function renderEntity(req, res, ranking, slug) {
       const isClimate = c.scoring.type === 'climate';
       const isBonus = c.scoring.type === 'bonus';
       return {
+        criterionId: c.id,
         label: c.label,
         // Bonus: kein eigener Wert, Ergebnis aus den genannten Kriterien
         value: isBonus ? (d.known ? (d.points > 0 ? 'alle vorhanden' : 'nicht vollständig') : null)
@@ -305,9 +307,24 @@ async function renderEntity(req, res, ranking, slug) {
           ? ((entity.attributes || {}).geo_info || {})[c.code] || null : null,
       };
     });
+    // Radrevier: Umrechnung der Gebietswertung (Teilwerte) auf die Skala des Kriteriums sichtbar machen
+    for (const it of items) {
+      const ai = it.areaInfo;
+      const c = criteria.find((x) => x.id === it.criterionId);
+      if (!ai || !ai.subscores || ai.areaScore === undefined || !c) continue;
+      const full = Object.values(ai.max || { network: 2, traffic: 1, terrain: 2, routes: 1 }).reduce((s, v) => s + Number(v), 0);
+      const total = Math.round((Number(ai.areaScore) + (Number(ai.adjust) || 0)) * 10) / 10;
+      const fact = factByCrit.get(c.id);
+      const actual = fact && fact.value ? Number(fact.value.number) : null;
+      const scaled = bikeArea.toCriterionScale(total, { max: ai.max }, c.scoring);
+      it.areaCalc = { total, full, scaled, scaleMax: Number((c.scoring || {}).max ?? full), actual, edited: actual !== null && actual !== scaled };
+    }
     const known = items.filter((i) => i.points !== null);
-    return { label: cat.label, items, points: known.reduce((s, i) => s + i.points, 0), max: items.reduce((s, i) => s + i.max, 0) };
+    const imputed = items.reduce((s, i) => s + (i.points === null && i.imputed ? Number(i.imputed) : 0), 0);
+    return { label: cat.label, items, points: known.reduce((s, i) => s + i.points, 0), imputed: Math.round(imputed * 100) / 100,
+      max: items.reduce((s, i) => s + i.max, 0) };
   });
+  const scoreCalc = scoring.explainFactScore(result);
   // Steckbrief (Hotelseite Variante A): Kernfakten aus Kriterien mit highlight_order – Auswahl und Kurznamen je Ranking im Admin
   const highlightRows = criteria.filter((c) => c.highlight_order)
     .sort((a, b) => a.highlight_order - b.highlight_order)
@@ -328,7 +345,7 @@ async function renderEntity(req, res, ranking, slug) {
     && !(f.trust_level === 2 && f.editorial_assessment && !f.evidence_url && !f.evidence_text)).length;
 
   const entityFeatureList = await features.forEntity(ranking.entity_type, entity.id);
-  const featureGroups = featureLib.groupFeatures(entityFeatureList);
+  const featureGroups = featureLib.groupFeatures(entityFeatureList.map((f) => ({ ...f, sourceText: featureSourceText(f, ranking) })));
   // Brotkrumen und „Weitere … in der Region“
   const siteUrl = res.locals.siteUrl;
   const base = rankingBase(ranking);
@@ -364,6 +381,12 @@ async function renderEntity(req, res, ranking, slug) {
   const regionExamples = !images.length && !guestPhotos.length && region ? media.regionExamples(res.locals.siteMedia, region.id) : [];
   // Wind: Messstation der Region (Hotels selbst haben keine eigene Windstation)
   const regionWind = await require('../services/stations').regionWind(region);
+  // Beste Reisezeit: Klima des Hotels plus Starkwind der Region (für Zusatzgrenzen aus formula.best_time.limits)
+  const climateForBest = climate.map((c) => {
+    const w = regionWind ? regionWind.months.find((x) => Number(x.month) === Number(c.month)) : null;
+    return w ? { ...c, wind_kmh: w.wind_kmh, windy_days: w.windy_days } : c;
+  });
+  const bestList = seo.bestMonths(ranking.formula, climateForBest);
   const text = await db.one(`SELECT summary, body, published_at, model IS NOT NULL AS ai FROM entity_texts WHERE entity_id = $1 AND ranking_id = $2 AND status = 'published'`, [entity.id, ranking.id]);
 
   const canonical = `${siteUrl}${entityPath(ranking, entity)}`;
@@ -403,6 +426,7 @@ async function renderEntity(req, res, ranking, slug) {
     eligible: result.eligible,
     minCompleteness: formula.min_completeness,
     groups,
+    scoreCalc,
     highlights,
     countryName: seo.countryName,
     featureGroups,
@@ -410,8 +434,9 @@ async function renderEntity(req, res, ranking, slug) {
     month,
     images,
     textBlocks: text ? describer.parseBody(text.body) : [],
-    bestMonths: seo.bestMonths(ranking.formula, climate), bestTime: seo.monthRanges(seo.bestMonths(ranking.formula, climate), MONTHS_DE),
-    bestTimeRule: (ranking.formula || {}).best_time || null,
+    bestMonths: bestList, bestTime: bestList.length ? seo.bestTimeText(bestList, MONTHS_DE) : null,
+    bestTimeRule: regionGuide.bestTimeRule(ranking.formula),
+    bestTimeOutside: regionGuide.bestTimeReasons(climateForBest, ranking.formula, MONTHS_DE).outside,
     campProviders, CAMP_MODELS: camps.MODELS,
     guestPhotos, regionExamples, galleryRegion: region, partnerGroups,
     // Tripadvisor-Fotos nur als Platzhalter ohne eigene Bilder: hier steht bloß der Knopf zur Fotoseite, kein Abruf
@@ -491,6 +516,22 @@ async function renderMethod(req, res, ranking) {
     heading: content.method_h1 ? fillMethod(content.method_h1, vars) : `So funktioniert der ${ranking.score_name}`,
     intro, faq,
     example: await methodExample(ranking, categories, criteria.filter((c) => c.active !== false)),
+    // Gebietswertungen (Regel „bike_area“): Teilwerte, Umrechnung auf die Skala des Kriteriums, Punkte
+    areaRatings: criteria.filter((c) => c.active !== false).map((c) => {
+      const rule = [].concat((c.scoring || {}).auto || []).find((r) => r.source === 'bike_area');
+      if (!rule) return null;
+      const parts = rule.max || { network: 2, traffic: 1, terrain: 2, routes: 1 };
+      const labels = rule.labels || { network: 'Netz', traffic: 'Verkehr', terrain: 'Flach & Berg', routes: 'Routen' };
+      const full = Object.values(parts).reduce((sum, v) => sum + Number(v), 0);
+      const cat = categories.find((k) => k.id === c.category_id);
+      const scaleMax = Number((c.scoring || {}).max ?? full);
+      // Beispiel: zwei Drittel der Teilwerte
+      const exTotal = Math.round((full * 2) / 3 * 10) / 10;
+      return { label: c.label, parts: Object.keys(parts).map((k) => ({ label: labels[k] || k, max: parts[k] })), full, scaleMax,
+        maxPoints: Number(c.max_points), category: cat ? cat.label : null,
+        categoryMax: criteria.filter((x) => x.active !== false && x.category_id === c.category_id).reduce((sum, x) => sum + Number(x.max_points), 0),
+        example: { total: exTotal, scaled: bikeArea.toCriterionScale(exTotal, { max: parts }, c.scoring) } };
+    }).filter(Boolean),
     bestTimeRule: regionGuide.bestTimeRule(ranking.formula),
     listHref: seo.listPath(ranking),
     entityPath: (e) => entityPath(ranking, e),

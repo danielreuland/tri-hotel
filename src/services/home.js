@@ -159,11 +159,13 @@ async function load(site, ranking, { campGuide = false, regionGuide: hasRegions 
 async function stats(site, ranking) {
   const r = await db.one(
     `SELECT (SELECT count(*)::int FROM entity_rankings WHERE ranking_id = $2 AND status = 'live') AS entities,
-            (SELECT count(*)::int FROM regions WHERE site_id = $1 AND status = 'active') AS regions,
             (SELECT count(*)::int FROM camp_providers p WHERE p.site_id = $1 AND p.status = 'active'
                AND EXISTS (SELECT 1 FROM camp_provider_rankings cr WHERE cr.provider_id = p.id AND cr.ranking_id = $2)) AS camps,
             (SELECT count(*)::int FROM criteria WHERE ranking_id = $2 AND active) AS criteria`, [site.id, ranking.id]);
-  return r || { entities: 0, regions: 0, camps: 0, criteria: 0 };
+  // Regionen wie in der Übersicht /trainingsregionen: ohne Gruppen (z. B. Kanaren), sonst zählt die Startseite mehr
+  const seo = require('../lib/seo');
+  const regions = (await require('./areas').regions(site.id)).filter((x) => !seo.isGroup(x)).length;
+  return { ...(r || { entities: 0, camps: 0, criteria: 0 }), regions };
 }
 
 async function saveConfig(siteId, blocks) {

@@ -94,19 +94,38 @@ function averageClimate(rows) {
   return out;
 }
 
-// Beste Reisemonate: alle Klima-Kriterien des Rankings erreichen die volle Punktzahl (keine festen Grenzwerte im Code)
 // Beste Reisezeit (nur Information, nicht im Score): Monate, deren Klimawert im Bereich formula.best_time liegt.
-// formula.best_time = { metric: 'avg_high_c', min: 16, max: 28 }; ohne Angabe gibt es keine Empfehlung.
+// formula.best_time = { metric: 'avg_high_c', min: 16, max: 28, limits: [{ metric: 'windy_days', max: 12 }] };
+// ohne Angabe gibt es keine Empfehlung. limits sind Zusatzgrenzen: Sie gelten nur, wenn der Monat dafür einen Wert hat
+// (z. B. Starkwindtage nur mit Messstation) – fehlende Werte schließen einen Monat nicht aus.
+function inRange(v, rule) {
+  const n = Number(v);
+  return (rule.min === undefined || n >= Number(rule.min)) && (rule.max === undefined || n <= Number(rule.max));
+}
+
+function inBestTimeRow(row, bt) {
+  if (!row || !bt || !bt.metric) return false;
+  const v = row[bt.metric];
+  if (v === null || v === undefined || !inRange(v, bt)) return false;
+  return (Array.isArray(bt.limits) ? bt.limits : []).every((l) => {
+    const x = row[l.metric];
+    return x === null || x === undefined || inRange(x, l);
+  });
+}
+
+// Grenze aus best_time.limits, an der ein Monat scheitert (für Begründungen), sonst null
+function failedLimit(row, bt) {
+  return (Array.isArray((bt || {}).limits) ? bt.limits : []).find((l) => {
+    const x = row[l.metric];
+    return x !== null && x !== undefined && !inRange(x, l);
+  }) || null;
+}
+
 function bestMonths(formula, climate) {
   const bt = (formula || {}).best_time;
   if (!bt || !bt.metric) return [];
   return (climate || [])
-    .filter((row) => {
-      const v = row[bt.metric];
-      if (v === null || v === undefined) return false;
-      const n = Number(v);
-      return (bt.min === undefined || n >= Number(bt.min)) && (bt.max === undefined || n <= Number(bt.max));
-    })
+    .filter((row) => inBestTimeRow(row, bt))
     .map((row) => Number(row.month))
     .sort((a, b) => a - b);
 }
@@ -397,6 +416,6 @@ module.exports = {
   googleMapsUrl,
   googleMapsEmbedUrl,
   countryName, countryIn, countrySlug, countryFromSlug, distanceKm, inRegion, resolveRegions, regionsFor, primaryRegion, isGroup, REGION_RULES,
-  averageClimate, bestMonths, monthRanges, bestTimeText, featureShares, featureGroupShares,
+  averageClimate, bestMonths, inBestTimeRow, failedLimit, monthRanges, bestTimeText, featureShares, featureGroupShares,
   ldJson, websiteLd, itemListLd, breadcrumbLd, faqLd, entityLd, listPath, latest, withoutTrailingSlash,
 };

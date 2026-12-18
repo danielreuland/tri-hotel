@@ -89,6 +89,7 @@ Neue Themen: Überschrift `### B-NN Titel`, darunter `*Stand: …*`, und hier (L
 | B-50–56 | Rechtliches, Gewerbe, Steuern | P0–P2 | Daniel/Dev |  |  |  | 🔧 offen | [eigener Abschnitt](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) |
 | B-92 | Booking.com (DACH) über CJ: Vorlage, Links je Hotel, Parameter-Bereinigung | P1 | Daniel | S | Z2 | – | ✅ live, Links je Hotel offen | Migration 130; [B-92](#b-92-bookingcom-über-cj) |
 | B-91 | Camp-Bereich neu planen (tri-hotel.de und Hybrid-Site): Anbieter-Camps und Camp-Anfragen von Vereinen/Gruppen | P2 | Daniel + Dev | L | Z1 | Zeit Daniel | ⏸ zurückgestellt | Bestandsaufnahme 22.11., Planung gemeinsam in eigener Sitzung; [B-91](#b-91-camp-bereich-neu-planen) |
+| B-93 | Seitenprüfung 18.12.: offene Punkte (Fotos, Preisorientierung, Kurzlabels, Bewertungen, Leistungs-Belege) | P2 | Daniel + Dev | M | Z1 | – | 🔧 offen | Rechenweg, Radrevier, Reisezeit, Herkunft gebaut 18.12.; [Seitenprüfung 18.12.](#seitenprüfung-vom-18122026) |
 
 Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Faktenmaske](#kleinere-offene-punkte), B-89 [Partner-Button](#b-89-partner-button-in-der-rangliste-test-ab), B-90 [Hinweis Ferienwohnung](#b-90-hinweis-ferienwohnung-in-der-rangliste-als-zeile-in-hotelhöhe).
 
@@ -836,6 +837,31 @@ Externe Prüfung gegen Live-Seite, Code und Datenbank validiert. Paket A (Fehler
 Nach Klärung der Gewerbeanmeldung, siehe [B-51](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern).
 - Dezenter Link „Preise prüfen“ auf Hotelkarten in Liste und Regionsseiten, als Anzeige gekennzeichnet, ohne Einfluss auf die Reihenfolge. 50 von 68 Hotels haben Partnerlinks; die übrigen 18 ohne Link, das darf optisch nicht wie eine Bewertung wirken.
 - Knopf „Anfragen“ auf den Camp-Karten. Formulierung „Anbieter zahlen nicht für ihre Aufnahme; Partnerschaften sind als Anzeige gekennzeichnet“ klarer fassen. Einheitliche Preisangabe „pro Woche“ prüfen.
+
+### Seitenprüfung vom 18.12.2026
+Externe Prüfung (Club La Santa, Liste, Startseite, `/triscore`) gegen Code und Live-Seite geprüft.
+
+**Gebaut 18.12. (Migration 145, noch nicht deployt):**
+- Rechenweg unter den Kategorie-Balken der Hotelseite, sobald die Summe nicht selbst der Score ist: „Summe 90 Punkte + 0,5 für eine unbekannte Angabe (Durchschnitt aller geprüften Hotels) = 90,5 von 100 → TriScore 91 (gerundet)“ (`scoring.explainFactScore`). Ursache der Lücke 90 ↔ 91: Ersatzwert für „GPX-Routen“ (unknown_policy average) plus Rundung – kein Rechenfehler, aber unerklärt.
+- Radrevier: Teilwerte mit Umrechnung („= 4 von 6, umgerechnet auf die Skala bis 10: 7“; weicht der Wert ab: „von der Redaktion auf X gesetzt“). Methodik-Seite erklärt die Gebietswertung und die Punkte (eine Stufe = ein Punkt, bis 10 der 30 Rad-Punkte) – aus der `bike_area`-Regel, nicht hartcodiert.
+- Badge: „· derzeit nur aus Fakten“ neben dem Scorenamen, solange Bewertungen nicht einfließen.
+- Kriterium „Flughafen mit Radkoffer-Transfer“ → „Fahrzeit zum Flughafen“ (gemessen wird nur die Fahrzeit).
+- Beste Reisezeit: neue Zusatzgrenze `formula.best_time.limits` (Triathlon: höchstens 12 Starkwindtage, nur wo eine Messstation Wind liefert). Lanzarote: „ganzjährig außer Juli–August“, Begründung „Juli–August zu windig (bis 19 Starkwindtage)“. Gilt für Hotelseite, Regionsseiten, Regionsübersicht (Eignung) und Methodik-Text. Grenze im Admin unter Formel änderbar.
+- Leistungen ohne Fakt dahinter (z. B. „Kinderbetreuung“, im Admin angehakt) zeigen ihre Herkunft: ohne Fundstelle „Einschätzung der Redaktion, Stand …“, vom Hotel „vom Hotel bestätigt“.
+- Startseite zählt Regionen wie die Übersicht (ohne Gruppen wie Kanaren): vorher 16, Übersicht zeigte 14.
+
+**Nicht übernehmen / schon erledigt:** „131 Hotels vs. 68 im Ranking“ – live inzwischen einheitlich 131 (alte Version gesehen). Vergleich von bis zu 3 Hotels gibt es (`/hotels` → „Hotels vergleichen“, `services/compare.js`); laut Konzept war er für Version 2 geplant. Gleiche Bild-URL auf Startseiten-Karten = Symbolbild der Region bei Hotels ohne Foto (gekennzeichnet).
+
+**Offen:**
+- **Leistungs-Belege im Admin:** Leistungen per Häkchen (`admin.js`, trust 2) speichern keine Fundstelle/Vermerk. Feld für Beleg ergänzen, dann z. B. Kinderbetreuung bei Club La Santa (Kids Club) mit Fundstelle nachtragen.
+- **Hotelliste, Filter Reisemonat:** nutzt die beste Reisezeit ohne Wind (Hotels haben keine eigene Windstation; `rankings.listLive`). Für Konsistenz Starkwind der Region (`seo.primaryRegion` + Messstation) einbeziehen; Hinweistext in `ranking.ejs` nennt nur die Temperatur.
+- **Fotos (Daniel):** Top-Hotels ohne Foto (Thanyapura, Valamar, Riva del Sole, Marinetta, Les Stables, Gloria, Club La Santa) um Pressefotos mit Freigabe bitten – passt zur Hotel-Ansprache / Hub-CRM.
+- **Symbolbilder:** Hotels derselben Region zeigen auf der Startseite dasselbe Regionsbild – je Hotel ein anderes der Regionsbilder wählen (`rankings.regionThumbs`, z. B. nach Hash der ID).
+- **Preisorientierung (Entscheidung Daniel):** grobe Preisstufe (€/€€/€€€) als Faktenwert ohne Punkte oder „Preise prüfen“ auf den Karten (siehe Paket D 06.11.). Sortierung nach Preis berührt die Neutralität nicht, wenn sie nur auf Wunsch gilt.
+- **Kurzlabels** („Ideal für Schwimmfokus“, „Bestes Radrevier“): aus Kategorie-Anteilen ableitbar (z. B. Schwimmen ≥ 90 % der Punkte), Schwellen und Texte je Ranking in der DB.
+- **Bewertungen (Daniel):** 15–20 Bewertungen aus dem Verein (Playitas, Mallorca, Gardasee) als Startbestand.
+- **Impressum:** Telefonnummer oder zweiter schneller Kontaktweg prüfen (§ 5 DDG verlangt schnelle elektronische Kontaktaufnahme; Formular/E-Mail kann reichen) – mit B-50–56 klären.
+- **Vergleich sichtbarer machen:** Knopf erscheint erst mit JavaScript und steht neben „Suchen“; ggf. Hinweis auf den Karten.
 
 ### B-45 und B-32: SEO-Titel und Saisonseiten
 *Stand: Keyword-Analyse 12.11.2026, M1 Saisonstart bis 15.12.2026*

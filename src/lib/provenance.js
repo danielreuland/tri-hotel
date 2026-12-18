@@ -14,4 +14,12 @@ function trustText(fact, ranking) {
   }
 }
 
-module.exports = { trustText };
+// Herkunft einer von Hand gepflegten Leistung (ohne Fakt dahinter): ohne Fundstelle und Vermerk ausdrücklich als
+// Einschätzung der Redaktion – wie bei Faktenwerten (Migration 108)
+function featureSourceText(feature, ranking) {
+  if (!feature || feature.derived) return null;
+  const hasEvidence = Boolean(feature.evidence_url || feature.evidence_text);
+  return trustText({ ...feature, checked_at: feature.checked_at || new Date(), editorial_assessment: !hasEvidence }, ranking);
+}
+
+module.exports = { trustText, featureSourceText };

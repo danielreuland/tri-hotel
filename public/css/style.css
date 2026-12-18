@@ -1094,3 +1094,4 @@ a.kpi:hover { border-color: var(--accent); }
   .rental-row .partner-slot { min-width: 74px; }
   .rental-row .rental-score { visibility: visible; background: var(--surface-2); border-color: var(--border); color: var(--muted); font-family: inherit; }
 }
+.bars-sum { margin: 8px 0 0; line-height: 1.35; }

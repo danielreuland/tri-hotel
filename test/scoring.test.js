@@ -371,3 +371,32 @@ test('validateShared: gleicher Werttyp und gleiche Ausprägungen, Punkte dürfen
   assert.deepEqual(s.validateShared({ code: 'a', value_type: 'bool', scoring: { type: 'bool', points_true: 3 } }, { code: 'a', value_type: 'bool', scoring: { type: 'bool', points_true: 2 } }), []);
   assert.ok(s.validateShared(fr[4], { ...fr[4] }).length, 'Bonus nicht teilbar');
 });
+
+test('Rechenweg des Fakten-Scores: Ersatzwert für Unbekanntes und Rundung werden sichtbar', () => {
+  const crit = [
+    { id: 'a', code: 'a', category_id: 'k', max_points: 90, scoring: { type: 'rating', min: 0, max: 90 } },
+    { id: 'b', code: 'b', category_id: 'k', max_points: 8, scoring: { type: 'rating', min: 0, max: 8 } },
+    { id: 'c', code: 'c', category_id: 'k', max_points: 2, scoring: { type: 'bool', points_true: 2 } },
+  ];
+  const r = s.computeScore(crit, { a: { number: 82 }, b: { number: 8 } }, [],
+    { formula: { unknown_policy: 'average' }, unknownShares: { c: 0.25 } });
+  const x = s.explainFactScore(r);
+  assert.deepEqual({ known: x.known, imputed: x.imputed, unknownCount: x.unknownCount, sum: x.sum, reachable: x.reachable, exact: x.exact, rounded: x.rounded },
+    { known: 90, imputed: 0.5, unknownCount: 1, sum: 90.5, reachable: 100, exact: 90.5, rounded: 91 });
+  assert.equal(r.score, 91, 'Kategorien 90 + 0,5 Ersatzwert → 91');
+  assert.equal(x.show, true);
+  // Alles bekannt, Summe 100, ganzzahlig: kein Rechenweg nötig
+  const full = s.explainFactScore(s.computeScore(crit, { a: { number: 80 }, b: { number: 8 }, c: { bool: true } }, []));
+  assert.equal(full.show, false);
+  // Andere Summe als 100 (z. B. 2. Ranking): Normierung wird gezeigt
+  const other = s.explainFactScore(s.computeScore(crit.slice(0, 2), { a: { number: 45 }, b: { number: 4 } }, []));
+  assert.equal(other.reachable, 98);
+  assert.equal(other.show, true);
+  assert.equal(s.explainFactScore({ factScore: null }), null);
+});
+
+test('Formel: best_time.limits wird geprüft', () => {
+  assert.deepEqual(s.validateFormula({ best_time: { metric: 'avg_high_c', min: 16, max: 28, limits: [{ metric: 'windy_days', max: 12 }] } }), []);
+  assert.equal(s.validateFormula({ best_time: { metric: 'avg_high_c', min: 16, limits: [{ metric: 'windy_days' }] } }).length, 1);
+  assert.equal(s.validateFormula({ best_time: { metric: 'avg_high_c', min: 16, limits: [{ metric: 'boe', max: 3 }] } }).length, 1);
+});

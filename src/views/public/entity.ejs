@@ -31,7 +31,7 @@
     <div class="profile-score">
       <span class="score big <%= result.score === null ? 'none' : '' %>"><%= result.score === null ? '–' : result.score %></span>
       <div>
-        <div class="muted"><%= ranking.score_name %></div>
+        <div class="muted"><%= ranking.score_name %><% if (result.score !== null && !result.athleteUsed && athleteWeight > 0) { %> <small title="Bewertungen von Athleten fließen noch nicht ein – der <%= ranking.score_name %> entspricht derzeit dem Fakten-Score.">· derzeit nur aus Fakten</small><% } %></div>
         <% if (result.score !== null) { %><strong class="profile-label"><%= result.label %></strong><% } %>
         <div class="profile-badges">
           <% if (result.provisional) { %><span class="badge warn">vorläufig</span><% } %>
@@ -46,6 +46,9 @@
           <li><span><%= g.label %></span><span class="track"><span class="fill <%= pct < 40 ? 'low' : '' %>" style="width:<%= pct %>%"></span></span><span class="val"><%= g.points %>/<%= g.max %></span></li>
         <% }) %>
       </ul>
+      <% if (scoreCalc && scoreCalc.show) { var dz = function (n) { return String(Math.round(n * 10) / 10).replace('.', ','); }; %>
+        <p class="bars-sum muted"><small>Summe <%= dz(scoreCalc.known) %> Punkte<% if (scoreCalc.imputed > 0) { %> + <%= dz(scoreCalc.imputed) %> für <%= scoreCalc.unknownCount === 1 ? 'eine unbekannte Angabe' : scoreCalc.unknownCount + ' unbekannte Angaben' %> (Durchschnitt aller geprüften <%= ranking.entity_label_pl %>) = <%= dz(scoreCalc.sum) %><% } %> von <%= dz(scoreCalc.reachable) %><% if (scoreCalc.reachable !== 100) { %> = <%= dz(scoreCalc.exact) %> von 100<% } %> → <%= result.athleteUsed ? 'Fakten-Score' : ranking.score_name %> <%= scoreCalc.rounded %><%= scoreCalc.exact !== scoreCalc.rounded ? ' (gerundet)' : '' %>.</small></p>
+      <% } %>
     <% } %>
     <% if (highlights.length || bestTime) { %>
       <ul class="key-facts">
@@ -144,10 +147,10 @@
     <h2 style="margin-top:0">Leistungen auf einen Blick</h2>
     <div class="features">
       <% featureGroups.forEach(function (g) { %>
-        <div class="group"><h3><%= g.label %></h3><ul><% g.items.forEach(function (f) { %><li><%= f.label %></li><% }) %></ul></div>
+        <div class="group"><h3><%= g.label %></h3><ul><% g.items.forEach(function (f) { %><li><%= f.label %><% if (!f.derived && f.sourceText) { %> <small class="muted">· <%= f.sourceText %><% if (f.evidence_url) { %> · <a href="<%= f.evidence_url %>" rel="nofollow noopener" target="_blank">Fundstelle</a><% } %></small><% } %></li><% }) %></ul></div>
       <% }) %>
     </div>
-    <p class="muted"><small>Einheitliche Bezeichnungen für alle <%= ranking.entity_label_pl %>. Abgeleitet aus den geprüften Fakten unten oder von uns bzw. vom <%= ranking.entity_label_sg %> bestätigt.</small></p>
+    <p class="muted"><small>Einheitliche Bezeichnungen für alle <%= ranking.entity_label_pl %>. Ohne Zusatz abgeleitet aus den Fakten unten; bei den übrigen steht die Herkunft dahinter. Leistungen ohne Fakt zählen nicht im <%= ranking.score_name %>.</small></p>
   </section>
 <% } %>
 
@@ -173,7 +176,7 @@
             <span><%= it.label %></span>
             <span class="val <%= it.value === null ? 'unknown' : '' %>"><%= it.value === null ? 'unbekannt' : it.value %><% if (it.points !== null) { %> <small>(<%= it.points %>)</small><% } else if (it.imputed !== null && it.imputed !== undefined) { %> <small title="Unbekannt: zählt mit dem Durchschnitt aller geprüften <%= ranking.entity_label_pl %>">(Ø <%= String(Math.round(it.imputed * 10) / 10).replace('.', ',') %>)</small><% } %></span>
             <% if (it.areaInfo && it.areaInfo.subscores) { var ai = it.areaInfo; var AL = ai.labels || {}; var AM = ai.max || {}; %>
-              <span class="src">Gebiet <%= ai.areaName %>: <% ['network', 'traffic', 'terrain', 'routes'].forEach(function (k, i) { if (ai.subscores[k] === null || ai.subscores[k] === undefined) return; %><%= i ? ' · ' : '' %><%= AL[k] || k %> <%= String(ai.subscores[k]).replace('.', ',') %>/<%= AM[k] %><% }) %><%= ai.adjust ? ' · am Hotel ' + ai.adjust : '' %> <small>(OpenStreetMap, Höhendaten)</small></span>
+              <span class="src">Gebiet <%= ai.areaName %>: <% ['network', 'traffic', 'terrain', 'routes'].forEach(function (k, i) { if (ai.subscores[k] === null || ai.subscores[k] === undefined) return; %><%= i ? ' · ' : '' %><%= AL[k] || k %> <%= String(ai.subscores[k]).replace('.', ',') %>/<%= AM[k] %><% }) %><%= ai.adjust ? ' · am Hotel ' + ai.adjust : '' %><% if (it.areaCalc) { var ac = it.areaCalc; %> = <%= String(ac.total).replace('.', ',') %> von <%= ac.full %>, umgerechnet auf die Skala bis <%= ac.scaleMax %>: <%= ac.scaled %><% if (ac.edited) { %> · von der Redaktion auf <%= String(ac.actual).replace('.', ',') %> gesetzt<% } %><% } %> <small>(OpenStreetMap, Höhendaten)</small></span>
             <% } %>
             <% if (it.linkSource === 'camp_providers' && campProviders.length) { %>
               <span class="src">Camps von <% campProviders.forEach(function (c, i) { %><%= i ? ', ' : '' %><a href="/trainingscamp/anbieter/<%= c.slug %>"><%= c.name %></a><% }) %></span>
@@ -196,7 +199,7 @@
   <section>
     <% if (climate.length) { %>
       <h2 id="klima">Klima je Monat</h2>
-      <p class="best-time-line"><span class="bt-label">Beste Reisezeit</span> <strong><%= bestTime || 'keine Monate mit idealem Trainingsklima' %></strong><% if (bestTimeRule) { %> <small class="muted">· Ø <%= bestTimeRule.min %>–<%= bestTimeRule.max %> °C Tageshöchstwert</small><% } %></p>
+      <p class="best-time-line"><span class="bt-label">Beste Reisezeit</span> <strong><%= bestTime || 'keine Monate mit idealem Trainingsklima' %></strong><% if (bestTimeRule) { %> <small class="muted">· <%= bestTimeRule %><% if (bestTimeOutside.length) { %>; <%= bestTimeOutside.join('; ') %><% } %></small><% } %></p>
       <div class="table-scroll">
         <table class="climate">
           <tr><th></th><% climate.forEach(function (c) { %><th class="<%= bestMonths.indexOf(c.month) >= 0 ? 'sel' : '' %>"><%= MONTHS[c.month - 1].slice(0, 3) %><% if (bestMonths.indexOf(c.month) >= 0) { %><span class="sr-only"> (beste Reisezeit)</span><% } %></th><% }) %></tr>

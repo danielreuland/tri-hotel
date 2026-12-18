@@ -26,7 +26,8 @@ const METRICS = {
   rain_days: { label: 'Regentage', short: 'Regentage', unit: 'Tage' },
   sunshine_h: { label: 'Sonnenstunden je Tag', short: 'Sonne', unit: 'h' },
   wind_kmh: { label: 'Ø Wind', short: 'Wind', unit: 'km/h' },
-  windy_days: { label: 'Tage mit Starkwind ab 40 km/h (Stundenmittel)', short: 'Starkwindtage', unit: 'Tage' },
+  windy_days: { label: 'Tage mit Starkwind ab 40 km/h (Stundenmittel)', short: 'Starkwindtage', unit: 'Tage',
+    limitLabel: 'Starkwindtagen', limitUnit: 'Starkwindtagen', outsideWord: 'zu windig' },
   sea_c: { label: 'Wassertemperatur', short: 'Wasser', unit: '°C' },
 };
 
@@ -120,7 +121,7 @@ function sortRegions(rows, { sort = 'standard', month = null, formula = {} } = {
   if (!month || (Array.isArray(month) && !month.length)) return list.sort(byName);
   // Eignung: Anzahl Monate des Zeitraums in der besten Reisezeit (ein Monat: 0 oder 1)
   const months = Array.isArray(month) ? month : [month];
-  const fit = (r) => (bt && bt.metric ? months.filter((m) => inBestTime(monthValue(r.climate, bt.metric, m), bt)).length : 0);
+  const fit = (r) => (bt && bt.metric ? months.filter((m) => seo.inBestTimeRow((r.climate || []).find((c) => Number(c.month) === m), bt)).length : 0);
   return list.sort((a, b) => (fit(b) - fit(a))
     || cmpNum(monthValue(a.climate, 'rain_days', month), monthValue(b.climate, 'rain_days', month), 1)
     || byName(a, b));
@@ -178,7 +179,14 @@ function bestTimeRule(formula) {
   const M = METRICS[bt.metric];
   const range = bt.min !== undefined && bt.max !== undefined ? `zwischen ${bt.min} und ${bt.max} ${M.unit}`
     : bt.min !== undefined ? `ab ${bt.min} ${M.unit}` : `bis ${bt.max} ${M.unit}`;
-  return `Monate mit ${M.label} ${range}`;
+  // Zusatzgrenzen (best_time.limits), z. B. „höchstens 12 Tage mit Starkwind“
+  const limits = (Array.isArray(bt.limits) ? bt.limits : []).filter((l) => METRICS[l.metric]).map((l) => {
+    const L = METRICS[l.metric];
+    const name = L.limitLabel || L.label;
+    if (l.min !== undefined && l.max !== undefined) return `${name} zwischen ${l.min} und ${l.max} ${L.unit}`;
+    return l.max !== undefined ? `höchstens ${l.max} ${L.limitUnit || L.unit} ${L.limitLabel ? '' : name}`.trim() : `mindestens ${l.min} ${L.limitUnit || L.unit} ${L.limitLabel ? '' : name}`.trim();
+  });
+  return `Monate mit ${M.label} ${range}${limits.length ? ` und ${limits.join(' und ')}` : ''}`;
 }
 
 function bestTimeReasons(climate, formula, monthNames) {
@@ -191,7 +199,7 @@ function bestTimeReasons(climate, formula, monthNames) {
   if (bt && bt.metric && METRICS[bt.metric]) {
     const M = METRICS[bt.metric];
     out.rule = bestTimeRule(formula);
-    const best = rows.filter((c) => inBestTime(val(c, bt.metric), bt));
+    const best = rows.filter((c) => seo.inBestTimeRow(c, bt));
     out.best = best.length ? seo.bestTimeText(best.map((c) => c.month), monthNames) : null;
     const above = rows.filter((c) => bt.max !== undefined && val(c, bt.metric) !== null && val(c, bt.metric) > Number(bt.max));
     const below = rows.filter((c) => bt.min !== undefined && val(c, bt.metric) !== null && val(c, bt.metric) < Number(bt.min));
@@ -204,6 +212,16 @@ function bestTimeReasons(climate, formula, monthNames) {
     if (below.length) {
       const v = Math.min(...below.map((c) => val(c, bt.metric)));
       out.outside.push(`${ranges(below)} darunter (ab ${near(v, bt.min)} ${M.unit})`);
+    }
+    // Monate im Temperaturbereich, die an einer Zusatzgrenze scheitern (z. B. zu viele Starkwindtage)
+    for (const l of (Array.isArray(bt.limits) ? bt.limits : []).filter((x) => METRICS[x.metric])) {
+      const L = METRICS[l.metric];
+      const hit = rows.filter((c) => inBestTime(val(c, bt.metric), bt) && seo.failedLimit(c, bt) === l);
+      if (!hit.length) continue;
+      const vals = hit.map((c) => val(c, l.metric));
+      out.outside.push(l.max !== undefined && vals.every((v) => v > Number(l.max))
+        ? `${ranges(hit)} ${L.outsideWord || 'über der Grenze'} (bis ${de(Math.max(...vals))} ${L.short})`
+        : `${ranges(hit)} unter der Grenze (ab ${de(Math.min(...vals))} ${L.short})`);
     }
   }
   const ext = (k, dir) => {

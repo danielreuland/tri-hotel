@@ -39,6 +39,20 @@ test('Leistungen werden nach Gruppe zusammengefasst', () => {
   assert.deepEqual(groups.map((g) => g.label), ['Schwimmen', 'Regeneration', 'Verpflegung']);
 });
 
+test('Von Hand gepflegte Leistungen zeigen ihre Herkunft, ohne Beleg als Einschätzung der Redaktion', () => {
+  const { featureSourceText } = require('../src/lib/provenance');
+  const ranking = { entity_label_sg: 'Hotel' };
+  const checked = new Date('2026-10-14T10:00:00Z');
+  const list = lib.entityFeatures(catalog, [], [
+    { feature_id: 'f3', source: 'admin', trust_level: 2, evidence_url: null, evidence_text: null, checked_at: checked },
+  ]);
+  assert.equal(list[0].evidence_text, null);
+  assert.match(featureSourceText(list[0], ranking), /^Einschätzung der Redaktion, Stand 14\.10\.2026$/);
+  assert.match(featureSourceText({ ...list[0], evidence_url: 'https://example.org' }, ranking), /^geprüft am 14\.10\.2026$/);
+  assert.equal(featureSourceText({ ...list[0], trust_level: 1 }, ranking), 'vom Hotel bestätigt');
+  assert.equal(featureSourceText({ derived: true }, ranking), null, 'abgeleitete Leistungen stehen bei den Fakten');
+});
+
 test('Suchparameter werden begrenzt und geprüft', () => {
   const s = lib.parseSearch({ q: '  Mallorca ', land: 'es', min: '70', l: ['sauna', 'unbekannt', 'sauna'] }, { countries: ['ES', 'PT'], featureCodes: ['sauna', 'vegan'] });
   assert.deepEqual(s, { q: 'Mallorca', country: 'ES', minScore: 70, features: ['sauna'] });

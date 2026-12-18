@@ -60,6 +60,10 @@ function validateFormula(f) {
         && (v.min !== undefined || v.max !== undefined)
         && (v.min === undefined || isNum(v.min)) && (v.max === undefined || isNum(v.max))
         && (v.min === undefined || v.max === undefined || v.min <= v.max);
+      // Zusatzgrenzen: [{ metric, min?, max? }], z. B. höchstens 12 Starkwindtage
+      const limitsOk = v && (v.limits === undefined || (Array.isArray(v.limits) && v.limits.every((l) => l && BEST_TIME_METRICS.includes(l.metric)
+        && (l.min !== undefined || l.max !== undefined) && (l.min === undefined || isNum(l.min)) && (l.max === undefined || isNum(l.max)))));
+      if (ok && !limitsOk) errors.push(`Formel: „best_time.limits“ braucht eine Liste aus {"metric": ${BEST_TIME_METRICS.map((x) => `"${x}"`).join(' | ')}, "min"/"max": Zahl}.`);
       if (!ok) errors.push(`Formel: „best_time“ braucht {"metric": ${BEST_TIME_METRICS.map((x) => `"${x}"`).join(' | ')}, "min": Zahl, "max": Zahl} (min oder max genügt).`);
     } else if (!isNum(v)) {
       errors.push(`Formel: „${k}“ muss eine Zahl sein.`);
@@ -411,6 +415,23 @@ function computeScore(criteria, facts, climate, opts = {}) {
   };
 }
 
+// Rechenweg des Fakten-Scores für die Objektseite (rein, testbar): Summe der Kategorien (nur bekannte Werte),
+// Ersatzwerte für unbekannte Angaben, erreichbare Punkte und Normierung auf 100. show: nur nötig, wenn die
+// Kategoriesumme nicht schon selbst der gerundete Score ist (Ersatzwerte, andere Summe als 100 oder Rundung).
+function explainFactScore(result) {
+  if (!result || result.factScore === null || result.factScore === undefined) return null;
+  const known = round2(Number(result.pointsKnown) || 0);
+  const imputed = round2(Number(result.pointsImputed) || 0);
+  const reachable = round2((Number(result.maxKnown) || 0) + (Number(result.maxImputed) || 0));
+  const unknownCount = (result.details || []).filter((d) => !d.known && d.imputed !== null && d.imputed !== undefined).length;
+  const exact = round2(result.factScore);
+  const rounded = Math.round(result.factScore);
+  return {
+    known, imputed, unknownCount, sum: round2(known + imputed), reachable, exact, rounded,
+    show: imputed > 0 || reachable !== 100 || known !== rounded,
+  };
+}
+
 const VALUE_TYPE_SCORING = {
   option: ['option'],
   bool: ['bool'],
@@ -538,6 +559,7 @@ function athleteScore(reviews, formulaIn, now = new Date()) {
 
 module.exports = {
   athleteScore,
+  explainFactScore,
   exampleWithReviews,
   DEFAULT_FORMULA,
   validateFormula,

@@ -26,7 +26,7 @@ function entityFeatures(catalog, facts, manual) {
       }
     } else if (manualMap.has(feat.id)) {
       const m = manualMap.get(feat.id);
-      out.push({ ...feat, derived: false, trust_level: m.trust_level, source: m.source, evidence_url: m.evidence_url, checked_at: m.checked_at });
+      out.push({ ...feat, derived: false, trust_level: m.trust_level, source: m.source, evidence_url: m.evidence_url, evidence_text: m.evidence_text, checked_at: m.checked_at });
     }
   }
   return out;

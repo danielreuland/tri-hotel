@@ -230,3 +230,23 @@ test('Trainingsregionen: Monatsfrage – andere Monate, keine Daten, Monate aus 
   assert.deepEqual(guide.faqMonths({}), [1, 2, 3]);
   assert.deepEqual(guide.faqMonths({ regions_faq_months: [12, '1', 13, 'x'] }), [12, 1]);
 });
+
+test('Beste Reisezeit: Zusatzgrenze Starkwind aus der Formel, fehlende Windwerte schließen nicht aus', () => {
+  const { MONTHS: M } = require('../src/lib/util');
+  const seo = require('../src/lib/seo');
+  const bt = { metric: 'avg_high_c', min: 16, max: 28, limits: [{ metric: 'windy_days', max: 12 }] };
+  const windy = [3, 6, 8, 10, 9, 8, 19, 19, 4, 4, 2, 2];
+  const climate = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, avg_high_c: 22, windy_days: String(windy[i]) }));
+  assert.deepEqual(seo.bestMonths({ best_time: bt }, climate), [1, 2, 3, 4, 5, 6, 9, 10, 11, 12]);
+  assert.equal(seo.bestMonths({ best_time: { metric: 'avg_high_c', min: 16, max: 28 } }, climate).length, 12, 'ohne Grenze wie bisher');
+  assert.equal(seo.bestMonths({ best_time: bt }, climate.map((c) => ({ ...c, windy_days: null }))).length, 12, 'ohne Messstation zählt nur die Temperatur');
+  assert.equal(guide.bestTimeRule({ best_time: bt }), 'Monate mit Ø Höchsttemperatur zwischen 16 und 28 °C und höchstens 12 Starkwindtagen');
+  const r = guide.bestTimeReasons(climate, { best_time: bt }, M);
+  assert.equal(r.best, 'ganzjährig außer Juli–August');
+  assert.deepEqual(r.outside, ['Juli–August zu windig (bis 19 Starkwindtage)']);
+  const rows = [
+    { name: 'Windig', sort_order: 1, climate: climate.map((c) => ({ ...c, rain_days: 0 })) },
+    { name: 'Ruhig', sort_order: 2, climate: climate.map((c) => ({ ...c, windy_days: 1, rain_days: 3 })) },
+  ];
+  assert.deepEqual(guide.sortRegions(rows, { month: 7, formula: { best_time: bt } }).map((x) => x.name), ['Ruhig', 'Windig']);
+});
