@@ -854,7 +854,7 @@ Externe Prüfung (Club La Santa, Liste, Startseite, `/triscore`) gegen Code und 
 
 **Offen:**
 - **Radreviere neu berechnen (Daniel):** Die gespeicherten Teilwerte der Hotels stammen aus einer älteren Regel (Club La Santa: Netz bis 2, Verkehr bis 1; Regel heute Netz bis 1, Verkehr bis 2). Hotelseite und Methodik zeigen daher verschiedene Höchstwerte. Admin → Radreviere → neu berechnen; bestätigte Werte bleiben.
-- **Leistungs-Belege im Admin:** Leistungen per Häkchen (`admin.js`, trust 2) speichern keine Fundstelle/Vermerk. Feld für Beleg ergänzen, dann z. B. Kinderbetreuung bei Club La Santa (Kids Club) mit Fundstelle nachtragen.
+- **Leistungs-Belege im Admin:** ✅ gebaut 18.12. (Migration 146, `lib/feature-evidence.js`): je Leistung Stufe, Fundstelle, Vermerk oder „Einschätzung der Redaktion“ wie bei Fakten; Stufe 2 nur mit Beleg, abgelehnte Zeilen bleiben im Formular. **Offen (Daniel):** Altwerte ohne Beleg nachtragen, z. B. Kinderbetreuung bei Club La Santa (Kids Club).
 - **Hotelliste, Filter Reisemonat:** nutzt die beste Reisezeit ohne Wind (Hotels haben keine eigene Windstation; `rankings.listLive`). Für Konsistenz Starkwind der Region (`seo.primaryRegion` + Messstation) einbeziehen; Hinweistext in `ranking.ejs` nennt nur die Temperatur.
 - **Fotos (Daniel):** Top-Hotels ohne Foto (Thanyapura, Valamar, Riva del Sole, Marinetta, Les Stables, Gloria, Club La Santa) um Pressefotos mit Freigabe bitten – passt zur Hotel-Ansprache / Hub-CRM.
 - **Symbolbilder:** Hotels derselben Region zeigen auf der Startseite dasselbe Regionsbild – je Hotel ein anderes der Regionsbilder wählen (`rankings.regionThumbs`, z. B. nach Hash der ID).

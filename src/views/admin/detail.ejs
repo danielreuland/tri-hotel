@@ -517,7 +517,7 @@
 
     <section class="card" style="margin-top:16px" id="leistungen" data-tab="pruefung">
       <h2 style="margin-top:0">Leistungen</h2>
-      <p class="muted" style="margin-top:0">Einheitliche Namen aus dem <a href="/admin/leistungen">Leistungskatalog</a>. Abgeleitete Leistungen ergeben sich aus den Fakten oben; die übrigen hier anhaken.</p>
+      <p class="muted" style="margin-top:0">Einheitliche Namen aus dem <a href="/admin/leistungen">Leistungskatalog</a>. Abgeleitete Leistungen ergeben sich aus den Fakten oben; die übrigen hier anhaken. Wie bei Fakten braucht Stufe 2 einen Beleg: Fundstelle, Vermerk oder „Einschätzung der Redaktion“ – öffentlich steht die Herkunft hinter der Leistung.</p>
       <form method="post" action="/admin/meldungen/<%= sub.id %>/leistungen">
         <% var groupsSeen = []; featureCatalog.forEach(function (f) { if (groupsSeen.indexOf(f.group_label) < 0) groupsSeen.push(f.group_label) }); %>
         <div class="grid grid-3" style="gap:10px 18px">
@@ -528,14 +528,25 @@
                    var on = presentFeatureIds.indexOf(f.id) >= 0; var m = manualFeatures.find(function (x) { return x.feature_id === f.id }); %>
                 <% if (f.derive) { %>
                   <div class="muted" style="font-size:.9rem;padding:3px 0"><%= on ? '✓' : '–' %> <%= f.label %> <small>(aus Fakten)</small></div>
-                <% } else { %>
-                  <div style="display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin:2px 0;font-size:.9rem">
-                    <label class="inline" style="margin:0"><input type="checkbox" name="features" value="<%= f.id %>" <%= m ? 'checked' : '' %>> <span><%= f.label %></span></label>
-                    <% if (m && m.trust_level === 4) { %>
-                      <span class="badge warn">automatisch</span>
-                      <label class="inline" style="margin:0;font-weight:400"><input type="checkbox" name="confirm_<%= f.id %>"> <small>bestätigen</small></label>
-                      <% if (m.evidence_url) { %><a href="<%= m.evidence_url %>" target="_blank" rel="noopener"><small>Fundstelle</small></a><% } %>
-                    <% } %>
+                <% } else {
+                     var fd = featureDraft && featureDraft.rows[f.id];
+                     var ev = fd ? fd : { trust: m ? m.trust_level : 2, evidence_url: m ? m.evidence_url || '' : '', evidence_text: m ? m.evidence_text || '' : '', assessment: Boolean(m && m.editorial_assessment) };
+                     var evLabel = m ? featureEvidenceLabel(m) : null;
+                     var evClass = !m ? '' : evLabel === 'Beleg fehlt' ? 'bad' : (m.trust_level === 4 || m.editorial_assessment && !m.evidence_url && !m.evidence_text) ? 'warn' : 'good'; %>
+                  <div style="margin:3px 0;font-size:.9rem">
+                    <label class="inline" style="margin:0"><input type="checkbox" name="features" value="<%= f.id %>" <%= m || fd ? 'checked' : '' %>> <span><%= f.label %></span></label>
+                    <details class="feat-ev" <%= fd ? 'open' : '' %> style="margin:1px 0 0 22px">
+                      <summary><small><% if (fd) { %><span class="badge bad">Beleg fehlt – ergänzen</span><% } else if (m) { %><span class="badge <%= evClass %>"><%= evLabel %></span><% } else { %><span class="muted">Beleg angeben</span><% } %></small></summary>
+                      <select name="fev[<%= f.id %>][trust]" style="margin-top:4px">
+                        <option value="2" <%= Number(ev.trust) === 2 ? 'selected' : '' %>>2 – von uns geprüft</option>
+                        <option value="1" <%= Number(ev.trust) === 1 ? 'selected' : '' %>>1 – vom Betreiber bestätigt</option>
+                        <% if (m && m.trust_level === 4) { %><option value="4" <%= Number(ev.trust) === 4 ? 'selected' : '' %>>4 – automatisch, noch nicht bestätigt</option><% } %>
+                      </select>
+                      <input name="fev[<%= f.id %>][evidence_url]" type="url" placeholder="Fundstelle (URL) – bei Stufe 1 nicht nötig" value="<%= ev.evidence_url %>" style="margin-top:4px">
+                      <textarea name="fev[<%= f.id %>][evidence_text]" style="min-height:48px;margin-top:4px" placeholder="Textausschnitt oder Vermerk, z. B. „Kids Club 4–12 Jahre“ oder „Telefonat 05.11.“"><%= ev.evidence_text %></textarea>
+                      <label class="inline" style="margin:2px 0 0;font-weight:400"><input type="checkbox" name="fev[<%= f.id %>][assessment]" <%= ev.assessment ? 'checked' : '' %>> <small>Kein Beleg: als Einschätzung der Redaktion kennzeichnen</small></label>
+                      <% if (m && m.evidence_url && !fd) { %><br><small><a href="<%= m.evidence_url %>" target="_blank" rel="noopener">Fundstelle öffnen ↗</a></small><% } %>
+                    </details>
                   </div>
                 <% } %>
               <% }) %>

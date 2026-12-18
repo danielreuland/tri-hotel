@@ -21,6 +21,7 @@ const { normalizeUrl } = require('../lib/util');
 const evidence = require('../lib/evidence');
 const imageOrder = require('../lib/image-order');
 const factDraft = require('../lib/fact-draft');
+const featureEvidence = require('../lib/feature-evidence');
 const describer = require('../services/describer');
 const textBatch = require('../services/text-batch');
 const media = require('../services/media');
@@ -418,6 +419,8 @@ router.get('/meldungen/:id', wrap(async (req, res, next) => {
     evidenceKind: evidence.kind,
     evidenceNeeded: evidence.needed,
     draft: factDraft.take(req.session, req.params.id),
+    featureDraft: featureEvidence.take(req.session, req.params.id),
+    featureEvidenceLabel: featureEvidence.label,
     draftFields: factDraft.fields,
     // abgelehnte Eingabe zum Merkmal „Ferienwohnung“ (einmalig)
     rentalDraft: (() => {
@@ -990,31 +993,47 @@ router.post('/meldungen/:id/leistungen', wrap(async (req, res, next) => {
   const entity = await db.one('SELECT entity_type FROM entities WHERE id = $1', [sub.entity_id]);
   const manualCatalog = (await featureService.catalog(entity.entity_type)).filter((f) => !f.derive);
   const wanted = new Set([].concat(req.body.features || []));
-  const existing = await db.many('SELECT * FROM entity_features WHERE entity_id = $1', [sub.entity_id]);
-  const has = new Set(existing.map((e) => e.feature_id));
+  const input = req.body.fev || {};
+  const existing = new Map((await db.many('SELECT * FROM entity_features WHERE entity_id = $1', [sub.entity_id])).map((e) => [e.feature_id, e]));
   const added = [];
   const removed = [];
+  const changed = [];
+  const rejected = []; // Beleg fehlt: Eingabe bleibt im Formular stehen (lib/feature-evidence.js)
   await db.tx(async (c) => {
     for (const f of manualCatalog) {
-      if (wanted.has(f.id) && !has.has(f.id)) {
-        await c.query(
-          `INSERT INTO entity_features (entity_id, feature_id, source, trust_level) VALUES ($1, $2, 'admin', 2)`, [sub.entity_id, f.id]
-        );
-        added.push(f.code);
-      } else if (!wanted.has(f.id) && has.has(f.id)) {
+      const old = existing.get(f.id) || null;
+      const d = featureEvidence.decide({ wanted: wanted.has(f.id), old, input: input[f.id] });
+      if (d.action === 'delete') {
         await c.query('DELETE FROM entity_features WHERE entity_id = $1 AND feature_id = $2', [sub.entity_id, f.id]);
         removed.push(f.code);
-      } else if (wanted.has(f.id) && req.body[`confirm_${f.id}`] === 'on') {
-        // automatisch vorgeschlagene Leistung bestätigen
+      } else if (d.action === 'reject') {
+        rejected.push({ id: f.id, label: f.label, input: input[f.id] });
+      } else if (d.action === 'insert' || d.action === 'update') {
+        const r = d.row;
         await c.query(
-          `UPDATE entity_features SET source = 'admin', trust_level = 2, checked_at = now() WHERE entity_id = $1 AND feature_id = $2 AND trust_level = 4`,
-          [sub.entity_id, f.id]
+          `INSERT INTO entity_features (entity_id, feature_id, source, trust_level, evidence_url, evidence_text, editorial_assessment, checked_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, now())
+           ON CONFLICT (entity_id, feature_id) DO UPDATE SET source = EXCLUDED.source, trust_level = EXCLUDED.trust_level,
+             evidence_url = EXCLUDED.evidence_url, evidence_text = EXCLUDED.evidence_text,
+             editorial_assessment = EXCLUDED.editorial_assessment, checked_at = now()`,
+          [sub.entity_id, f.id, r.source, r.trust_level, r.evidence_url, r.evidence_text, r.editorial_assessment]
         );
+        const evidenceKind = evidence.kind(r);
+        if (d.action === 'insert') added.push({ code: f.code, trust: r.trust_level, evidence: evidenceKind });
+        else changed.push({ code: f.code, old: { trust: old.trust_level, evidence: evidence.kind(old) }, new: { trust: r.trust_level, evidence: evidenceKind } });
       }
     }
-    if (added.length || removed.length) await logAction(req.session.admin.id, 'entity', sub.entity_id, 'edit_features', { added, removed }, c);
+    if (added.length || removed.length || changed.length) {
+      await logAction(req.session.admin.id, 'entity', sub.entity_id, 'edit_features', { added, removed, changed }, c);
+    }
   });
-  res.redirect(`/admin/meldungen/${sub.id}?ok=Leistungen+gespeichert#leistungen`);
+  const draft = featureEvidence.draft(sub.id, rejected);
+  if (draft) req.session.featureDraft = draft;
+  else delete req.session.featureDraft;
+  const q = rejected.length
+    ? `fehler=${encodeURIComponent(`Noch nicht gespeichert, Beleg fehlt (Fundstelle, Vermerk oder „Einschätzung der Redaktion“): ${rejected.map((r) => r.label).join(', ')} · Deine Eingaben stehen noch im Formular – ergänzen und erneut speichern. Alle anderen Leistungen sind gespeichert.`)}`
+    : 'ok=Leistungen+gespeichert';
+  req.session.save(() => res.redirect(`/admin/meldungen/${sub.id}?${q}#leistungen`));
 }));
 
 // ---------- Anfragen an den Betreiber ----------
