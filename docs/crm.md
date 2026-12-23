@@ -55,7 +55,7 @@ Die Werbemail zu Kooperationen ist gesperrt, bis die Rechtsprüfung (B-50/B-56) 
 2. ✅ 23.12.2026 (26 Kontakte, 12 mit Einwilligung, ohne Abweichung): Import auf dem Server: erst Probelauf, dann speichern. Liest den Hub nur, gibt keine Namen oder Adressen aus.
    `HUB_DATABASE_URL=… node scripts/import-hub-crm.js`, danach mit `--apply`.
 3. Prüfen: Zahlen im CRM gegen den Hub (Stand 23.12.2026: 26 Kontakte, davon 12 mit Einwilligung, 1 Sperre).
-4. Verbindung trennen: `HUB_EVENTS_URL` und `HUB_EVENTS_SECRET` leeren, Schlüssel `hub` aus `INTERNAL_API_KEYS` entfernen.
+4. ✅ 23.12.2026: Verbindung trennen: `HUB_EVENTS_URL` und `HUB_EVENTS_SECRET` leeren, Schlüssel `hub` aus `INTERNAL_API_KEYS` entfernen.
    Der Hinweis auf danielreuland.com in der Datenschutzerklärung verschwindet dann von selbst.
 5. danielreuland.com wieder als einfache Seite ausliefern, Hub-Datenbank verschlüsselt sichern, dann löschen.
 6. Danach im Code entfernen: Zustellung in `hub-events.js`, `routes/internal.js`, `docs/internal-api*`.

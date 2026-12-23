@@ -92,7 +92,7 @@ Auto-Prüfung:
 
 Mails: (1) Danke + Bestätigungslink, (2) Absage mit Begründung, (3) „Deine Hotelseite ist online“ mit Link.
 
-Abmeldung von E-Mails je Objekt (`entities.inquiry_opt_out_at`/`_source`/`_note`, Migration 116): über den Abmeldelink der Anfrage oder im Admin eingetragen (Stammdaten → „Keine Anfragen mehr senden“, Vermerk Pflicht; Aufheben mit Begründung). Sperrt Anfragen und Erinnerungen (`mailer.send`), sichtbar in Stammdaten, Anfragen-Übersicht (Filter „abgemeldet“) und Morgenbericht; sperrt alle Adressen des Betriebs im CRM und beendet Werbe-Einwilligungen (`services/inquiries.js` → `applyOptOut`), geht übergangsweise auch als `mail.opt_out` an den Hub.
+Abmeldung von E-Mails je Objekt (`entities.inquiry_opt_out_at`/`_source`/`_note`, Migration 116): über den Abmeldelink der Anfrage oder im Admin eingetragen (Stammdaten → „Keine Anfragen mehr senden“, Vermerk Pflicht; Aufheben mit Begründung). Sperrt Anfragen und Erinnerungen (`mailer.send`), sichtbar in Stammdaten, Anfragen-Übersicht (Filter „abgemeldet“) und Morgenbericht; sperrt alle Adressen des Betriebs im CRM und beendet Werbe-Einwilligungen (`services/inquiries.js` → `applyOptOut`), das Ereignis `mail.opt_out` wird nur noch protokolliert.
 
 Ansprechpartner aus Mail-Antworten (Migration 127, `services/mail-contacts.js`): Nach jedem Postfach-Abruf meldet jede einem Objekt/Camp-Anbieter zugeordnete Mail ihren Absender einmal je Adresse als `contact.profile` an den Hub (ohne Abwesenheit, Unzustellbar, ignorierte und eigene Adressen; Ergebnis in `mail_messages.hub_contact`). Ohne Personennamen heißt der Kontakt wie der Betrieb. Hinweis dazu in der Datenschutzerklärung (Abschnitt „Ansprechpartner“).
 
@@ -129,7 +129,7 @@ Die Werte 0,6/0,4, C, m und Mindest-Vollständigkeit stammen aus `rankings.formu
 ## Später (nicht in Version 1 bauen)
 
 - Version 2: Bewertungen (7 Dimensionen, Faktencheck-Fragen), Vergleich von bis zu 3 Hotels (`/vergleich/a-vs-b-vs-c`, nur innerhalb eines Rankings)
-- Phase 2: `/partner-werden` und Provisionsabrechnung. Das Partner-CRM gehört seit 23.12.2026 zu tri-hotel (Abschnitt „CRM“), nicht mehr in den Hub danielreuland.com (Entscheidung vom 29.10.2026 ersetzt: Trennung der Daten, möglicher Verkauf). Übergangsweise laufen Hub-Ereignisse (`services/hub-events.js`) und die interne API (`src/routes/internal.js`, nur Loopback + HMAC; Vertrag `docs/internal-api.md`, Vertragstests gegen `docs/internal-api/fixtures/`) weiter, bis der Hub abgeschaltet ist.
+- Phase 2: `/partner-werden` und Provisionsabrechnung. Das Partner-CRM gehört seit 23.12.2026 zu tri-hotel (Abschnitt „CRM“), nicht mehr in den Hub danielreuland.com (Entscheidung vom 29.10.2026 ersetzt: Trennung der Daten, möglicher Verkauf). Die Verbindung zum Hub ist seit 23.12.2026 getrennt (Einträge in der Server-`.env` leer): Ereignisse (`services/hub-events.js`) werden nur noch lokal verarbeitet, die interne API (`src/routes/internal.js`, Vertrag `docs/internal-api.md`) lehnt alles ab. Der Zustell- und API-Code fällt nach dem Abschalten des Hubs weg.
 
 ## Konventionen
 
