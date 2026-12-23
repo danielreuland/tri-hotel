@@ -106,6 +106,18 @@ function buildUrl(program, url, { slug = '', sid = null } = {}) {
   return u.toString();
 }
 
+// Reisedaten in der Zieladresse (KI-Suche): Regel je Programm (date_params), nur eingeschaltet (date_enabled) und nur bei
+// Programmen mit Direktlink. trip: { checkin, checkout, nights, adults }. Kennung und Netzwerk-Hülle ändern sich nicht –
+// buildUrl setzt nur die ergänzte Zieladresse ein. Ohne Reisedaten oder Regel: Adresse unverändert.
+const takesDates = (program) => Boolean(program && program.date_enabled && program.direct_link && program.date_params);
+function datedUrl(program, url, trip) {
+  if (!trip || !takesDates(program)) return url;
+  const u = new URL(url);
+  const filled = program.date_params.replace(/\{(checkin|checkout|nights|adults)\}/g, (_, k) => String(trip[k]));
+  for (const [k, v] of new URLSearchParams(filled)) u.searchParams.set(k, v);
+  return u.toString();
+}
+
 async function programs({ activeOnly = false } = {}) {
   return db.many(`SELECT * FROM partner_programs ${activeOnly ? "WHERE status = 'active'" : ''} ORDER BY sort_order, lower(name)`);
 }
@@ -210,7 +222,8 @@ function pickBest(progs, entities, linkRows) {
         derived = Boolean(url);
       }
       if (!url) continue;
-      out.set(e.id, { code: p.code, name: p.name, url, direct_link: p.direct_link, link_template: p.link_template, link_params: p.link_params, derived });
+      out.set(e.id, { code: p.code, name: p.name, url, direct_link: p.direct_link, link_template: p.link_template, link_params: p.link_params, derived,
+        date_params: p.date_params, date_enabled: p.date_enabled });
       break;
     }
   }
@@ -230,10 +243,11 @@ async function bestLinks(entities) {
 
 // Button-Ziel: Direktlink-Programme (Expedia, Hotels.com, CHECK24 – Bedingungen: keine eigene Weiterleitung) direkt zum
 // Partner, sonst über /go/. Gezählt wird immer per Beacon an /go/…/klick mit den Messparametern.
-function buttonLink(best, slug, meta) {
+// trip (KI-Suche): Reisedaten für Programme, die sie übernehmen dürfen
+function buttonLink(best, slug, meta, trip = null) {
   const q = require('../lib/partner-button').metaQuery(meta);
   const go = `/go/${slug}/${best.code}`;
-  return { href: best.direct_link ? buildUrl(best, best.url, { slug }) : `${go}${q}`, count: `${go}/klick${q}`, program: best.name };
+  return { href: best.direct_link ? buildUrl(best, datedUrl(best, best.url, trip), { slug }) : `${go}${q}`, count: `${go}/klick${q}`, program: best.name };
 }
 
 // Admin: Links eines Objekts speichern (leer = löschen). input: { [programId]: { booking, reviews, absent } }
@@ -416,4 +430,4 @@ async function stats(days = 30) {
   return { byProgram, top, bySource };
 }
 
-module.exports = { pickBest, bestLinks, buttonLink, insertClick, appliesTo, isCountableClick, firstClickToday, countable, KINDS, fromId, idOf, derivedUrl, allowedUrl, cleanUrl, monetized, buildUrl, searchUrl, logoUrl, shortLabel, programs, linksFor, groupLinks, saveLinks, resolve, clickSource, cameFrom, hostOf, countClick, countDirectClick, directStats, DIRECT_KIND, stats };
+module.exports = { takesDates, datedUrl, pickBest, bestLinks, buttonLink, insertClick, appliesTo, isCountableClick, firstClickToday, countable, KINDS, fromId, idOf, derivedUrl, allowedUrl, cleanUrl, monetized, buildUrl, searchUrl, logoUrl, shortLabel, programs, linksFor, groupLinks, saveLinks, resolve, clickSource, cameFrom, hostOf, countClick, countDirectClick, directStats, DIRECT_KIND, stats };

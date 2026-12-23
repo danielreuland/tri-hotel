@@ -1739,7 +1739,7 @@ router.post('/kontakt/:id/erledigt', wrap(async (req, res) => {
 // ---------- Team: Admins freischalten (Login mit Google über die E-Mail-Adresse) ----------
 
 // KI-Budget: Monatslimit der App für KI-Aufrufe ansehen und ändern (ohne Server-Zugriff)
-const LLM_PURPOSES = { extraction: 'Website-Auswertung (Auto-Prüfung)', inquiry: 'Anfrage-Entwürfe', description: 'Beschreibungstexte', description_check: 'Gegenprüfung der Texte', website_search: 'Website-Suche', camp_check: 'Camp-Prüfung', compare: 'Modellvergleich' };
+const LLM_PURPOSES = { extraction: 'Website-Auswertung (Auto-Prüfung)', inquiry: 'Anfrage-Entwürfe', description: 'Beschreibungstexte', description_check: 'Gegenprüfung der Texte', website_search: 'Website-Suche', camp_check: 'Camp-Prüfung', search: 'KI-Suche (eigenes Budget)', compare: 'Modellvergleich' };
 router.get('/ki-budget', wrap(async (req, res) => {
   const llm = require('../lib/llm');
   const [month, byPurpose, lastMonths] = await Promise.all([

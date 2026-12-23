@@ -7,7 +7,7 @@
 const SETTING_KEY = 'partner_button';
 const MODES = { off: 'aus', test: 'Test', on: 'immer an' };
 const VARIANTS = ['A', 'B', 'on'];
-const PLACEMENTS = ['ranking', 'region', 'hotelseite', 'ratgeber'];
+const PLACEMENTS = ['ranking', 'region', 'hotelseite', 'ratgeber', 'ki-suche'];
 const MAX_POSITION = 500;
 
 // Kalendertag in Berlin als YYYY-MM-DD (unabhängig von der Zeitzone des Servers)

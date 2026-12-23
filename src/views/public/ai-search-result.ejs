@@ -1,0 +1,48 @@
+<%- include('../partials/head') %>
+<% var n = hits.length; var many = ranking.entity_label_pl, single = ranking.entity_label_sg; %>
+<div class="wrap kiq">
+  <% if (preview) { %><p class="notice ask-preview">Vorschau: Die KI-Suche ist noch nicht öffentlich. <a href="/admin/ki-suche">Einstellungen</a></p><% } %>
+  <div class="asked"><q data-asked hidden></q><a href="/ki-suche" data-keep data-ask-edit>Neue Suche</a></div>
+
+  <section class="understood" aria-labelledby="u-h">
+    <h2 id="u-h">So haben wir dich verstanden</h2>
+    <% var row = function (title, list, must) { if (!list.length) return; %>
+      <div class="u-row"><strong><%= title %></strong><div class="chips">
+        <% list.forEach(function (c) { %><span class="uchip<%= must ? ' must' : '' %>"><% if (c.toggle) { %><a class="t" href="<%= c.toggle %>" data-keep title="<%= must ? 'Zum Wunsch machen' : 'Zum Muss machen' %>"><%= c.label %></a><% } else { %><span><%= c.label %></span><% } %><a class="x" href="<%= c.remove %>" data-keep aria-label="<%= c.label %> entfernen">×</a></span><% }) %>
+      </div></div>
+    <% }; %>
+    <% row('Wohin', chips.regions); row('Wann', chips.months); row('Muss', chips.must, true); row('Wunsch', chips.wish); %>
+    <% if (chips.open.length) { %><div class="u-row"><strong>Offen</strong><ul class="u-open"><% chips.open.forEach(function (t) { %><li><%= t %></li><% }) %></ul></div><% } %>
+    <% if (!chips.regions.length && !chips.months.length && !chips.must.length && !chips.wish.length) { %><p>Wir haben keine Region, keinen Reisemonat und keine Ausstattung erkannt. Deshalb siehst du alle <%= many %>.</p><% } %>
+    <% if (chips.must.length || chips.wish.length) { %><p class="u-hint">Tippe auf ein Merkmal, um zwischen Muss und Wunsch zu wechseln. Wünsche zeigen wir an, sie ändern die Reihenfolge nicht.</p><% } %>
+  </section>
+
+  <% if (dates && dates.trip) { %>
+    <div class="dates-set"><strong><%= formatDate(dates.trip.checkin) %> – <%= formatDate(dates.trip.checkout) %> · <%= dates.trip.adults %> <%= dates.trip.adults === 1 ? 'Person' : 'Personen' %></strong><a href="<%= dates.reset %>" data-keep>Reisedaten ändern</a></div>
+    <p class="u-hint">Bei <%= dates.count %> von <%= n %> <%= many %> öffnet sich der Anbieter gleich mit diesen Daten. Ob etwas frei ist, siehst du dort.</p>
+  <% } else if (dates) { %>
+    <form class="dates" method="get" action="/ki-suche" data-keep>
+      <p><strong>Wann genau?</strong> Bei <%= dates.count %> von <%= n %> <%= many %> öffnen wir den Anbieter gleich mit deinen Reisedaten.</p>
+      <% dates.hidden.forEach(function (p) { %><input type="hidden" name="<%= p[0] %>" value="<%= p[1] %>"><% }) %>
+      <div class="f">
+        <div><label for="d-an">Anreise</label><input id="d-an" type="date" name="an" required min="<%= dates.min %>" max="<%= dates.max %>"></div>
+        <div><label for="d-n">Nächte</label><input id="d-n" type="number" name="naechte" required min="1" max="<%= dates.maxNights %>" value="<%= dates.state.nights || 7 %>"></div>
+        <div><label for="d-p">Personen</label><input id="d-p" type="number" name="personen" required min="1" max="<%= dates.maxAdults %>" value="<%= dates.state.adults || 2 %>"></div>
+        <button class="btn" type="submit">Übernehmen</button>
+      </div>
+    </form>
+  <% } %>
+
+  <div class="res-head">
+    <h1><%= n === 0 ? 'Kein ' + single + ' passt zu allen Angaben' : n === 1 ? '1 ' + single + ' passt' : n + ' ' + many + ' passen' %></h1>
+    <p><%= n ? 'Sortiert nur nach ' + ranking.score_name + '. Die Zahl links ist der Platz im Gesamtranking.' : relax.length ? 'Lass eine Angabe weg, dann findest du Alternativen.' : 'Auch ohne eine einzelne Angabe finden wir nichts. Entferne oben mehrere Angaben oder sieh dir alle ' + many + ' an.' %></p>
+  </div>
+  <% if (n) { %>
+    <ol class="rank-list" data-ask-list><% hits.forEach(function (h, i) { %><li><%- include('../partials/rank-row', { e: h.e, pos: i + 1, href: entityPath(h.e), pbt: pbt, why: h.why, place: (h.e.city || '') + (h.e.country ? ', ' + h.e.country : '') + ' · ' + h.e.label }) %></li><% }) %></ol>
+    <p class="ask-more" data-ask-more hidden><button type="button" class="btn secondary"></button></p>
+  <% } %>
+  <% if (relax.length) { %><div class="relax-hints"><strong>So findest du mehr</strong><p class="chips"><% relax.forEach(function (v) { %><a class="chip" href="<%= v.href %>" data-keep><%= v.label %> · <%= v.count %></a><% }) %></p></div><% } %>
+  <% if (!n && !relax.length) { %><p><a class="btn secondary" href="<%= listHref %>">Alle <%= many %> ansehen</a></p><% } %>
+  <%- include('../partials/pbt-note', { pbt: pbt }) %>
+</div>
+<%- include('../partials/foot') %>

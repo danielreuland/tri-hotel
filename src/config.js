@@ -77,6 +77,8 @@ module.exports = {
       describe_check: process.env.LLM_MODEL_DESCRIBE_CHECK || 'claude-haiku-5-5',
       // Website eines Objekts per Websuche finden (services/website-finder.js)
       website: process.env.LLM_MODEL_WEBSITE || 'claude-sonnet-5-5',
+      // KI-Suche der Besucher: Text in Filter übersetzen (services/ai-search.js); Vergleich: scripts/ai-search-check.js
+      search: process.env.LLM_MODEL_SEARCH || 'claude-opus-5-6',
     },
     // Preise je 1 Mio. Tokens überschreiben, z. B. {"opus":{"input":5,"output":25}}
     prices: parseJson(process.env.LLM_PRICES, {}),

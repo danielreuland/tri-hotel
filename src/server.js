@@ -130,6 +130,7 @@ app.use('/admin/postfach', require('./routes/admin-mail'));
 app.use('/admin/tripadvisor', require('./routes/admin-tripadvisor'));
 app.use('/admin/ratgeber', require('./routes/admin-guides'));
 app.use('/admin/crm', require('./routes/admin-crm'));
+app.use('/admin/ki-suche', require('./routes/admin-ai-search'));
 app.use('/', require('./routes/submit'));
 app.use('/', require('./routes/contact'));
 app.use('/', require('./routes/camp-requests'));
@@ -141,6 +142,7 @@ app.use('/', require('./routes/ta-photos'));
 app.use('/', require('./routes/inquiry'));
 app.use('/', require('./routes/about'));
 app.use('/', require('./routes/guides'));
+app.use('/', require('./routes/ai-search'));
 app.use('/', require('./routes/seo'));
 app.use('/', require('./routes/public'));
 

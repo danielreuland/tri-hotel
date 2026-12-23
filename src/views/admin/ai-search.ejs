@@ -1,0 +1,47 @@
+<%- include('../partials/admin-head') %>
+<% var usd = function (x) { return Number(x || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $'; };
+   var over = month.usd >= settings.monthly_usd; %>
+<h1>KI-Suche</h1>
+<p class="muted">Besucher beschreiben ihren Wunsch als Text. Die KI übersetzt ihn in Filter, die Treffer kommen aus der Datenbank und sind nur nach Score sortiert.</p>
+
+<section class="card">
+  <p style="margin:0 0 6px"><span class="badge <%= settings.on ? 'good' : 'warn' %>"><%= settings.on ? 'öffentlich' : 'aus – nur Admins sehen die Seite' %></span> <a href="/ki-suche" target="_blank">KI-Suche ausprobieren</a></p>
+  <p style="margin:0"><strong><%= usd(month.usd) %></strong> von <%= usd(settings.monthly_usd) %> in diesem Monat, <%= month.calls %> Suchen<% if (month.calls) { %>, im Schnitt <%= (100 * month.usd / month.calls).toLocaleString('de-DE', { maximumFractionDigits: 2 }) %> US-Cent je Suche<% } %><% if (over) { %> <span class="badge bad">aufgebraucht – die Suche pausiert</span><% } %></p>
+  <p class="muted" style="margin:6px 0 0"><small>Modell: <%= model %><% if (!available) { %> · <strong>Kein KI-Zugang eingerichtet</strong> (LLM_PROVIDER in der Server-Konfiguration ist „<%= provider %>“). Die Auswertung geht hier nicht.<% } %></small></p>
+</section>
+
+<section class="card" style="margin-top:16px">
+  <h2 style="margin-top:0">Einstellungen</h2>
+  <form method="post" action="/admin/ki-suche">
+    <p><label class="inline"><input type="checkbox" name="on" value="1" <%= settings.on ? 'checked' : '' %>> Öffentlich einschalten</label></p>
+    <label for="usd">Eigenes Monatsbudget in US-Dollar (<%= limits.monthly_usd.join(' bis ') %>)</label>
+    <input id="usd" name="monthly_usd" type="number" step="0.01" min="<%= limits.monthly_usd[0] %>" max="<%= limits.monthly_usd[1] %>" required value="<%= settings.monthly_usd %>" style="max-width:12em">
+    <label for="pd">Suchen je Besucher und Tag (<%= limits.per_day.join(' bis ') %>)</label>
+    <input id="pd" name="per_day" type="number" min="<%= limits.per_day[0] %>" max="<%= limits.per_day[1] %>" required value="<%= settings.per_day %>" style="max-width:12em">
+    <% if (!settings.on) { %>
+      <details style="margin-top:14px"><summary>Entwurf für die Datenschutzerklärung</summary><div class="notice"><%- include('../partials/privacy-ai-search') %></div></details>
+      <p><label class="inline"><input type="checkbox" name="privacy_ok" value="1"> Ich habe den Entwurf geprüft und gebe ihn frei (nur zum Einschalten nötig)</label></p>
+    <% } else { %><p class="muted"><small>Datenschutztext freigegeben am <%= formatDate(settings.privacy_ok_at) %>.</small></p><% } %>
+    <p><button class="btn" type="submit">Speichern</button></p>
+  </form>
+  <p class="muted" style="margin-bottom:0"><small>Das Budget gilt zusätzlich zum <a href="/admin/ki-budget">KI-Budget</a> der übrigen Aufgaben. Mit dem Einschalten erscheint der Text in der Datenschutzerklärung.</small></p>
+</section>
+
+<section class="card" style="margin-top:16px">
+  <h2 style="margin-top:0">Reisedaten im Partnerlink</h2>
+  <p>Das Feld „Wann genau?“ erscheint, sobald hier ein Programm eingeschaltet ist und Treffer hat. Ergänzt wird nur die Zieladresse; Partnerkennung und Klickzählung bleiben gleich. Schalte ein Programm erst ein, wenn es das erlaubt hat.</p>
+  <% programs.forEach(function (p) { %>
+    <form method="post" action="/admin/ki-suche/reisedaten/<%= p.id %>" style="border-top:1px solid var(--border);padding:12px 0">
+      <strong><%= p.name %></strong> <span class="badge <%= p.date_enabled ? 'good' : '' %>"><%= p.date_enabled ? 'an' : 'aus' %></span>
+      <% if (!p.direct_link) { %><p class="muted" style="margin:4px 0 0"><small>Kein Direktlink: Reisedaten sind hier nicht möglich.</small></p><% } else { %>
+      <label for="r-<%= p.code %>">Regel, Platzhalter {checkin} {checkout} {nights} {adults}</label>
+      <input id="r-<%= p.code %>" name="date_params" type="text" maxlength="300" value="<%= p.date_params || '' %>">
+      <label for="n-<%= p.code %>">Erlaubt durch (wer, wann)</label>
+      <input id="n-<%= p.code %>" name="date_note" type="text" maxlength="300" value="<%= p.date_note || '' %>" placeholder="z. B. Mail vom Programm-Team, Datum">
+      <p style="margin-bottom:0"><label class="inline"><input type="checkbox" name="date_enabled" value="1" <%= p.date_enabled ? 'checked' : '' %>> Reisedaten übergeben</label>
+      <button class="btn small secondary" type="submit" style="margin-left:12px">Speichern</button></p>
+      <% } %>
+    </form>
+  <% }) %>
+</section>
+<%- include('../partials/admin-foot') %>

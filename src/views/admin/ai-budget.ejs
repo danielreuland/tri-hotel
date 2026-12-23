@@ -3,7 +3,7 @@
    var pct = month.budget ? Math.round(month.usd / month.budget * 100) : null;
    var over = month.budget && month.usd >= month.budget; %>
 <h1>KI-Budget</h1>
-<p class="muted">Die App zählt die Kosten jedes KI-Aufrufs mit (Website-Auswertung, Anfrage-Entwürfe, Texte) und überspringt weitere Aufrufe, sobald das Monatsbudget erreicht ist. Der Zähler beginnt am 1. jedes Monats neu.</p>
+<p class="muted">Die App zählt die Kosten jedes KI-Aufrufs mit (Website-Auswertung, Anfrage-Entwürfe, Texte) und überspringt weitere Aufrufe, sobald das Monatsbudget erreicht ist. Der Zähler beginnt am 1. jedes Monats neu. Die <a href="/admin/ki-suche">KI-Suche der Besucher</a> hat ein eigenes Budget und zählt hier nicht mit.</p>
 
 <section class="card">
   <h2 style="margin-top:0">Laufender Monat</h2>

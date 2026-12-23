@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<% var heading = content.hero_title || ranking.name; var hl = content.hero_highlight && heading.indexOf(content.hero_highlight) >= 0 ? content.hero_highlight : null; %>
+<% if (preview) { %><div class="wrap"><p class="notice ask-preview">Vorschau: Die KI-Suche ist noch nicht öffentlich. Nur angemeldete Admins sehen diese Seite. <a href="/admin/ki-suche">Einstellungen</a></p></div><% } %>
+<section class="hero-band"><div class="wrap ask-hero">
+  <% if (content.hero_eyebrow) { %><p class="eyebrow"><%= content.hero_eyebrow %></p><% } %>
+  <h1 class="hero-title"><% if (hl) { var i = heading.indexOf(hl); %><%= heading.slice(0, i) %><em><%= hl %></em><%= heading.slice(i + hl.length) %><% } else { %><%= heading %><% } %></h1>
+  <form class="ask" method="post" action="/ki-suche" data-ask>
+    <label for="ask-text"><%= ask.label %></label>
+    <textarea id="ask-text" name="text" maxlength="<%= maxText %>" required placeholder="<%= ask.placeholder %>" aria-describedby="ask-note"><%= text %></textarea>
+    <p class="ask-error" role="alert" data-ask-error <%= error ? '' : 'hidden' %>><%= error || '' %></p>
+    <div class="ask-row"><span role="status" class="muted" data-ask-status></span><button type="submit" class="btn"><%= ranking.entity_label_pl %> finden</button></div>
+    <p class="ask-note" id="ask-note">Eine KI wertet deinen Text aus. Bitte keine persönlichen Daten eingeben. <a href="/datenschutz#ki-suche">Datenschutz</a></p>
+  </form>
+  <% if (ask.examples.length) { %>
+    <div class="ask-examples" data-ask-examples hidden><p>Zum Beispiel</p><ul><% ask.examples.forEach(function (x) { %><li><button type="button"><%= x %></button></li><% }) %></ul></div>
+  <% } %>
+  <p class="ask-alt"><a href="<%= listHref %>#ranking">Lieber selbst filtern</a></p>
+</div></section>
+<%- include('../partials/foot') %>

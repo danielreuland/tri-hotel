@@ -21,9 +21,11 @@ function modelFor(purpose) {
 }
 
 // Listenpreise in US-Dollar je 1 Mio. Tokens (Ein-/Ausgabe, optional cacheRead) – genaue Modell-ID vor Modellfamilie.
-// Stand 11.11.2026 laut Anthropic-Preisliste; bei neuen Modellen hier nachtragen oder per LLM_PRICES überschreiben.
+// Stand 23.12.2026 laut Anthropic-Preisliste; bei neuen Modellen hier nachtragen oder per LLM_PRICES überschreiben.
 // Die Familienwerte gelten nur für ältere Modelle ohne eigenen Eintrag (z. B. Sonnet 4.6, Opus 5, Haiku 4.5).
 const DEFAULT_PRICES = {
+  'claude-opus-5-6': { input: 4, output: 20, cacheRead: 0.2 },
+  'claude-sonnet-5-6': { input: 2, output: 10, cacheRead: 0.1 },
   'claude-opus-5-5': { input: 4, output: 20, cacheRead: 0.2 },
   'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1 },
   'claude-sonnet-5': { input: 2, output: 10 },
@@ -119,9 +121,13 @@ async function setBudget(input, adminId) {
   return { usd, before: before.usd };
 }
 
+// Die öffentliche KI-Suche hat ein eigenes Budget (services/ai-search.js) und zählt hier nicht mit: Besucher können das
+// Budget für Auswertung, Anfragen und Texte nicht aufbrauchen.
+const SEARCH_PURPOSE = 'search';
+
 async function monthSpend() {
   const db = require('../db');
-  const row = await db.one(`SELECT COALESCE(SUM(cost_usd), 0)::float AS usd, COUNT(*)::int AS calls FROM llm_usage WHERE created_at >= date_trunc('month', now())`);
+  const row = await db.one(`SELECT COALESCE(SUM(cost_usd), 0)::float AS usd, COUNT(*)::int AS calls FROM llm_usage WHERE purpose <> $1 AND created_at >= date_trunc('month', now())`, [SEARCH_PURPOSE]);
   const b = await budget();
   return { usd: row.usd, calls: row.calls, budget: b.usd, budgetSource: b.source };
 }
@@ -142,4 +148,4 @@ function formatTokens(c) {
   return `${k(c.input + c.cacheRead + c.cacheWrite)} Tokens ein, ${k(c.output)} aus, ca. ${c.usd.toFixed(2).replace('.', ',')} $`;
 }
 
-module.exports = { anthropic, modelFor, priceFor, costOf, record, monthSpend, assertBudget, BudgetError, budget, setBudget, parseBudget, resolveBudget, BUDGET_MIN, BUDGET_MAX, formatTokens, DEFAULT_PRICES };
+module.exports = { SEARCH_PURPOSE, anthropic, modelFor, priceFor, costOf, record, monthSpend, assertBudget, BudgetError, budget, setBudget, parseBudget, resolveBudget, BUDGET_MIN, BUDGET_MAX, formatTokens, DEFAULT_PRICES };

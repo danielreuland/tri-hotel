@@ -48,7 +48,7 @@
   <p>Hochgeladene Fotos und weitere Erlaubnisse (z. B. Nutzung in sozialen Medien, Kontakt zu Partnerangeboten) verarbeiten wir nur mit ausdrücklicher Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Wir protokollieren Zeitpunkt, Wortlaut und Absender der Einwilligung als Nachweis (Art. 7 Abs. 1 DSGVO). Eine Einwilligung kann jederzeit per E-Mail widerrufen werden; die betroffenen Fotos entfernen wir dann. Den Nachweis bewahren wir nach einem Widerruf noch <%= R.consentYearsAfterEnd %> Jahre auf.</p>
 
   <h2 id="profile">Profile von Unterkünften und Auswertung öffentlicher Quellen</h2>
-  <p>Profile enthalten Angaben über Unterkünfte, die wir öffentlich zugänglichen Quellen entnehmen (vor allem der Website des Betriebs, OpenStreetMap, Wetterdaten von Open-Meteo) und von Hand prüfen. Soweit dabei Daten einer Person betroffen sind – etwa bei inhabergeführten Häusern – ist Rechtsgrundlage unser berechtigtes Interesse an einer neutralen, vollständigen Übersicht (Art. 6 Abs. 1 lit. f DSGVO). Beim Auslesen der Websites und für Textentwürfe nutzen wir den KI-Dienst der Anthropic PBC (USA); übermittelt werden dabei öffentliche Inhalte der Hotel-Website und unsere Profildaten, keine Daten von Besuchern dieser Seite. Grundlage der Übermittlung sind die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO); Anthropic verwendet die Daten nach seinen Geschäftsbedingungen nicht zum Training seiner Modelle.</p>
+  <p>Profile enthalten Angaben über Unterkünfte, die wir öffentlich zugänglichen Quellen entnehmen (vor allem der Website des Betriebs, OpenStreetMap, Wetterdaten von Open-Meteo) und von Hand prüfen. Soweit dabei Daten einer Person betroffen sind – etwa bei inhabergeführten Häusern – ist Rechtsgrundlage unser berechtigtes Interesse an einer neutralen, vollständigen Übersicht (Art. 6 Abs. 1 lit. f DSGVO). Beim Auslesen der Websites und für Textentwürfe nutzen wir den KI-Dienst der Anthropic PBC (USA); übermittelt werden dabei öffentliche Inhalte der Hotel-Website und unsere Profildaten, keine Daten von Besuchern dieser Seite<% if (locals.aiSearchOn) { %> (Ausnahme: der Text, den du in die <a href="#ki-suche">KI-Suche</a> eingibst)<% } %>. Grundlage der Übermittlung sind die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO); Anthropic verwendet die Daten nach seinen Geschäftsbedingungen nicht zum Training seiner Modelle.</p>
   <p>Der Score ist eine Bewertung von Unterkünften, keine automatisierte Entscheidung über Personen im Sinne von Art. 22 DSGVO.</p>
 
   <h2 id="karten">Karten</h2>
@@ -56,6 +56,8 @@
 
   <h2 id="camps">Trainingscamps: Weiterleitung zu Anbietern und Formular für Anbieter</h2>
   <p>Klickst du bei einem Camp-Anbieter auf „Zum Anbieter“, leiten wir dich über eine eigene Adresse weiter und zählen dabei nur, <em>wie oft</em> pro Tag zu welchem Anbieter weitergeleitet wurde – ohne IP-Adresse, Cookie oder andere Daten über dich. An die Zieladresse hängen wir eine Kennung an (z. B. „utm_source=<%= site.primary_domain %>“), damit der Anbieter sieht, dass du von uns kommst; ab dann gelten seine Datenschutzhinweise. Nachrichten über das Formular „Für Camp-Anbieter“ behandeln wir wie Kontaktnachrichten (siehe oben).</p>
+
+  <% if (locals.aiSearchOn) { %><%- include('../partials/privacy-ai-search') %><% } %>
 
   <h2 id="camp-anfragen">Anfragen an Camp-Anbieter</h2>
   <p>Schickst du über ein Anbieterprofil eine Anfrage, verarbeiten wir deinen Namen, deine E-Mail-Adresse, optional deine Telefonnummer sowie Zeitraum, Personenzahl, Niveau, Hotelwunsch und deine Nachricht. Zuerst senden wir dir einen Bestätigungslink. Nach deiner Bestätigung geben wir die Anfrage per E-Mail an den einen Anbieter weiter, den du ausgewählt hast; er antwortet dir direkt und ist ab dann selbst für deine Daten verantwortlich. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du bis zur Weitergabe per E-Mail an uns widerrufen kannst. Mit Anbietern, die am Anfrageformular teilnehmen, haben wir eine Vergütung je vermittelter Anfrage oder Buchung vereinbart. Unbestätigte Anfragen löschen wir nach <%= R.leadUnconfirmedDays %> Tagen, deine Kontaktdaten und Nachricht <%= R.leadMonths %> Monate nach der Weitergabe; für die Abrechnung behalten wir nur, dass und wann eine Anfrage an welchen Anbieter ging. Zum Schutz vor Missbrauch speichern wir einen Hashwert der IP-Adresse für <%= R.ipHashDays %> Tage.</p>
@@ -84,7 +86,7 @@
   <h2>Empfänger</h2>
   <ul>
     <li>IONOS SE (Hosting, Datenbank, E-Mail) – Auftragsverarbeiter, Deutschland</li>
-    <li>Anthropic PBC (KI-Auswertung öffentlicher Hotel-Inhalte, Textentwürfe) – Auftragsverarbeiter, USA, Standardvertragsklauseln</li>
+    <li>Anthropic PBC (KI-Auswertung öffentlicher Hotel-Inhalte, Textentwürfe<% if (locals.aiSearchOn) { %>, Text aus der KI-Suche<% } %>) – Auftragsverarbeiter, USA, Standardvertragsklauseln</li>
     <li>OpenStreetMap Foundation (Kartenkacheln, nur nach Klick auf „Karte laden“) – Vereinigtes Königreich</li>
     <% if (locals.googleMapsEnabled) { %><li>Google Ireland Limited / Google LLC (Google-Bewertungen, nur nach Klick) – Irland/USA, Data Privacy Framework</li><% } %>
     <% if (locals.taPhotosEnabled) { %><li>Tripadvisor LLC (Fotos von Tripadvisor, nur nach Klick) – USA, Data Privacy Framework</li><% } %>

@@ -13,6 +13,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 
 | Thema | Status | Stand |
 |---|---|---|
+| [B-95 KI-Suche per Text](#b-95-ki-suche-per-text) | ⏸ gebaut, aus (Branch `ki-suche`) | 23.12. |
 | [B-33 Zieldestinationen und Regionsgruppen](#b-33-zieldestinationen-und-regionsgruppen) | ✅ live, Folgeschritte offen | 08.12. |
 | [B-50–B-56 Rechtliches, Gewerbe, Steuern](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) | 🔧 offen (B-50 P0) | 22.11. |
 | [B-92 Booking.com über CJ](#b-92-bookingcom-über-cj) | ✅ live, Links je Hotel offen | 28.11. |
@@ -156,6 +157,7 @@ Hinweis: Hotels der Toskana und Campeggio Arco bekommen beim nächsten Geo-Lauf 
 | B-56 | Double-Opt-in für die Kooperations-Einwilligung vor der ersten Werbemail (oder B-50 (b) abwarten); keine Werbemail ohne bestätigte Einwilligung. Anfrage-Mail ist schon redaktionell (D1) | P1 | Dev | S | Z6 | B-50 (b) | offen |
 | B-51 | Gewerbe anmelden (Kleinunternehmerregelung prüfen) | P1 | Daniel | S | Z2 | – | offen |
 | B-52 | Open-Meteo: Abo oder eigener Server (E-13) | P1 | Daniel + Dev | M | Z3 | – | ⏸ zurückgestellt 15.12. |
+| B-95 | KI-Suche per Text, später Sprache (`/ki-suche`) | P2 | Dev + Daniel | L | – | – | ⏸ gebaut, aus; siehe [B-95](#b-95-ki-suche-per-text) |
 | B-94 | CRM aus dem Hub nach tri-hotel umziehen (Betriebe, Kontakte, Pipeline Hotel, Pipeline Camp-Anbieter) | P1 | Dev + Daniel | L | Z6 | – | 🔧 live seit 23.12. (Migration 147, Tests auf dem Server 523/523, 6 ohne DB übersprungen; Sicherung `/root/backups/tri-hotel-vor-147-20261223-1405.dump`), Import 23.12.: 26 Kontakte, 12 mit Einwilligung, 1 Sperre, ohne Abweichung; Hub-Verbindung getrennt 23.12.; **offen:** Hub abschalten, Hub-DB sichern und löschen | [docs/crm.md](docs/crm.md) |
 | B-53 | Datenschutz im Hub prüfen, dann `PRIVACY_CRM_SECTION=on` | P1 | Daniel | S | Z6 | – | entfällt mit dem Abschalten des Hubs (B-94) |
 | B-54 | Steuerliche Behandlung klären (Umsatzsteuer ab Überschreiten von 25.000 €) | P2 | Daniel | S | Z2 | B-51 | offen |
@@ -903,6 +905,16 @@ Live seit 13.11. (Migration 115, Commit e074e83), im Quelltext abgenommen: Title
   - **Deploy 09.12.:** Migration 144 eingespielt, Tests auf dem Server 499/504 (5 ohne DB übersprungen), `pm2 reload`, `/healthz` 200.
     Live geprüft: `/ratgeber` (2 Karten, ItemList), Fußzeile, Startseite `#themen`, `/trainingsregionen` (FAQPage; mit `?monat` ohne Frage),
     Sitemap mit `/ratgeber`, Marken-Prüfung 27 Seiten ohne Fund.
+
+### B-95 KI-Suche per Text
+
+Stand 23.12.2026: gebaut im Branch `ki-suche` (Migration 148), nicht deployt, Schalter aus. Mockup: `docs/mockup-ki-suche.html`.
+
+- **Ablauf:** Text → KI erkennt nur Filter (Region, Monat, Ausstattung, Reisetage) → Treffer aus der Datenbank, nur nach Score sortiert.
+- **Admin:** Einstellungen → „KI-Suche“: Schalter, eigenes Monatsbudget (Start 5 $), Suchen je Besucher und Tag (Start 20), Reisedaten je Partnerprogramm.
+- **Vor dem Einschalten:** 1. `node scripts/ai-search-check.js` auf dem Server (echte KI-Aufrufe, bisher ungetestet; Modellvergleich als Argumente), 2. Datenschutztext prüfen und freigeben (Daniel), 3. Link in Startseite/Menü entscheiden.
+- **Reisedaten im Partnerlink** („Wann genau?“): je Programm aus, bis die Erlaubnis da ist. Anfragen: `docs/anfragen-live-preise.md` (nicht verschickt). Test der Zieladressen ebenda; Booking.com über CJ und Hotels.com noch prüfen.
+- **Später:** Spracheingabe, Preise und Verfügbarkeit (nur mit Vereinbarung der Anbieter).
 
 ## Kleinere offene Punkte
 [↑ Übersicht](#übersicht)

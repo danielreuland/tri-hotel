@@ -25,10 +25,15 @@
   <p><strong>Cooperation.</strong> If operators tick the cooperation box in the answer form, we store the name, the email address we wrote to and the consent with wording and time in our contact management and use this address to inform them by email about cooperation opportunities (Art. 6(1)(a) GDPR). Consent can be withdrawn at any time by email and has no influence on rating or ranking.</p>
 
   <h2>Profiles and public sources</h2>
-  <p>Profiles contain information about accommodation businesses taken from publicly available sources (mainly the operator's website, OpenStreetMap, Open-Meteo weather data) and checked manually (Art. 6(1)(f) GDPR). To read websites and draft texts we use the AI service of Anthropic PBC (USA); only public website content and our profile data are transmitted, on the basis of the EU Standard Contractual Clauses (Art. 46(2)(c) GDPR). The score rates accommodation businesses; it is not an automated decision about individuals (Art. 22 GDPR).</p>
+  <p>Profiles contain information about accommodation businesses taken from publicly available sources (mainly the operator's website, OpenStreetMap, Open-Meteo weather data) and checked manually (Art. 6(1)(f) GDPR). To read websites and draft texts we use the AI service of Anthropic PBC (USA); only public website content and our profile data are transmitted<% if (locals.aiSearchOn) { %> (exception: text entered in the AI search, see below)<% } %>, on the basis of the EU Standard Contractual Clauses (Art. 46(2)(c) GDPR). The score rates accommodation businesses; it is not an automated decision about individuals (Art. 22 GDPR).</p>
 
   <h2>Maps</h2>
   <p>Maps load only after you click “Karte laden” (load map). Your browser then requests map tiles from the OpenStreetMap Foundation (United Kingdom; adequacy decision), which receives your IP address (Art. 6(1)(a) GDPR).</p>
+
+  <% if (locals.aiSearchOn) { %>
+  <h2>AI search</h2>
+  <p>If you use the AI search, we send the text you enter to the AI service of Anthropic PBC (USA), which detects region, travel time, amenities, travel days and number of guests; our own database then selects the results. We do not pass on your IP address. We do not store your text on our server; your browser keeps it until you close the tab (sessionStorage). To prevent abuse we count searches per IP address in memory for up to 24 hours. Legal basis: our legitimate interest in an easy search and in preventing abuse (Art. 6(1)(f) GDPR). Anthropic acts as our processor under the EU Standard Contractual Clauses, does not use the text for training according to its terms, and generally deletes it after 30 days, or later where abuse is suspected.</p>
+  <% } %>
 
   <h2>Training camps</h2>
   <p>When you click “Zum Anbieter” (go to provider), we redirect you via our own address and only count how many redirects per day go to each provider – no IP address, cookie or other data about you. We add a tag to the target URL (e.g. “utm_source=<%= site.primary_domain %>”) so the provider sees you came from us; from then on, the provider's privacy policy applies.</p>

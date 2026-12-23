@@ -646,8 +646,10 @@ router.get('/rankings/:rslug/vergleich/:combo', wrap(async (req, res, next) => {
 }));
 
 router.get('/impressum', (req, res) => res.render('public/impressum', { title: 'Impressum' }));
-router.get('/datenschutz', (req, res) => res.render('public/datenschutz', { title: 'Datenschutzerklärung', description: 'Welche Daten wir verarbeiten, wofür, wie lange – und deine Rechte.' }));
-router.get('/privacy', (req, res) => res.render('public/privacy', { title: 'Privacy policy', description: 'Privacy policy (English translation).' }));
+// Abschnitt zur KI-Suche nur, solange sie eingeschaltet ist
+const aiSearchOn = async () => (await require('../services/ai-search').settings()).on;
+router.get('/datenschutz', wrap(async (req, res) => res.render('public/datenschutz', { aiSearchOn: await aiSearchOn(), title: 'Datenschutzerklärung', description: 'Welche Daten wir verarbeiten, wofür, wie lange – und deine Rechte.' })));
+router.get('/privacy', wrap(async (req, res) => res.render('public/privacy', { aiSearchOn: await aiSearchOn(), title: 'Privacy policy', description: 'Privacy policy (English translation).' })));
 
 // Öffentliche Objektbilder: nur freigegeben und mit gültigen Rechten, keine Hotlinks.
 // /media/<uuid>-<breite>.webp (Varianten) oder /media/<uuid> (Altbestand im Original)
