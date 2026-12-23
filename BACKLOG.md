@@ -156,7 +156,7 @@ Hinweis: Hotels der Toskana und Campeggio Arco bekommen beim nächsten Geo-Lauf 
 | B-56 | Double-Opt-in für die Kooperations-Einwilligung vor der ersten Werbemail (oder B-50 (b) abwarten); keine Werbemail ohne bestätigte Einwilligung. Anfrage-Mail ist schon redaktionell (D1) | P1 | Dev | S | Z6 | B-50 (b) | offen |
 | B-51 | Gewerbe anmelden (Kleinunternehmerregelung prüfen) | P1 | Daniel | S | Z2 | – | offen |
 | B-52 | Open-Meteo: Abo oder eigener Server (E-13) | P1 | Daniel + Dev | M | Z3 | – | ⏸ zurückgestellt 15.12. |
-| B-94 | CRM aus dem Hub nach tri-hotel umziehen (Betriebe, Kontakte, Pipeline Hotel, Pipeline Camp-Anbieter) | P1 | Dev + Daniel | L | Z6 | – | 🔧 gebaut 23.12. (Branch `crm-integration`), **offen:** Deploy, Import, Hub trennen und abschalten | [docs/crm.md](docs/crm.md) |
+| B-94 | CRM aus dem Hub nach tri-hotel umziehen (Betriebe, Kontakte, Pipeline Hotel, Pipeline Camp-Anbieter) | P1 | Dev + Daniel | L | Z6 | – | 🔧 live seit 23.12. (Migration 147, Tests auf dem Server 523/523, 6 ohne DB übersprungen; Sicherung `/root/backups/tri-hotel-vor-147-20261223-1405.dump`), **offen:** Import, Hub trennen und abschalten | [docs/crm.md](docs/crm.md) |
 | B-53 | Datenschutz im Hub prüfen, dann `PRIVACY_CRM_SECTION=on` | P1 | Daniel | S | Z6 | – | entfällt mit dem Abschalten des Hubs (B-94) |
 | B-54 | Steuerliche Behandlung klären (Umsatzsteuer ab Überschreiten von 25.000 €) | P2 | Daniel | S | Z2 | B-51 | offen |
 | B-55 | AGB für Partnerleistungen; Datenschutzerklärung um Partneranfragen und Tracking erweitern | P2 | Daniel + Dev | M | Z2 | B-51 | offen |

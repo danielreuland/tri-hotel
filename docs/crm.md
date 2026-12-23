@@ -51,7 +51,7 @@ Die Werbemail zu Kooperationen ist gesperrt, bis die Rechtsprüfung (B-50/B-56) 
 
 ## Umzug (jeder Schritt mit Daniels ausdrücklicher Freigabe)
 
-1. Deploy von tri-hotel mit Migration 147. Der Hub läuft weiter und bekommt weiter Ereignisse.
+1. ✅ 23.12.2026: Deploy von tri-hotel mit Migration 147. Der Hub läuft weiter und bekommt weiter Ereignisse.
 2. Import auf dem Server: erst Probelauf, dann speichern. Liest den Hub nur, gibt keine Namen oder Adressen aus.
    `HUB_DATABASE_URL=… node scripts/import-hub-crm.js`, danach mit `--apply`.
 3. Prüfen: Zahlen im CRM gegen den Hub (Stand 23.12.2026: 26 Kontakte, davon 12 mit Einwilligung, 1 Sperre).
