@@ -1,5 +1,7 @@
 # Konzept: Interne API (tri-hotel) und CRM im Hub danielreuland.com
 
+> **Überholt seit 23.12.2026:** Das CRM ist in tri-hotel umgezogen, siehe `docs/crm.md`. Dieses Konzept bleibt als Nachweis der früheren Entscheidungen.
+
 Stand 02.11.2026 · **Freigegeben (Entscheidungen siehe Schritt 0).** Baut auf `docs/admin-aufteilung.md` (Grundregel: Firmen, Kontakte,
 Geschäftsbeziehungen gehören in den Hub) und `docs/internal-api.md` (Vertrag v1, Entwurf 29.10.) auf. Nach Freigabe werden
 der API-Vertrag und der Start-Prompt des Hubs (`docs/prompts/hub-start.md`) daran angepasst.

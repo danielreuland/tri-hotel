@@ -1,0 +1,14 @@
+<%# Felder eines Kontakts; k = Kontakt oder {}, p = Präfix der ids %>
+<div class="form-row">
+  <div><label for="<%= p %>-first">Vorname</label><input type="text" id="<%= p %>-first" name="first_name" maxlength="100" value="<%= k.first_name || '' %>"></div>
+  <div><label for="<%= p %>-last">Nachname</label><input type="text" id="<%= p %>-last" name="last_name" required maxlength="100" value="<%= k.last_name || '' %>"></div>
+</div>
+<div class="form-row">
+  <div><label for="<%= p %>-sal">Anrede</label><select id="<%= p %>-sal" name="salutation"><option value="">keine Angabe</option><% Object.keys(SALUTATIONS).forEach(function (s) { %><option value="<%= s %>" <%= k.salutation === s ? 'selected' : '' %>><%= SALUTATIONS[s] %></option><% }) %></select></div>
+  <div><label for="<%= p %>-pos">Funktion</label><input type="text" id="<%= p %>-pos" name="position" maxlength="100" value="<%= k.position || '' %>" placeholder="z. B. Marketing"></div>
+</div>
+<label for="<%= p %>-mail">E-Mail</label><input type="email" id="<%= p %>-mail" name="email" maxlength="254" value="<%= k.email || '' %>">
+<div class="form-row">
+  <div><label for="<%= p %>-tel">Telefon</label><input type="text" inputmode="tel" id="<%= p %>-tel" name="phone" maxlength="60" value="<%= k.phone || '' %>"></div>
+  <div><label for="<%= p %>-mob">Mobil</label><input type="text" inputmode="tel" id="<%= p %>-mob" name="mobile" maxlength="60" value="<%= k.mobile || '' %>"></div>
+</div>

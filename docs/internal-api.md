@@ -1,5 +1,7 @@
 # Interne API v1 (tri-hotel ↔ Hub danielreuland.com)
 
+> **Läuft aus (23.12.2026):** Die Schnittstelle bleibt nur, bis der Hub abgeschaltet ist, siehe `docs/crm.md`.
+
 Stand 03.11.2026 · **v1 final, mit dem Hub abgeglichen** (Konzept `docs/konzept-crm.md`, freigegeben 02.11.2026, inkl. D5;
 Ereignisform und Antwortcodes wie im Hub-Empfänger `danielreuland-com/docs/internal-events.md`).
 Änderungen innerhalb von v1 nur abwärtskompatibel (neue Felder, neue Endpunkte, neue Ereignistypen); Brüche → `/internal/v2`.

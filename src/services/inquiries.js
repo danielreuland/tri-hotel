@@ -13,6 +13,7 @@ const aimail = require('./aimail');
 const featureService = require('./features');
 const sites = require('./sites');
 const hubEvents = require('./hub-events');
+const crm = require('./crm');
 const consentTexts = require('../lib/consents');
 const { logAction } = require('../lib/audit');
 const { newToken, sha256, isEmail, formatDate } = require('../lib/util');
@@ -413,22 +414,23 @@ async function findForOptOut(token) {
 // Abmeldung von E-Mails eintragen: source 'link' (Abmeldelink) oder 'admin' (im Admin, z. B. Bitte per Antwort-Mail oder
 // Telefon, mit Vermerk). Sperrt weitere Anfragen und Erinnerungen (mailer.send), schließt offene Anfragen, beendet die
 // Kooperations-Einwilligung und meldet es dem Hub. Eine bestehende Abmeldung bleibt mit ihrem Zeitpunkt stehen.
-async function applyOptOut({ entityId, inquiry = null, rankingId = null, source, note = null, adminId = null }) {
+async function applyOptOut({ entityId, inquiry = null, rankingId = null, source, note = null, adminId = null, at = new Date() }) {
   const closeNote = source === 'admin' ? 'Abmeldung im Admin eingetragen: keine weiteren E-Mails' : 'Abmeldelink: keine weiteren E-Mails';
   await db.query(
-    `UPDATE entities SET inquiry_opt_out_at = COALESCE(inquiry_opt_out_at, now()), inquiry_opt_out_source = COALESCE(inquiry_opt_out_source, $2),
-            inquiry_opt_out_note = COALESCE(inquiry_opt_out_note, $3) WHERE id = $1`, [entityId, source, note]);
+    `UPDATE entities SET inquiry_opt_out_at = COALESCE(inquiry_opt_out_at, $4), inquiry_opt_out_source = COALESCE(inquiry_opt_out_source, $2),
+            inquiry_opt_out_note = COALESCE(inquiry_opt_out_note, $3) WHERE id = $1`, [entityId, source, note, at]);
   await db.query(`UPDATE inquiries SET status = 'closed', error = $2, updated_at = now() WHERE entity_id = $1 AND status IN ('draft', 'queued', 'sent')`, [entityId, closeNote]);
   await db.query(`UPDATE consents SET withdrawn_at = now(), note = COALESCE(note || ' · ', '') || $2 WHERE entity_id = $1 AND type = 'partner_contact' AND withdrawn_at IS NULL`,
     [entityId, source === 'admin' ? 'Abmeldung im Admin' : 'Abmeldelink']);
   if (inquiry) await logAction(adminId, 'inquiry', inquiry.id, 'inquiry_opt_out', { entity: entityId, source });
   else await logAction(adminId, 'entity', entityId, 'inquiry_opt_out', { source, note });
-  // CRM im Hub: alle Adressen, die wir zu diesem Betrieb aus Anfragen kennen, dazu Ort und Website für die Postanschrift
+  // CRM: alle Adressen, die wir zu diesem Betrieb aus Anfragen kennen, dazu Ort und Website für die Postanschrift
   const entity = await db.one('SELECT id, name, contact_email, city, country, website FROM entities WHERE id = $1', [entityId]);
   const rows = await db.many('SELECT recipient, reply_email FROM inquiries WHERE entity_id = $1', [entityId]);
   const emails = [entity.contact_email, ...rows.flatMap((r) => [r.recipient, r.reply_email])];
+  await crm.blockEntity(entityId, emails, { at });
   const ranking = await rankings.getRanking(inquiry ? inquiry.ranking_id : rankingId);
-  return hubEvents.emitSafe(hubEvents.mailOptOut, { inquiry, entity, site: await sites.forRanking(ranking), emails, at: new Date(), source, note });
+  return hubEvents.emitSafe(hubEvents.mailOptOut, { inquiry, entity, site: ranking ? await sites.forRanking(ranking) : await sites.getDefault(), emails, at, source, note });
 }
 
 async function optOut(found) {
@@ -436,24 +438,25 @@ async function optOut(found) {
 }
 
 // Im Admin eintragen (Vermerk Pflicht). Ergebnis: { hub: true|false } – ohne bekannte E-Mail-Adresse geht nichts an den Hub
-async function adminOptOut(entityId, { note, rankingId }, adminId) {
+async function adminOptOut(entityId, { note, rankingId, at }, adminId) {
   const text = String(note || '').trim().slice(0, 300);
   if (!text) throw new Error('Bitte einen Vermerk angeben (z. B. „Bitte per Antwort-Mail vom 12.11.“).');
   const entity = await db.one('SELECT inquiry_opt_out_at FROM entities WHERE id = $1', [entityId]);
   if (!entity) throw new Error('Objekt nicht gefunden.');
   if (entity.inquiry_opt_out_at) throw new Error('Für dieses Objekt ist bereits eine Abmeldung eingetragen.');
-  const ev = await applyOptOut({ entityId, rankingId, source: 'admin', note: text, adminId });
+  const ev = await applyOptOut({ entityId, rankingId, source: 'admin', note: text, adminId, at });
   return { hub: Boolean(ev) };
 }
 
-// Abmeldung aufheben (Begründung Pflicht, z. B. „Hotel bittet am 20.11. wieder um Anfragen“). Der Sperrvermerk im Hub
-// bleibt bestehen und muss dort von Hand entfernt werden – dafür gibt es im Vertrag kein Ereignis.
+// Abmeldung aufheben (Begründung Pflicht, z. B. „Hotel bittet am 20.11. wieder um Anfragen“). Die Sperre der Adressen
+// endet mit; beendete Einwilligungen und persönliche Widersprüche bleiben bestehen.
 async function undoOptOut(entityId, { note }, adminId) {
   const text = String(note || '').trim().slice(0, 300);
   if (!text) throw new Error('Bitte begründen, warum die Abmeldung aufgehoben wird.');
   const old = await db.one('SELECT inquiry_opt_out_at, inquiry_opt_out_source, inquiry_opt_out_note FROM entities WHERE id = $1', [entityId]);
   if (!old || !old.inquiry_opt_out_at) throw new Error('Für dieses Objekt ist keine Abmeldung eingetragen.');
   await db.query('UPDATE entities SET inquiry_opt_out_at = NULL, inquiry_opt_out_source = NULL, inquiry_opt_out_note = NULL WHERE id = $1', [entityId]);
+  await crm.unblockEntity(entityId);
   await logAction(adminId, 'entity', entityId, 'inquiry_opt_out_undo', { reason: text, was: { at: old.inquiry_opt_out_at, source: old.inquiry_opt_out_source, note: old.inquiry_opt_out_note } });
 }
 
@@ -824,14 +827,19 @@ async function addConsent({ entityId, siteId, type, contactEmail, contactName, n
       consentTexts.text(type, 'de', site.name, entity.name), note || null, adminId]
   );
   if (!row) throw new Error('Diese Einwilligung liegt bereits vor.');
+  if (type === 'partner_contact' && isEmail(contactEmail || '')) {
+    const proof = `Im Admin eingetragen${note ? `: ${note}` : ''}. Fassung ${consentTexts.VERSION}: „${consentTexts.text(type, 'de', site.name, entity.name)}“`;
+    await require('./crm-ingest').grantByAdmin({ entityId, email: contactEmail, person: parseReplyName(contactName) || {}, proof });
+  }
   await logAction(adminId, 'consent', row.id, 'add_consent', { type, note });
 }
 
 async function withdrawConsent(consentId, adminId, note) {
-  await db.query(
-    `UPDATE consents SET withdrawn_at = now(), withdrawn_by = $2, note = COALESCE(note || ' · ', '') || $3 WHERE id = $1 AND withdrawn_at IS NULL`,
+  const row = await db.one(
+    `UPDATE consents SET withdrawn_at = now(), withdrawn_by = $2, note = COALESCE(note || ' · ', '') || $3 WHERE id = $1 AND withdrawn_at IS NULL RETURNING type, contact_email`,
     [consentId, adminId, `Widerruf: ${note || 'ohne Angabe'}`]
   );
+  if (row && row.type === 'partner_contact' && row.contact_email) await crm.endConsentByEmail(row.contact_email);
   await logAction(adminId, 'consent', consentId, 'withdraw_consent', { note });
 }
 

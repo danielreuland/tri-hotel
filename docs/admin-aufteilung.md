@@ -2,6 +2,10 @@
 
 Stand 29.10.2026 · von Daniel bestätigt. Gilt für tri-hotel, triprep und den Hub danielreuland.com.
 
+> **Geändert am 23.12.2026 (Daniel):** Das CRM für tri-hotel (Betriebe, Kontakte, Pipelines, Vereinbarungen) liegt in
+> tri-hotel, nicht mehr im Hub. Grund: getrennte Datenverarbeitung und ein möglicher späterer Verkauf. Alle Zeilen unten,
+> die Firmen, Kontakte oder Partner-CRM von tri-hotel dem Hub zuordnen, sind damit überholt. Stand: `docs/crm.md`.
+
 ## Grundregel
 
 - **In der App bleibt**, was die Daten oder Regeln dieser App betrifft (Inhalte, Nutzer der Seite, Score, Technik).

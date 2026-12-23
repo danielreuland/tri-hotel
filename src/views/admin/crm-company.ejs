@@ -1,0 +1,157 @@
+<%- include('../partials/admin-head') %>
+<% var off = Boolean(c.opted_out_at); var base = '/admin/crm/betriebe/' + c.id; var self = encodeURIComponent(base);
+   var main = def ? def.stages.filter(function (s) { return !s.side; }) : []; var at = c.stage ? main.findIndex(function (s) { return s.key === c.stage.key; }) : -1;
+   var place = [c.city, countryName(c.country)].filter(Boolean).join(', '); var canPartner = !c.agreement && (!c.source || c.stage); %>
+<p class="crm-crumb"><a href="<%= back.href %>">Zurück <%= back.plain ? back.label : 'zu ' + back.label %></a></p>
+<div class="crm-head"><div><h1><%= c.name %></h1><p><%= [c.kind_label, place].filter(Boolean).join(', ') %></p></div></div>
+<div class="crm-cols">
+  <div>
+    <section>
+      <div class="crm-sech"><h2>Kontakte</h2><button class="btn small secondary" type="button" data-dialog="d-contact">Kontakt hinzufügen</button></div>
+      <% if (contacts.length) { %>
+        <table class="crm-table"><thead><tr><th>Name</th><th>E-Mail</th><th>Werbung per E-Mail</th></tr></thead><tbody>
+          <% contacts.forEach(function (k) { %><tr>
+            <td><a href="/admin/crm/kontakte/<%= k.id %>?von=<%= self %>"><strong><%= fullName(k) %></strong></a><% if (k.is_primary) { %> <span class="badge">Hauptkontakt</span><% } %><% if (k.status === 'left') { %> <span class="badge warn">ausgeschieden</span><% } %><br><small class="muted"><%= k.position || '' %></small></td>
+            <td><%= k.email || '' %><% if (k.suppressed) { %> <span class="badge bad">gesperrt</span><% } else if (k.bounced_at) { %> <span class="badge warn">unzustellbar</span><% } %></td>
+            <td data-l="Werbung: "><%= CONSENT[k.email_consent] %><%= k.email_consent === 'granted' ? ' am ' + formatDate(k.email_consent_at) : k.email_consent === 'revoked' && k.email_consent_ended_at ? ' am ' + formatDate(k.email_consent_ended_at) : '' %></td>
+          </tr><% }) %>
+        </tbody></table>
+      <% } else { %><p class="muted">Noch keine Person bekannt. Wer auf eine Anfrage antwortet, wird hier automatisch eingetragen.</p><% } %>
+    </section>
+    <section>
+      <div class="crm-sech"><h2>Daten</h2><% if (!c.source) { %><button class="btn small secondary" type="button" data-dialog="d-edit">Bearbeiten</button><% } %></div>
+      <dl class="crm-dl">
+        <dt>Betriebsart</dt><dd><strong><%= c.kind_label %></strong></dd>
+        <dt>Ort</dt><dd><%= place || 'nicht eingetragen' %></dd>
+        <% if (c.website) { %><dt>Website</dt><dd><a href="<%= c.website %>" target="_blank" rel="noopener noreferrer"><%= c.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') %></a></dd><% } %>
+        <% if (c.source) { %><dt>Allgemeine Adresse</dt><dd><%= c.email || 'keine' %><%= c.bounced ? ' (unzustellbar)' : '' %></dd><% } %>
+        <% if (c.source === 'entity') { %>
+          <dt>Angaben und Fotos</dt><dd><%= c.confirmed ? (c.confirmed === 1 ? '1 Angabe' : c.confirmed + ' Angaben') + ' vom Betrieb bestätigt' : 'noch nichts bestätigt' %><%= c.photos ? ', ' + (c.photos === 1 ? '1 Foto' : c.photos + ' Fotos') : ', keine Fotos' %></dd>
+        <% } else if (c.source === 'camp_provider') { %>
+          <dt>Camp-Anfragen</dt><dd><%= c.lead_active ? 'Formular aktiv' : 'Formular nicht aktiv' %>, <%= c.leads === 1 ? '1 Anfrage' : c.leads + ' Anfragen' %> weitergeleitet</dd>
+        <% } %>
+        <dt>Kooperation</dt><dd><%= coop ? 'Einwilligung von ' + fullName(coop) : 'keine Einwilligung' %></dd>
+        <dt>E-Mail</dt><dd><% if (off) { %><span class="badge bad">gesperrt</span> seit <%= formatDate(c.opted_out_at) %><%= c.opted_out_note ? ' (' + c.opted_out_note + ')' : '' %><% } else { %>nicht gesperrt<% } %></dd>
+        <dt>Vereinbarung</dt><dd><%= c.agreement ? c.agreement.model + ', seit ' + formatDate(c.agreement.agreed_on) + '. Nachweis: ' + c.agreement.proof : 'keine' %></dd>
+        <% if (c.source) { %><dt>Profil</dt><dd><a href="<%= c.camp_provider_id ? '/admin/camps/' + c.camp_provider_id : c.submission_id ? '/admin/meldungen/' + c.submission_id : '/admin/objekte' %>">In „Inhalte“ öffnen</a></dd><% } %>
+      </dl>
+    </section>
+    <section>
+      <div class="crm-sech"><h2>Verlauf</h2><button class="btn small secondary" type="button" data-dialog="d-note">Notiz hinzufügen</button></div>
+      <% if (history.length) { %><ul class="crm-hist"><% history.forEach(function (h) { %><li><time><%= formatDate(h.at) %></time><span><%= h.label %><% if (h.note) { %><br><small class="muted"><%= h.note %></small><% } %></span></li><% }) %></ul>
+      <% } else { %><p class="muted">Noch keine Einträge.</p><% } %>
+    </section>
+  </div>
+  <aside>
+    <div class="crm-status">
+      <div>
+        <h2><%= c.source ? 'Pipeline-Status' : 'Ohne Pipeline' %></h2>
+        <% if (!c.source) { %><p style="margin:6px 0 0">Für diese Betriebsart gibt es keine Stufen, nur einen nächsten Schritt.</p>
+        <% } else if (!c.stage) { %><p style="margin:6px 0 0">Das Profil ist nicht veröffentlicht. Eine Stufe gibt es erst danach.</p>
+        <% } else { %>
+          <ol class="crm-track">
+            <% main.forEach(function (s, i) { var open = c.open.indexOf(s.key) >= 0; %><li class="<%= i === at ? 'now' : i < at && !open ? 'done' : '' %>" <%- i === at ? 'aria-current="step"' : '' %>><%= s.label %><% if (open) { %> <small>(noch offen)</small><% } %></li><% }) %>
+            <% if (c.stage.side) { %><li class="now" aria-current="step"><%= c.stage.label %></li><% } %>
+          </ol>
+          <% if (off && c.stage.key !== 'abgemeldet') { %><p style="margin:0"><span class="badge bad">E-Mail gesperrt</span></p><% } %>
+        <% } %>
+      </div>
+      <% if (c.stage || !c.source) { %>
+      <div class="crm-next">
+        <h3>Nächster Schritt</h3>
+        <% if (c.step) { %>
+          <strong><%= c.step.label %></strong>
+          <p><%= c.step.why %><%= c.step.due ? (/ am$/.test(c.step.why) ? ' ' : c.step.wait ? ', läuft bis ' : ', fällig am ') + formatDate(c.step.due) : '' %></p>
+          <% if (go && go.href) { %><a class="btn small" href="<%= go.href %>"><%= c.step.label %></a><% } else if (go) { %><button class="btn small" type="button" data-dialog="<%= go.dialog %>"><%= go.dialog === 'd-agreement-review' ? 'Wiedervorlage erledigt' : go.dialog === 'd-agreement' ? 'Vereinbarung eintragen' : go.dialog === 'd-confirmed' ? 'Bestätigung eintragen' : 'Kontakt eintragen' %></button><% } %>
+        <% } else { %>
+          <strong><%= c.next_step || 'keiner eingetragen' %></strong><button class="btn small" type="button" data-dialog="d-edit">Ändern</button>
+        <% } %>
+      </div>
+      <% } %>
+      <div>
+        <ul class="crm-links">
+          <% if (c.source === 'camp_provider' && c.stage) { %>
+            <li><button class="linklike" type="button" data-dialog="d-contacted">Kontakt eintragen</button></li>
+            <li><button class="linklike" type="button" data-dialog="d-confirmed">Profil als bestätigt eintragen</button></li>
+          <% } %>
+          <% if (canPartner) { %><li><button class="linklike" type="button" data-dialog="d-agreement">Vereinbarung eintragen</button></li><% } %>
+          <% if (c.agreement) { %><li><button class="linklike" type="button" data-dialog="d-agreement-end">Vereinbarung beenden</button></li><% } %>
+          <li><button class="linklike" type="button" data-dialog="d-optout"><%= off ? 'Abmeldung aufheben' : 'Abmeldung eintragen' %></button></li>
+          <% if (c.stage) { %><li><a href="/admin/crm/pipeline/<%= c.kind_slug %>?stufe=<%= c.stage.key %>">Alle in „<%= c.stage.label %>“ ansehen</a></li><% } %>
+        </ul>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:14px"><small>Status, Interesse und Vereinbarung haben keinen Einfluss auf Score oder Reihenfolge.</small></p>
+  </aside>
+</div>
+
+<%# Dialoge: ein Formular je Eintrag %>
+<% var dlg = function (id, title, intro, path, submit, cls) { %>
+<dialog class="crm-dialog" id="<%= id %>" aria-labelledby="t-<%= id %>"><form method="post" action="<%= base + path %>">
+  <h2 id="t-<%= id %>"><%= title %></h2><% if (intro) { %><p class="muted"><%= intro %></p><% } %><input type="hidden" name="von" value="<%= von %>">
+<% }; var end = function (submit) { %>
+  <div class="crm-acts"><button class="btn small" type="submit"><%= submit %></button><button class="btn small secondary" type="button" data-close>Abbrechen</button></div>
+</form></dialog>
+<% }; var dated = function (id, label, ph) { %>
+  <label for="<%= id %>-date">Datum</label><input type="date" id="<%= id %>-date" name="date" required max="<%= today %>" value="<%= today %>">
+  <label for="<%= id %>-note"><%= label %></label><input type="text" id="<%= id %>-note" name="<%= id === 'd-agreement' ? 'proof' : 'note' %>" required maxlength="300" placeholder="<%= ph %>">
+<% }; %>
+
+<% dlg('d-contact', 'Kontakt hinzufügen', 'Weitere Person bei ' + c.name + '.', '/kontakte'); %>
+  <%- include('_crm-contact-fields', { k: {}, p: 'nk' }) %>
+  <label for="nk-source">Herkunft</label><input type="text" id="nk-source" name="source" required maxlength="200" placeholder="z. B. Telefonat, Messegespräch, Visitenkarte">
+<% end('Hinzufügen'); %>
+
+<% dlg('d-note', 'Notiz hinzufügen', '', '/eintrag'); %>
+  <input type="hidden" name="type" value="note">
+  <label for="nn-date">Datum</label><input type="date" id="nn-date" name="date" required max="<%= today %>" value="<%= today %>">
+  <label for="nn-note">Notiz</label><textarea id="nn-note" name="note" rows="4" required maxlength="1000"></textarea>
+<% end('Speichern'); %>
+
+<% if (c.source === 'camp_provider') { %>
+  <% dlg('d-contacted', 'Kontakt eintragen', 'Wann hast du ' + c.name + ' angeschrieben oder angerufen? Danach wird nach 7 Tagen nachgefasst.', '/eintrag'); %>
+    <input type="hidden" name="type" value="contacted"><% dated('d-contacted', 'Nachweis', 'z. B. Mail an info@…, Telefonat mit …'); %>
+  <% end('Eintragen'); %>
+  <% dlg('d-confirmed', 'Profil bestätigt', c.name + ' hat das Profil bestätigt oder korrigiert.', '/eintrag'); %>
+    <input type="hidden" name="type" value="confirmed"><% dated('d-confirmed', 'Nachweis', 'z. B. E-Mail vom 22.12.'); %>
+  <% end('Eintragen'); %>
+<% } %>
+
+<% if (canPartner) { %>
+  <% dlg('d-agreement', 'Vereinbarung eintragen', def ? c.name + ' rückt danach in die Stufe „Partner“.' : '', '/vereinbarung'); %>
+    <input type="hidden" name="action" value="add">
+    <label for="na-model">Art der Vereinbarung</label>
+    <% if (def) { %><select id="na-model" name="model"><% def.models.forEach(function (m) { %><option><%= m %></option><% }) %></select><% } else { %><input type="text" id="na-model" name="model" required maxlength="100" placeholder="z. B. Affiliate-Vertrag"><% } %>
+    <% dated('d-agreement', 'Nachweis', 'z. B. E-Mail vom 22.12. oder Vertrag'); %>
+  <% end('Eintragen'); %>
+<% } %>
+<% if (c.agreement) { %>
+  <% dlg('d-agreement-end', 'Vereinbarung beenden', 'Die Vereinbarung bleibt im Verlauf sichtbar.', '/vereinbarung'); %>
+    <input type="hidden" name="action" value="end"><% dated('d-agreement-end', 'Grund', 'z. B. Kündigung per E-Mail'); %>
+  <% end('Beenden'); %>
+  <% dlg('d-agreement-review', 'Wiedervorlage erledigt', 'Die nächste Wiedervorlage liegt dann 12 Monate nach heute.', '/vereinbarung'); %>
+    <input type="hidden" name="action" value="reviewed">
+  <% end('Erledigt'); %>
+<% } %>
+
+<% if (off) { %>
+  <% dlg('d-optout', 'Abmeldung aufheben', 'Nur wenn der Betrieb selbst wieder um Kontakt bittet. Beendete Einwilligungen und persönliche Widersprüche bleiben bestehen.', '/abmeldung'); %>
+    <input type="hidden" name="action" value="undo">
+    <label for="ou-note">Begründung</label><input type="text" id="ou-note" name="note" required maxlength="300" placeholder="z. B. bittet per E-Mail vom 22.12. wieder um Anfragen">
+  <% end('Aufheben'); %>
+<% } else { %>
+  <% dlg('d-optout', 'Abmeldung eintragen', c.name + ' bekommt danach keine E-Mails mehr. Alle Einwilligungen zu Kooperationen enden, laufende Anfragen werden geschlossen.', '/abmeldung'); %>
+    <% dated('d-optout', 'Nachweis', 'z. B. Bitte per Telefon am 22.12.'); %>
+  <% end('Eintragen'); %>
+<% } %>
+
+<% if (!c.source) { %>
+  <% dlg('d-edit', 'Betrieb bearbeiten', '', ''); %>
+    <label for="ec-name">Name</label><input type="text" id="ec-name" name="name" required maxlength="120" value="<%= c.name %>">
+    <label for="ec-kind">Betriebsart</label><select id="ec-kind" name="kind_id"><% kinds.filter(function (k) { return !k.source; }).forEach(function (k) { %><option value="<%= k.id %>" <%= k.id === c.kind_id ? 'selected' : '' %>><%= k.label %></option><% }) %></select>
+    <label for="ec-city">Ort</label><input type="text" id="ec-city" name="city" maxlength="120" value="<%= c.city || '' %>">
+    <label for="ec-web">Website</label><input type="text" inputmode="url" id="ec-web" name="website" maxlength="300" value="<%= c.website || '' %>">
+    <label for="ec-step">Nächster Schritt</label><input type="text" id="ec-step" name="next_step" maxlength="200" value="<%= c.next_step || '' %>">
+  <% end('Speichern'); %>
+<% } %>
+<%- include('../partials/admin-foot') %>

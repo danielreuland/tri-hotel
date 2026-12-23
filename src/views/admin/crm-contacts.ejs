@@ -1,0 +1,28 @@
+<%- include('../partials/admin-head') %>
+<div class="crm-head"><div><h1>Kontakte</h1><p>Alle Personen. Jede gehört zu einem Betrieb, neue legst du auf der Seite des Betriebs an.</p></div></div>
+<% var url = function (f, s) { var p = new URLSearchParams(); if (f !== 'alle') p.set('filter', f); if (s) p.set('q', s); var x = p.toString(); return '/admin/crm/kontakte' + (x ? '?' + x : ''); }; %>
+<nav class="crm-chips" aria-label="Kontakte filtern">
+  <% Object.keys(FILTERS).forEach(function (f) { %><a href="<%= url(f, q) %>" class="<%= f === filter ? 'on' : '' %>" <%- f === filter ? 'aria-current="true"' : '' %>><%= FILTERS[f].label %> <%= counts[f] %></a><% }) %>
+</nav>
+<% if (filter === 'loeschen') { %><p class="muted">Ausgeschieden seit <%= retention.crmLeftMonths %> Monaten, oder seit <%= retention.crmInactiveMonths %> Monaten ohne Bewegung und ohne Vereinbarung. Lösche den Kontakt, wenn du ihn nicht mehr brauchst.</p><% } %>
+<form method="get" class="crm-bar">
+  <% if (filter !== 'alle') { %><input type="hidden" name="filter" value="<%= filter %>"><% } %>
+  <input type="search" name="q" value="<%= q %>" placeholder="Name, E-Mail oder Betrieb" aria-label="Kontakt suchen">
+  <button class="btn small secondary" type="submit">Suchen</button>
+  <% if (q) { %><a href="<%= url(filter, null) %>">Suche zurücksetzen</a><% } %>
+  <small class="muted"><%= rows.length === 1 ? '1 Kontakt' : rows.length + ' Kontakte' %></small>
+</form>
+<% if (!rows.length) { %>
+  <div class="crm-empty"><p><strong><%= q ? 'Kein Treffer.' : 'Hier steht noch niemand.' %></strong></p></div>
+<% } else { %>
+  <table class="crm-table">
+    <thead><tr><th>Person</th><th>Betrieb</th><th>E-Mail</th><th>Werbung per E-Mail</th></tr></thead>
+    <tbody><% rows.forEach(function (k) { %><tr>
+      <td><a href="/admin/crm/kontakte/<%= k.id %>?von=<%= encodeURIComponent(self) %>"><strong><%= fullName(k) %></strong></a><% if (k.status === 'left') { %> <span class="badge warn">ausgeschieden</span><% } %><br><small class="muted"><%= k.position || '' %></small></td>
+      <td><a href="/admin/crm/betriebe/<%= k.company_id %>?von=<%= encodeURIComponent(self) %>"><%= k.company_name %></a><br><small class="muted"><%= k.kind_label %></small></td>
+      <td><%= k.email || '' %><% if (k.suppressed) { %> <span class="badge bad">gesperrt</span><% } else if (k.bounced_at) { %> <span class="badge warn">unzustellbar</span><% } %></td>
+      <td data-l="Werbung: "><%= CONSENT[k.email_consent] %><%= k.email_consent === 'granted' ? ' am ' + formatDate(k.email_consent_at) : '' %></td>
+    </tr><% }) %></tbody>
+  </table>
+<% } %>
+<%- include('../partials/admin-foot') %>

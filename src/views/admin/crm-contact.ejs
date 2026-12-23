@@ -1,0 +1,77 @@
+<%- include('../partials/admin-head') %>
+<% var base = '/admin/crm/kontakte/' + k.id; var self = encodeURIComponent(base); %>
+<p class="crm-crumb"><a href="<%= back.href %>">Zurück <%= back.plain ? back.label : 'zu ' + back.label %></a></p>
+<div class="crm-head"><div><h1><%= fullName(k) %></h1><p><%= k.position ? k.position + ' bei ' + c.name : c.name %></p></div></div>
+<div class="crm-cols">
+  <div>
+    <section>
+      <div class="crm-sech"><h2>Kontaktdaten</h2><button class="btn small secondary" type="button" data-dialog="d-edit">Bearbeiten</button></div>
+      <dl class="crm-dl">
+        <dt>E-Mail</dt><dd><%= k.email || 'keine Adresse' %><% if (k.suppressed) { %> <span class="badge bad">gesperrt</span><% } %><% if (k.bounced_at) { %> <span class="badge warn">unzustellbar am <%= formatDate(k.bounced_at) %></span><% } %></dd>
+        <% if (k.phone) { %><dt>Telefon</dt><dd><%= k.phone %></dd><% } %>
+        <% if (k.mobile) { %><dt>Mobil</dt><dd><%= k.mobile %></dd><% } %>
+        <% if (k.linkedin_url) { %><dt>LinkedIn</dt><dd><a href="<%= k.linkedin_url %>" target="_blank" rel="noopener noreferrer">Profil öffnen</a></dd><% } %>
+        <% if (k.language) { %><dt>Sprache</dt><dd><%= k.language.toUpperCase() %></dd><% } %>
+        <dt>Rolle</dt><dd><%= k.is_primary ? 'Hauptkontakt' : 'weiterer Kontakt' %><%= k.status === 'left' ? ', ausgeschieden am ' + formatDate(k.left_at) : '' %></dd>
+        <% if (k.notes) { %><dt>Notiz</dt><dd style="white-space:pre-line"><%= k.notes %></dd><% } %>
+      </dl>
+      <% if (!k.is_primary && k.status === 'active') { %><form method="post" action="<%= base %>/hauptkontakt" style="margin-top:10px"><input type="hidden" name="von" value="<%= von %>"><button class="btn small secondary" type="submit">Zum Hauptkontakt machen</button></form><% } %>
+    </section>
+    <section>
+      <h2>Datenschutz</h2>
+      <dl class="crm-dl">
+        <dt>Werbung per E-Mail</dt><dd><strong><%= mayAdvertise ? 'erlaubt' : 'nicht erlaubt' %></strong> (Einwilligung: <%= CONSENT[k.email_consent] %><%= k.email_consent === 'granted' ? ' am ' + formatDate(k.email_consent_at) : k.email_consent === 'revoked' && k.email_consent_ended_at ? ' am ' + formatDate(k.email_consent_ended_at) : '' %>)</dd>
+        <% if (k.email_consent_proof) { %><dt>Nachweis</dt><dd><%= k.email_consent_proof %></dd><% } %>
+        <dt>Rechtsgrundlage</dt><dd><%= LEGAL_BASIS[k.legal_basis] %></dd>
+        <dt>Herkunft</dt><dd><%= k.source %></dd>
+        <dt>Informiert am</dt><dd><%= k.informed_at ? formatDate(k.informed_at) : 'nicht vermerkt' %></dd>
+        <% if (k.objection_at) { %><dt>Widerspruch</dt><dd><%= formatDate(k.objection_at) %></dd><% } %>
+        <dt>Außerdem gespeichert</dt><dd><%= related.mails %> erhaltene Mails, <%= related.sent %> gesendete Mails, <%= related.inquiries %> Anfragen, <%= related.consents %> Einwilligungsnachweise (eigene Löschfristen)</dd>
+      </dl>
+      <div class="crm-acts" style="margin-top:14px">
+        <form method="post" action="<%= base %>/auskunft"><button class="btn small secondary" type="submit">Auskunft erstellen</button></form>
+        <% if (k.email_consent === 'granted') { %><form method="post" action="<%= base %>/einwilligung" data-confirm="Einwilligung wirklich beenden?"><input type="hidden" name="von" value="<%= von %>"><input type="hidden" name="action" value="end"><button class="btn small secondary" type="submit">Einwilligung beenden</button></form>
+        <% } else if (k.email && !k.suppressed) { %><button class="btn small secondary" type="button" data-dialog="d-grant">Einwilligung eintragen</button><% } %>
+        <% if (!k.objection_at) { %><form method="post" action="<%= base %>/einwilligung" data-confirm="Widerspruch eintragen? Die Adresse bleibt dauerhaft gesperrt."><input type="hidden" name="von" value="<%= von %>"><input type="hidden" name="action" value="objection"><button class="btn small secondary" type="submit">Widerspruch eintragen</button></form><% } %>
+        <button class="btn small danger" type="button" data-dialog="d-delete">Kontakt löschen</button>
+      </div>
+    </section>
+  </div>
+  <aside>
+    <div class="crm-status">
+      <div>
+        <h2>Betrieb</h2>
+        <p style="margin:8px 0 0"><a href="/admin/crm/betriebe/<%= c.id %>?von=<%= self %>"><strong><%= c.name %></strong></a><br><small class="muted"><%= [c.kind_label, c.city].filter(Boolean).join(', ') %></small></p>
+        <% if (c.stage) { %><p style="margin:10px 0 0">Pipeline-Status: <strong><%= c.stage.label %></strong></p><% } %>
+      </div>
+      <% if (others.length) { %><div style="border-top:1px solid var(--border)"><strong>Weitere Kontakte dort</strong><ul class="crm-links"><% others.forEach(function (o) { %><li><a href="/admin/crm/kontakte/<%= o.id %>?von=<%= self %>"><%= fullName(o) %></a> <small class="muted"><%= o.position || '' %></small></li><% }) %></ul></div><% } %>
+    </div>
+  </aside>
+</div>
+
+<dialog class="crm-dialog" id="d-edit" aria-labelledby="t-edit"><form method="post" action="<%= base %>">
+  <h2 id="t-edit">Kontakt bearbeiten</h2><input type="hidden" name="von" value="<%= von %>">
+  <%- include('_crm-contact-fields', { k: k, p: 'ek' }) %>
+  <label for="ek-li">LinkedIn</label><input type="text" inputmode="url" id="ek-li" name="linkedin_url" maxlength="300" value="<%= k.linkedin_url || '' %>">
+  <div class="form-row">
+    <div><label for="ek-lang">Sprache <small class="muted">zwei Buchstaben, z. B. de</small></label><input type="text" id="ek-lang" name="language" maxlength="2" pattern="[A-Za-z]{2}" value="<%= k.language || '' %>"></div>
+    <div><label for="ek-status">Status</label><select id="ek-status" name="status"><option value="active">arbeitet dort</option><option value="left" <%= k.status === 'left' ? 'selected' : '' %>>ausgeschieden</option></select></div>
+  </div>
+  <% if (k.left_at) { %><input type="hidden" name="left_at" value="<%= new Date(k.left_at).toLocaleDateString('sv-SE') %>"><% } %>
+  <label for="ek-notes">Notiz</label><textarea id="ek-notes" name="notes" rows="3" maxlength="2000"><%= k.notes || '' %></textarea>
+  <div class="crm-acts"><button class="btn small" type="submit">Speichern</button><button class="btn small secondary" type="button" data-close>Abbrechen</button></div>
+</form></dialog>
+<dialog class="crm-dialog" id="d-grant" aria-labelledby="t-grant"><form method="post" action="<%= base %>/einwilligung">
+  <h2 id="t-grant">Einwilligung eintragen</h2><p class="muted">Nur wenn die Person ausdrücklich zugestimmt hat, Informationen zu Kooperationen per E-Mail zu erhalten.</p>
+  <input type="hidden" name="von" value="<%= von %>"><input type="hidden" name="action" value="grant">
+  <label for="gr-date">Datum</label><input type="date" id="gr-date" name="date" required max="<%= today %>" value="<%= today %>">
+  <label for="gr-proof">Nachweis</label><textarea id="gr-proof" name="proof" rows="3" required maxlength="2000" placeholder="z. B. E-Mail vom 22.12.: „Schicken Sie mir gern Informationen zur Zusammenarbeit.“"></textarea>
+  <div class="crm-acts"><button class="btn small" type="submit">Eintragen</button><button class="btn small secondary" type="button" data-close>Abbrechen</button></div>
+</form></dialog>
+<dialog class="crm-dialog" id="d-delete" aria-labelledby="t-delete"><form method="post" action="<%= base %>/loeschen">
+  <h2 id="t-delete">Kontakt löschen</h2><p><strong><%= fullName(k) %></strong> wird endgültig aus dem CRM gelöscht. Das lässt sich nicht rückgängig machen.</p>
+  <p class="muted">Mails, Anfragen und Einwilligungsnachweise zu dieser Adresse haben eigene Löschfristen und bleiben bis dahin gespeichert.</p>
+  <% if (k.email) { %><label class="inline"><input type="checkbox" name="block" <%= k.suppressed || k.objection_at ? 'checked' : '' %>> Adresse dauerhaft sperren (gespeichert wird nur ein Prüfwert, nicht die Adresse)</label><% } %>
+  <div class="crm-acts"><button class="btn small danger" type="submit">Endgültig löschen</button><button class="btn small secondary" type="button" data-close>Abbrechen</button></div>
+</form></dialog>
+<%- include('../partials/admin-foot') %>

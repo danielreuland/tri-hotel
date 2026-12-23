@@ -14,6 +14,8 @@ const RETENTION = {
   heldReviewDays: 7,          // Bewertung zu einem Vorschlag, der abgelaufen ist (nicht bestätigt)
   leadUnconfirmedDays: 7,     // unbestätigte Camp-Anfragen löschen
   leadMonths: 12,
+  crmInactiveMonths: 24,      // CRM-Kontakte ohne Bewegung und ohne Vereinbarung: Löschprüfung (Kontakte → „Löschen prüfen“)
+  crmLeftMonths: 12,          // CRM-Kontakte, die den Betrieb verlassen haben: Löschprüfung
   taLockDays: 1,              // Tripadvisor-Fotos: gehashte IP je Besucher und Objekt (Sperre gegen Mehrfachabrufe)
   taCallMonths: 24,           // Tripadvisor: Protokoll der Abrufe (ohne Inhalte, ohne Besucherdaten)
   mailMonths: 24,             // eingegangene Mails im Postfach samt Anhängen (siehe services/mailbox.js)             // Kontaktdaten aus Camp-Anfragen nach Weitergabe/Ablehnung (Zählung für die Abrechnung bleibt)

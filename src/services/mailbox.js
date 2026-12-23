@@ -307,7 +307,7 @@ async function compose({ messageId = null, entityId = null, campProviderId = nul
   const recipient = lower(orig ? orig.from_email : to);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(recipient)) throw new Error('Keine gültige Empfängeradresse.');
   // Neue Mail an einen abgemeldeten Betrieb: klare Meldung statt „Versand fehlgeschlagen“. Antworten auf seine Mails bleiben möglich
-  if (!orig && await mailer.optedOut(recipient, entityId)) throw new Error('Dieser Betrieb hat sich über den Abmeldelink abgemeldet und bekommt keine E-Mails mehr von uns.');
+  if (!orig && await mailer.optedOut(recipient, entityId, campProviderId)) throw new Error('Dieser Betrieb oder diese Person hat E-Mails abbestellt und bekommt keine Mails mehr von uns.');
   const persona = personaId ? await db.one('SELECT * FROM personas WHERE id = $1', [personaId]) : null;
   const site = persona ? await sites.get(persona.site_id) : await sites.getDefault();
   const subj = orig ? replySubject(orig.subject) : String(subject || '').trim();

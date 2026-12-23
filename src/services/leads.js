@@ -108,6 +108,7 @@ async function forward(id, adminId) {
   const site = await db.one('SELECT * FROM sites WHERE id = $1', [l.site_id]);
   const request = l.request_id ? await db.one('SELECT * FROM camp_requests WHERE id = $1', [l.request_id]) : null;
   const extra = request ? require('./camp-requests').detailLines(request) : [];
+  if (await mailer.optedOut(to, l.to_entity ? l.entity_id : null, l.provider_id)) throw new Error(`${l.provider_name} hat E-Mails abbestellt – Anfrage bleibt offen. Bitte telefonisch klären.`);
   // Anfrage direkt ans Hotel: Bezug zum Objekt (Postfach ordnet Antworten zu), keine Abrechnung
   const sent = await mailer.send({
     to, template: l.to_entity ? 'lead-forward-hotel' : 'lead-forward', site, replyTo: l.email, campProviderId: l.provider_id, entityId: l.to_entity ? l.entity_id : null,

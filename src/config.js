@@ -148,6 +148,8 @@ module.exports = {
     url: process.env.HUB_EVENTS_URL || null,
     secret: process.env.HUB_EVENTS_SECRET || null,
   },
+  // CRM: Werbemail zu Kooperationen erst nach Rechtsprüfung (B-50/B-56) freigeben; bis dahin zeigt die Pipeline den Schritt als gesperrt
+  crm: { marketingReleased: process.env.CRM_MARKETING_RELEASED === 'true' },
   verifyTokenHours: 72,
   userAgent: `RankingBot/0.1 (+${baseUrl})`,
 };

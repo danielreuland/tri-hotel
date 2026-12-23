@@ -10,6 +10,7 @@ const ejs = require('ejs');
 const config = require('../config');
 const db = require('../db');
 const sites = require('./sites');
+const { sha256 } = require('../lib/util');
 
 const mailtemplates = require('./mailtemplates');
 
@@ -18,9 +19,13 @@ const OPT_OUT_EXEMPT = new Set(['verify', 'live', 'rejected', 'duplicate', 'revi
 const optOutApplies = (template, inReplyTo) => !inReplyTo && !OPT_OUT_EXEMPT.has(template);
 
 // Hat sich dieser Betrieb oder diese Adresse über den Abmeldelink abgemeldet?
-async function optedOut(to, entityId = null) {
+// Zählt auch die Sperrliste des CRM (Widerspruch einer Person) und Abmeldungen von Camp-Anbietern.
+async function optedOut(to, entityId = null, campProviderId = null) {
   return Boolean(await db.one(
-    `SELECT 1 AS x FROM entities WHERE inquiry_opt_out_at IS NOT NULL AND (id = $1 OR lower(contact_email) = lower($2)) LIMIT 1`, [entityId, to]
+    `SELECT 1 AS x WHERE EXISTS (SELECT 1 FROM entities WHERE inquiry_opt_out_at IS NOT NULL AND (id = $1 OR lower(contact_email) = lower($2)))
+        OR EXISTS (SELECT 1 FROM crm_suppressions WHERE email_hash = $3)
+        OR EXISTS (SELECT 1 FROM crm_companies WHERE opted_out_at IS NOT NULL AND camp_provider_id = $4)`,
+    [entityId, to, sha256(String(to || '').trim().toLowerCase()), campProviderId]
   ));
 }
 
@@ -93,7 +98,7 @@ async function send({
   const transport = transports[config.mail.provider];
   if (!transport) throw new Error(`Unbekannter MAIL_PROVIDER „${config.mail.provider}“`);
   const s = site || (await sites.getDefault());
-  if (optOutApplies(template, inReplyTo) && await optedOut(to, entityId)) {
+  if (optOutApplies(template, inReplyTo) && await optedOut(to, entityId, campProviderId)) {
     await db.query(
       `INSERT INTO email_log (submission_id, inquiry_id, recipient, template, status, subject, site_id, entity_id, camp_provider_id, sent_by)
        VALUES ($1, $2, $3, $4, 'blocked', $5, $6, $7, $8, $9)`,

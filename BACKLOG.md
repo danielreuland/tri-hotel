@@ -156,7 +156,8 @@ Hinweis: Hotels der Toskana und Campeggio Arco bekommen beim nächsten Geo-Lauf 
 | B-56 | Double-Opt-in für die Kooperations-Einwilligung vor der ersten Werbemail (oder B-50 (b) abwarten); keine Werbemail ohne bestätigte Einwilligung. Anfrage-Mail ist schon redaktionell (D1) | P1 | Dev | S | Z6 | B-50 (b) | offen |
 | B-51 | Gewerbe anmelden (Kleinunternehmerregelung prüfen) | P1 | Daniel | S | Z2 | – | offen |
 | B-52 | Open-Meteo: Abo oder eigener Server (E-13) | P1 | Daniel + Dev | M | Z3 | – | ⏸ zurückgestellt 15.12. |
-| B-53 | Datenschutz im Hub prüfen, dann `PRIVACY_CRM_SECTION=on` | P1 | Daniel | S | Z6 | – | offen |
+| B-94 | CRM aus dem Hub nach tri-hotel umziehen (Betriebe, Kontakte, Pipeline Hotel, Pipeline Camp-Anbieter) | P1 | Dev + Daniel | L | Z6 | – | 🔧 gebaut 23.12. (Branch `crm-integration`), **offen:** Deploy, Import, Hub trennen und abschalten | [docs/crm.md](docs/crm.md) |
+| B-53 | Datenschutz im Hub prüfen, dann `PRIVACY_CRM_SECTION=on` | P1 | Daniel | S | Z6 | – | entfällt mit dem Abschalten des Hubs (B-94) |
 | B-54 | Steuerliche Behandlung klären (Umsatzsteuer ab Überschreiten von 25.000 €) | P2 | Daniel | S | Z2 | B-51 | offen |
 | B-55 | AGB für Partnerleistungen; Datenschutzerklärung um Partneranfragen und Tracking erweitern | P2 | Daniel + Dev | M | Z2 | B-51 | offen |
 
@@ -597,6 +598,7 @@ Seiten sprechen per API miteinander. Einschätzung: machbar auf dem bestehenden 
 DB, Projekte behalten ihre Daten, Austausch über versionierte interne API mit Schlüssel je App, schrittweise (Startseite →
 Hub-Admin mit Kennzahlen → CRM → gemeinsamer Login). hybrid-hotel ggf. als zweite Site im tri-hotel-Code (Multi-Site/
 Multi-Ranking vorhanden). Ersetzt das geplante Partner-CRM im tri-hotel-Admin.
+**Geändert 23.12.2026 (Daniel):** Das CRM liegt wieder in tri-hotel (B-94, `docs/crm.md`), Grund: getrennte Datenverarbeitung und möglicher Verkauf.
 Entscheidungen Daniel (29.10.): hybrid-hotel = eigenes Ranking (Hyrox; CrossFit ggf. später, eigenes oder gemeinsames).
 Admin vorerst nur Daniel; Rollen später, z. B. über die Board-Labels. danielreuland.com = persönliche Seite mit Projekten.
 CRM Schritt 1: Firmen und Kontakte (Firma hat mehrere Kontakte, Kontakt höchstens eine Firma); Kontakt ↔ triprep-Nutzer,

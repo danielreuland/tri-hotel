@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const db = require('../db');
 const config = require('../config');
 const auth = require('../lib/internal-auth');
+const crmIngest = require('./crm-ingest');
 
 const APP = 'tri-hotel';
 const VERSION = 1;
@@ -192,8 +193,10 @@ function photosPermission({
 async function emit(event, { client = db } = {}) {
   try {
     await client.query(
-      `INSERT INTO hub_events (id, type, entity_id, payload) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING`,
-      [event.id, event.type, event.subject.kind === 'entity' ? event.subject.id : null, JSON.stringify(event)]);
+      `INSERT INTO hub_events (id, type, entity_id, payload, crm_at) VALUES ($1, $2, $3, $4, CASE WHEN $5 THEN NULL ELSE now() END) ON CONFLICT (id) DO NOTHING`,
+      [event.id, event.type, event.subject.kind === 'entity' ? event.subject.id : null, JSON.stringify(event), crmIngest.HANDLED.has(event.type)]);
+    // Eigenes CRM zuerst; scheitert das, bleibt crm_at leer und maintenance() holt es nach
+    if (crmIngest.HANDLED.has(event.type)) await crmIngest.apply(event).catch((err) => console.error('[crm]', event.type, err.message));
     await enqueue('hub-event', { eventId: event.id }, JOB_OPTIONS);
     return event.id;
   } catch (err) {
@@ -231,7 +234,7 @@ async function post(url, secret, body, { fetchFn = fetch, now = Date.now() } = {
 
 async function finish(id, status, error = null) {
   await db.query(
-    `UPDATE hub_events SET status = $2, payload = NULL, last_error = $3, sent_at = CASE WHEN $2 = 'sent' THEN now() ELSE sent_at END,
+    `UPDATE hub_events SET status = $2, payload = CASE WHEN crm_at IS NULL THEN payload END, last_error = $3, sent_at = CASE WHEN $2 = 'sent' THEN now() ELSE sent_at END,
             updated_at = now() WHERE id = $1`, [id, status, error]);
 }
 
@@ -272,7 +275,10 @@ async function maintenance({ keepDays = 90 } = {}) {
     `SELECT id FROM hub_events WHERE status = 'pending' AND updated_at < now() - interval '1 day' AND attempts < $1`, [MAX_ATTEMPTS]);
   for (const r of stuck) await enqueue('hub-event', { eventId: r.id }, JOB_OPTIONS);
   await db.query(
-    `UPDATE hub_events SET status = 'failed', payload = NULL, updated_at = now() WHERE status = 'pending' AND attempts >= $1`, [MAX_ATTEMPTS]);
+    `UPDATE hub_events SET status = 'failed', payload = CASE WHEN crm_at IS NULL THEN payload END, updated_at = now() WHERE status = 'pending' AND attempts >= $1`, [MAX_ATTEMPTS]);
+  await crmIngest.retry();
+  // Im CRM nachgeholt und zugestellt: Inhalt wird nicht mehr gebraucht
+  await db.query(`UPDATE hub_events SET payload = NULL WHERE payload IS NOT NULL AND crm_at IS NOT NULL AND status <> 'pending'`);
   const removed = await db.query(`DELETE FROM hub_events WHERE status <> 'pending' AND created_at < now() - make_interval(days => $1)`, [keepDays]);
   return { requeued: stuck.length, removed: removed.rowCount };
 }

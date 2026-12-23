@@ -154,7 +154,7 @@ function fakeDb() {
     const r = rows.get(p[0]);
     if (/SET attempts = \$2, last_error = \$3/.test(sql)) Object.assign(r, { attempts: p[1], last_error: p[2] });
     else if (/SET attempts = \$2/.test(sql)) r.attempts = p[1];
-    else if (/SET status = \$2, payload = NULL/.test(sql)) Object.assign(r, { status: p[1], payload: null, last_error: p[2] });
+    else if (/SET status = \$2, payload = CASE/.test(sql)) Object.assign(r, { status: p[1], payload: null, last_error: p[2] });
     else throw new Error(`unerwartet: ${sql}`);
     return { rowCount: 1, rows: [] };
   };

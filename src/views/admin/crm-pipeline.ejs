@@ -1,0 +1,44 @@
+<%- include('../partials/admin-head') %>
+<% var base = '/admin/crm/pipeline/' + kind.slug; var main = stages.filter(function (s) { return !s.side; });
+   var url = function (o) { var p = new URLSearchParams(); p.set('stufe', o.stufe || current.key); if (o.schritt) p.set('schritt', o.schritt); if (o.q) p.set('q', o.q); return base + '?' + p.toString(); }; %>
+<div class="crm-head"><div><h1>Pipeline <%= kind.label %></h1><p><%= intro %></p></div></div>
+<nav class="crm-flow" style="--n:<%= main.length %>" aria-label="Stufen">
+  <% stages.forEach(function (s, i) { var side = s.side ? ' side' : ''; var firstSide = s.side && !stages[i - 1].side; var last = i === main.length - 1 || i === stages.length - 1; %>
+    <% if (firstSide) { %><i aria-hidden="true"></i><% } %>
+    <a class="crm-stage<%= side %><%= i === 0 || firstSide ? ' first' : '' %><%= last ? ' last' : '' %><%= s.key === current.key ? ' on' : '' %>" href="<%= url({ stufe: s.key }) %>" <%- s.key === current.key ? 'aria-current="true"' : '' %>><b><%= s.count %></b><span><%= s.label %></span><small class="muted"><%= s.short %></small></a>
+  <% }) %>
+</nav>
+<section class="crm-rule" aria-label="Regeln der Stufe <%= current.label %>">
+  <div><h2>Gehört hierher, wenn</h2><p><%= current.enter %></p></div>
+  <div><h2>Verlässt die Stufe, wenn</h2><p><%= current.leave %></p></div>
+  <div><h2>Nächster Schritt</h2><p><strong><%= current.next %></strong></p></div>
+</section>
+<% if (steps.length > 1) { %>
+  <nav class="crm-chips" aria-label="Nach nächstem Schritt filtern">
+    <a href="<%= url({ q: q }) %>" class="<%= schritt ? '' : 'on' %>" <%- schritt ? '' : 'aria-current="true"' %>>Alle <%= current.count %></a>
+    <% steps.forEach(function (s) { %><a href="<%= url({ schritt: s.label, q: q }) %>" class="<%= schritt === s.label ? 'on' : '' %>" <%- schritt === s.label ? 'aria-current="true"' : '' %>><%= s.label %> <%= s.count %></a><% }) %>
+  </nav>
+<% } %>
+<% if (current.count) { %>
+<form method="get" class="crm-bar">
+  <input type="hidden" name="stufe" value="<%= current.key %>"><% if (schritt) { %><input type="hidden" name="schritt" value="<%= schritt %>"><% } %>
+  <input type="search" name="q" value="<%= q %>" placeholder="Name oder Ort" aria-label="<%= kind.label %> suchen">
+  <button class="btn small secondary" type="submit">Suchen</button>
+  <% if (q) { %><a href="<%= url({ schritt: schritt }) %>">Suche zurücksetzen</a><% } %>
+  <small class="muted"><%= rows.length %> von <%= current.count %></small>
+</form>
+<% } %>
+<% if (!rows.length) { %>
+  <div class="crm-empty"><p><strong><%= current.count ? 'Kein Treffer.' : 'Hier steht noch niemand.' %></strong> <%= current.count ? 'Versuche eine andere Schreibweise oder „Alle“.' : '' %></p></div>
+<% } else { %>
+  <table class="crm-table">
+    <thead><tr><th><%= kind.label %></th><th>Lage</th><th>Nächster Schritt</th><th>Fällig</th></tr></thead>
+    <tbody><% rows.forEach(function (r) { var s = r.step; %><tr>
+      <td><a href="/admin/crm/betriebe/<%= r.id %>?von=<%= encodeURIComponent(self) %>"><strong><%= r.name %></strong></a><br><small class="muted"><%= [r.city, countryName(r.country)].filter(Boolean).join(', ') %></small></td>
+      <td><%= s.why.replace(/, Wiedervorlage fällig am$/, '') %><% if (r.opted_out_at && r.stage.key !== 'abgemeldet') { %><br><span class="badge bad">E-Mail gesperrt</span><% } %></td>
+      <td><strong><%= s.label %></strong></td>
+      <td data-l="Fällig: "><% if (s.blocked) { %><span class="badge warn">gesperrt</span><% } else if (s.due) { %><%= s.wait ? 'läuft bis ' : s.due > now ? 'ab ' : 'seit ' %><%= formatDate(s.due) %><% } else { %><%= s.wait ? '' : 'sofort' %><% } %></td>
+    </tr><% }) %></tbody>
+  </table>
+<% } %>
+<%- include('../partials/admin-foot') %>

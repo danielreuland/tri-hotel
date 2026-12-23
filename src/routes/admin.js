@@ -1216,10 +1216,10 @@ router.post('/objekte/:entityId/abmeldung', wrap(async (req, res, next) => {
   try {
     if (req.body.action === 'undo') {
       await inquiries.undoOptOut(req.params.entityId, { note: req.body.note }, req.session.admin.id);
-      return res.redirect(withParam(back, 'ok', 'Abmeldung aufgehoben – den Sperrvermerk im Hub bitte dort entfernen'));
+      return res.redirect(withParam(back, 'ok', 'Abmeldung aufgehoben'));
     }
-    const r = await inquiries.adminOptOut(req.params.entityId, { note: req.body.note, rankingId: sub.ranking_id }, req.session.admin.id);
-    res.redirect(withParam(back, 'ok', r.hub ? 'Abmeldung eingetragen und an den Hub gemeldet' : 'Abmeldung eingetragen – ohne bekannte E-Mail-Adresse keine Meldung an den Hub'));
+    await inquiries.adminOptOut(req.params.entityId, { note: req.body.note, rankingId: sub.ranking_id }, req.session.admin.id);
+    res.redirect(withParam(back, 'ok', 'Abmeldung eingetragen, E-Mails sind gesperrt'));
   } catch (err) {
     res.redirect(withParam(back, 'fehler', err.message));
   }
