@@ -21,7 +21,7 @@ const CASES = [
   ['Gardasee im September, nicht zu teuer', { regions: ['gardasee'], months: [9] }],
   ['Mallorca, aber nicht im Juli', { regions: ['mallorca'] }],
   ['Kanaren, aber nicht Lanzarote', { regions: ['kanaren'] }],
-  ['Thailand im Januar mit Pool', { months: [1], must: POOL }],
+  ['Thailand im Januar mit Pool', { regions: ['land-thailand'], months: [1], must: POOL }],
   ['Algarve im Frühling, am liebsten mit Freiwasser in der Nähe', { regions: ['algarve'], months: [3, 4, 5], wish: ['open_water'] }],
   ['Irgendwo warm im März mit reservierten Bahnen', { months: [3], must: ['lanes_reserved'] }],
   ['Zypern, vegan essen und eine Laufbahn in der Nähe', { regions: ['zypern'], must: ['vegan', 'track'] }],
