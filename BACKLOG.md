@@ -25,7 +25,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 | [Klima: Wind und Regentage von Messstationen](#klima-wind-und-regentage-von-messstationen) | ✅ live | 03.11. |
 | [Beschreibungstexte: neuer Prompt und Ablauf](#beschreibungstexte-neuer-prompt-und-ablauf) | ✅ live | 03.11. |
 | [Offen aus „Buchen & Anfragen“](#offen-aus-buchen--anfragen) | 🔧 offen | – |
-| [Partner: Hotels.com, CHECK24, trivago](#partner-hotelscom-check24-trivago) | 🔧 teils live | 27.10. |
+| [Partner: Hotels.com, CHECK24, trivago](#partner-hotelscom-check24-trivago) | ✅ live | 27.12. |
 | [Ratgeber Ferienwohnung + Merkmal](#ratgeber-trainingslager-in-der-ferienwohnung--merkmal-ferienwohnung) | ✅ live | 19.11. |
 | [Partner: FeWo-direkt-Hinweis](#partner-fewo-direkt--hinweis-oder-doch-lieber-in-eine-ferienwohnung) | ✅ umgesetzt | 19.11. |
 | [Startseite aus Bereichen](#startseite-aus-bereichen) | ✅ umgesetzt | 27.10. |
@@ -452,7 +452,7 @@ unverändert; nach den Stationsregentagen gelten 15 von 20 als veraltet (Regenta
 - hotel.de: Such-Adresse mit {q} eintragen (Format unbekannt), damit auch Hotels ohne eigenen Link einen Preis-Link bekommen.
 
 ### Partner: Hotels.com, CHECK24, trivago
-*Stand: Stand 27.10.2026*
+*Stand: 27.12.2026 – alle drei live (Daniel); Nummern für neue Hotels laufen fortlaufend (B-15)*
 
 - **Hotels.com:** live und aktiv seit 27.10.2026 (Migration 065/066, übernimmt Hotel-IDs aus dem Expedia-Link über `id_from`).
   Bedingungen geprüft: 4 % Hotels, 7 Tage; Markenhinweis nennt Expedia, Inc.; sonst wie Expedia (siehe Notiz im Programm).
