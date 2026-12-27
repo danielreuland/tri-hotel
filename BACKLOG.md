@@ -324,7 +324,7 @@ Grundlage: Search-Console-Drilldown 18.11. Viele der gemeldeten Regionen/Länder
         Villa Paraiso, Allsun Bella Paguera, Pra' delle Torri, The Xanthe, Allsun Estrella & Coral de Mar, Kaktus Soma Bay, Elztal-Hotel,
         Radevormwald, Campeggio Arco, The Magnolia, Anfi Emerald Club (Booking in Tauro, 3,85 km), Villa Vista Mar.
   - [x] **Koordinaten Cristallo korrigiert** (28.11.): OSM-Hotel 46,01431 / 11,30243 (Levico Terme, Website + Booking), vorher ca. 26 km
-        daneben. Klima neu, TriScore bleibt 71. **Offen (Daniel):** geprüfte Werte am neuen Ort nachsehen – OSM meldet 400-m-Bahn
+        daneben. Klima neu, TriScore bleibt 71. ✅ Werte am neuen Ort geprüft 27.12. (Daniel). Befund vom 28.11.: OSM meldet 400-m-Bahn
         0,3 km entfernt (bei uns „nein“), Radverleih ≤ 2 km (bei uns „Premium im Hotel“, eher korrekt); Becken/Freiwasser wegen
         Overpass-Störung nicht abgeglichen (Lago di Levico in der Nähe, bei uns „kein Freiwasser“).
   - [x] (27.12. abgehakt, Daniel: Betrieb, läuft über die Aufgaben im Admin) Danach erscheinen Aufgaben „Partnerlink prüfen“ für Live-Hotels ohne Booking-Link – genaue Hotelseite eintragen,
