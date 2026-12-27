@@ -59,7 +59,7 @@ Neue Themen: Überschrift `### B-NN Titel`, darunter `*Stand: …*`, und hier (L
 | B-12 | Seite „Über tri-hotel“: Foto, Kontakt, Angaben | P1 | Daniel | S | Z1 | – | ✅ erledigt | Fotos eingebaut 09.11. (B-30) |
 | B-13 | KI-Texte: Styleguide, 2–3 Mustertexte, 15 veraltete, 8 Entwürfe | P1 | Daniel | M | Z1 | – | ✅ erledigt |  |
 | B-14 | 27 Meldungen „Grunddaten fehlen“ + Import 01.11. prüfen | P1 | Daniel | M | Z3 | – | ✅ erledigt | aus „Zu erledigen“ entfernt |
-| B-15 | Partnerlinks je Hotel (Expedia, CHECK24, trivago, hotel.de) | P1 | Daniel | M | Z2 | – | ✅ erledigt | 60 Hotels bis 17.11.; neue fortlaufend |
+| B-15 | Partnerlinks je Hotel (Expedia, CHECK24, trivago, hotel.de) | P1 | Daniel | M | Z2 | – | ✅ erledigt | 60 Hotels bis 17.11.; neue über die Aufgaben im Admin (Betrieb) |
 | B-16 | Plausible-Ziele und Funnel für alle Sites | P1 | Daniel | S | Z1 | – | ✅ tri-hotel.de | **offen:** Custom Events und Funnel fitnessracing-hotel.de / „alle zusammen“ (Zu erledigen) |
 | B-17 | Search Console auswerten, auch fitnessracing-hotel.de | P1 | Daniel | S | Z1 | – | ✅ tri-hotel.de | `claude/search-console-2026-11.md`; fitnessracing-hotel.de mit der Monatsauswertung Mitte Dezember |
 | B-18 | Keywords validieren (Keyword Planner, Trends) | P1 | Daniel | M | Z1 | – | ✅ erledigt | `claude/keyword-analyse-2026-11.md` |
@@ -452,7 +452,12 @@ unverändert; nach den Stationsregentagen gelten 15 von 20 als veraltet (Regenta
 - hotel.de: Such-Adresse mit {q} eintragen (Format unbekannt), damit auch Hotels ohne eigenen Link einen Preis-Link bekommen.
 
 ### Partner: Hotels.com, CHECK24, trivago
-*Stand: 27.12.2026 – alle drei live (Daniel); Nummern für neue Hotels laufen fortlaufend (B-15)*
+*Stand: 27.12.2026 – alle drei live (Daniel); Nummern je Hotel sind Betrieb: Aufgaben „Partnerlink prüfen“ im Admin*
+
+- **Regeln Expedia/Hotels.com:** keine Gutscheine, keine Expedia-Links in E-Mails/Offline, „Expedia“ nicht in Titeln/Meta-Tags,
+  Social-Media-Posts mit Expedia-Bezug als Werbung kennzeichnen, nicht auf die Marken bieten.
+- **Beim Eintragen:** Bei CHECK24 den Hotelnamen prüfen (die erste Nummer stimmt nicht immer) und den Link einmal im privaten Fenster testen;
+  trivago mit oder ohne „100-“; hotel.de aus `detail?hn=` oder der Ergebnisliste.
 
 - **Hotels.com:** live und aktiv seit 27.10.2026 (Migration 065/066, übernimmt Hotel-IDs aus dem Expedia-Link über `id_from`).
   Bedingungen geprüft: 4 % Hotels, 7 Tage; Markenhinweis nennt Expedia, Inc.; sonst wie Expedia (siehe Notiz im Programm).
@@ -476,11 +481,10 @@ unverändert; nach den Stationsregentagen gelten 15 von 20 als veraltet (Regenta
   landen beide beim Hotel → je Hotel reicht die Nummer (`id_url` mit `search=100-{id}`; `idOf` muss den Präfix „100-“ im
   Parameter erkennen, mit Tests). trivago-Tracking-ID: hängt Awin bei der Weiterleitung selbst an (`cip=…&cip_tc=Tri-hotel_3127993&cip_ext_id=<clickref>`),
   kein eigener Parameter nötig. Awin zählt den Klick (Test 28.10.2026). **trivago aktiv seit Migration 084** (Vorlage, `id_url`, Playitas-Link); `idOf`/`fromId`
-  erkennen Präfix im Parameter (`100-`) und Reisedaten nach `;`. Offen: trivago-Nummern für die übrigen Hotels (Aufgaben
-  „Partnerlink prüfen“). Logo hochgeladen 28.10.
+  erkennen Präfix im Parameter (`100-`) und Reisedaten nach `;`. trivago-Nummern je Hotel: Aufgaben im Admin. Logo hochgeladen 28.10.
   hotel.de: Awin-Programm-ID 16018, **aktiv seit Migration 085** (Ziel `https://www.hotel.de/de/detail?hn=<Nummer>`, getestet:
   landet beim Hotel, Klick gezählt, Awin hängt `awc` an; Nummer auch aus `hotelTeaserKey[0]` der Ergebnisliste; Logo 200×37
-  aus Awin-Werbemitteln hochgeladen). Offen: hotel.de-Nummern für die übrigen Hotels (Aufgaben „Partnerlink prüfen“). Allgemein: Provisionssätze aus Awin,
+  aus Awin-Werbemitteln hochgeladen). hotel.de-Nummern je Hotel: Aufgaben im Admin. Allgemein: Provisionssätze aus Awin,
   Logos aus den Werbemitteln (trivago brand toolbox, CJ, CHECK24, Awin). Logos nur im Buchungskasten, keine Partner-Logoleiste
   (trivago verbietet Logo-Nutzung für eigene Werbung ohne Zustimmung).
 
@@ -945,6 +949,8 @@ Stand 23.12.2026: deployt (Migration 148, Sicherung `/root/backups/tri-hotel-vor
 
 ## Zu erledigen (Daniel)
 [↑ Übersicht](#übersicht)
+- ✅ **Partner-Nummern je Hotel** (Expedia, CHECK24, trivago, hotel.de): am 27.12. abgehakt (Daniel). Neue Hotels laufen über die Aufgaben im Admin
+  („Partnerlink prüfen“) – das ist Betrieb, keine Entwicklung.
 - **Koordinaten Zafiro Alzinar Mar korrigieren** (B-46, 18.11.): stehen 130 m neben Zafiro Tropic in Port d'Alcúdia, laut OSM liegt das
   Hotel in Can Picafort (Carrer de la Saladina, 39.76078, 3.15123). Im Admin unter Stammdaten ändern (zieht Klima und Umgebung nach);
   danach die schon vorhandenen Geo-Werte (Strand, Becken, Bahn, Flughafen) prüfen – vorhandene Werte überschreibt der Nachlauf nicht.
@@ -957,11 +963,6 @@ Stand 23.12.2026: deployt (Migration 148, Sicherung `/root/backups/tri-hotel-vor
   Vilamar ohne Website.
 - **Funnel-Ziele** für fitnessracing-hotel.de und „alle zusammen“ im Dashboard eintragen (bisher nur tri-hotel.de).
 - **Tauern Spa Kaprun: Anfang November erneut senden** (Empfänger-Spamfilter hatte die junge Domain abgewiesen; Adresse korrekt).
-- **Expedia-IDs für die übrigen Hotels** eintragen (Expedia aktiv seit 26.10., 35 Hotels mit Link; Hotels.com übernimmt die
-  Nummer automatisch). Regeln: keine Gutscheine, keine Expedia-Links in E-Mails/Offline, „Expedia“ nicht in Titeln/Meta-Tags,
-  Social-Media-Posts mit Expedia-Bezug als Werbung kennzeichnen, nicht auf die Marken bieten.
-- **CHECK24-Nummern je Hotel** eintragen (Suchlink im Admin beim Hotel; Hotelnamen prüfen – die erste Nummer stimmt nicht
-  immer) und den Link einmal im privaten Fenster testen.
 - **Sovrn Commerce (Notiz 02.11.2026, Konto in Prüfung):** Sammelnetzwerk, Links **ohne Skript** möglich:
   `https://sovrn.co?key=<API Key>&u={url_enc}&cuid={slug}` als Deeplink-Vorlage (kein Code nötig). Nach Freischaltung:
   Daniel gibt den **API Key** (öffentlich, steht in jedem Link; commerce.sovrn.com → Sites). **Secret Key** nur selbst in die
@@ -989,8 +990,6 @@ Stand 23.12.2026: deployt (Migration 148, Sicherung `/root/backups/tri-hotel-vor
     Aggregator „geschlossen“ (ES 4 %); offen u. a. Webgains ES (6 %, DE geschlossen) und Impact.com ES. Bei Zafiro nachfragen,
     über welches Netzwerk der deutsche Markt läuft.
   - Zafiro Palace Alcudia stand dreimal im Ranking – zusammengeführt mit Migration 080 (alte Adressen leiten per 301 um).
-- **trivago- und hotel.de-Nummern je Hotel** eintragen (Aufgaben „Partnerlink prüfen“, Google-Suchlink im Admin beim Hotel;
-  trivago mit oder ohne „100-“, hotel.de aus detail?hn= oder der Ergebnisliste).
 - Partnerprogramme: Awin-Publisher-/Programm-ID für HolidayCheck nach Freigabe; Booking-Bewerbung, sobald Search Console
   indexierte Seiten zeigt.
 - Plausible: Ziele und Custom Properties anlegen – Liste unter B-16.
