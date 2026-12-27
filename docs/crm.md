@@ -66,13 +66,14 @@ Befund 27.12.: 26 Kontakte, 12 Einwilligungen und 1 Sperre sind hier; seit 23.12
 290 automatische Vermerke, 12 automatisch angelegte „Interessiert“-Einträge und das Änderungsprotokoll, nichts von Hand Gepflegtes.
 Jeder Schritt mit eigener Freigabe von Daniel:
 
-1. **Statische Seite live** (vorbereitet in `static-sites/danielreuland.com/`):
+1. ✅ 27.12.2026: **Statische Seite live** (`static-sites/danielreuland.com/`), Hub-App aus PM2 entfernt, Sicherung der nginx-Datei
+   `/root/danielreuland.com.nginx.bak-202612272108`. So ging es:
    Dateien hochladen (`static-sites/README.md`), vorhandene nginx-Datei nach `/root/` sichern, `nginx.conf` nach
    `/etc/nginx/sites-available/danielreuland.com` kopieren, `nginx -t && systemctl reload nginx`. Prüfen: `/`, `/impressum`, `/datenschutz` 200,
    `/admin` und `/internal/v1/events` 404, www → ohne www. Erst danach `pm2 stop danielreuland-com && pm2 delete danielreuland-com && pm2 save`
    (nur stoppen reicht nicht: der Server-Wächter meldet gestoppte Apps).
    Zurück: gesicherte nginx-Datei einspielen, App wie in `docs/deploy.md` des Hub-Repos mit PM2 starten.
-2. **Eine Woche beobachten**, Datenbank `danielreuland` bleibt unverändert.
+2. **Eine Woche beobachten** (bis 03.01.2027), Datenbank `danielreuland` bleibt unverändert.
 3. **Sichern:** Dump verschlüsseln (Passwort nur bei Daniel), Wiederherstellung testen. Vorschlag: bis 31.03.2027 aufbewahren.
 4. **Löschen:** Datenbank und Rolle `danielreuland`, `/var/www/danielreuland-com`, `/root/danielreuland-com.env.bak-…`. Die täglichen
    Server-Backups enthalten die Datenbank noch etwa 14 Tage, Kopien außer Haus gesondert prüfen. In der Google Cloud Console nur die

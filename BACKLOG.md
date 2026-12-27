@@ -155,12 +155,12 @@ Hinweis: Hotels der Toskana und Campeggio Arco bekommen beim nächsten Geo-Lauf 
 |---|---|---|---|---|---|---|---|
 | B-50 | Kanzlei prüft die Hotel-Ansprache: (a) Sind Anfrage-Mail und Erinnerungen Werbung nach § 7 UWG bzw. Art. 21 LSSI (DE und ES)? (b) Reicht die Kooperations-Einwilligung per persönlichem Link ohne Double-Opt-in? | P0 | Daniel | M | Z6 | – | offen |
 | B-56 | Double-Opt-in für die Kooperations-Einwilligung vor der ersten Werbemail (oder B-50 (b) abwarten); keine Werbemail ohne bestätigte Einwilligung. Anfrage-Mail ist schon redaktionell (D1) | P1 | Dev | S | Z6 | B-50 (b) | offen |
-| B-51 | Gewerbe anmelden (Kleinunternehmerregelung prüfen) | P1 | Daniel | S | Z2 | – | offen |
+| B-51 | Gewerbe anmelden | P1 | Daniel | S | Z2 | – | ✅ erledigt 27.12. (Anmeldung an die Stadt Kaiserslautern gesendet, Daniel); Kleinunternehmerregelung → B-54 |
 | B-52 | Open-Meteo: Abo oder eigener Server (E-13) | P1 | Daniel + Dev | M | Z3 | – | ⏸ zurückgestellt 15.12. |
 | B-95 | KI-Suche per Text, später Sprache (`/ki-suche`) | P2 | Dev + Daniel | L | – | – | ⏸ live, Schalter aus; siehe [B-95](#b-95-ki-suche-per-text) |
-| B-94 | CRM aus dem Hub nach tri-hotel umziehen (Betriebe, Kontakte, Pipeline Hotel, Pipeline Camp-Anbieter) | P1 | Dev + Daniel | L | Z6 | – | 🔧 live seit 23.12. (Migration 147, Tests auf dem Server 523/523, 6 ohne DB übersprungen; Sicherung `/root/backups/tri-hotel-vor-147-20261223-1405.dump`), Import 23.12.: 26 Kontakte, 12 mit Einwilligung, 1 Sperre, ohne Abweichung; Hub-Verbindung getrennt 23.12.; **offen:** Hub abschalten, Hub-DB sichern und löschen | [docs/crm.md](docs/crm.md) |
+| B-94 | CRM aus dem Hub nach tri-hotel umziehen (Betriebe, Kontakte, Pipeline Hotel, Pipeline Camp-Anbieter) | P1 | Dev + Daniel | L | Z6 | – | 🔧 live seit 23.12. (Migration 147, Tests auf dem Server 523/523, 6 ohne DB übersprungen; Sicherung `/root/backups/tri-hotel-vor-147-20261223-1405.dump`), Import 23.12.: 26 Kontakte, 12 mit Einwilligung, 1 Sperre, ohne Abweichung; Hub-Verbindung getrennt 23.12.; Hub-App abgeschaltet 27.12., danielreuland.com ist wieder statisch; **offen:** Hub-DB sichern und löschen (ab 03.01.2027), Hub-Code entfernen | [docs/crm.md](docs/crm.md) |
 | B-53 | Datenschutz im Hub prüfen, dann `PRIVACY_CRM_SECTION=on` | P1 | Daniel | S | Z6 | – | entfällt mit dem Abschalten des Hubs (B-94) |
-| B-54 | Steuerliche Behandlung klären (Umsatzsteuer ab Überschreiten von 25.000 €) | P2 | Daniel | S | Z2 | B-51 | offen |
+| B-54 | Steuerliche Behandlung klären (Kleinunternehmerregelung, Umsatzsteuer ab Überschreiten von 25.000 €) | P2 | Daniel | S | Z2 | B-51 | offen |
 | B-55 | AGB für Partnerleistungen; Datenschutzerklärung um Partneranfragen und Tracking erweitern | P2 | Daniel + Dev | M | Z2 | B-51 | offen |
 
 Befund 22.11. (Code und Live-Stand):
@@ -170,7 +170,7 @@ Befund 22.11. (Code und Live-Stand):
 - **B-56:** Steht gegen die Entscheidung vom 04.11. („kein Double-Opt-in“, siehe D1) – daher zuerst B-50 (b). Technik ist zur
   Hälfte da: `services/hub-events.js` (`contactConsent`) und der Hub verarbeiten `doubleOptIn` schon; in tri-hotel fehlen nur
   Bestätigungsmail und Bestätigungslink (Aufwand S passt). Bis dahin gilt: Kontakte mit `verification: personal_link` nicht werblich anschreiben.
-- **B-51:** **Dringender als P1:** Partnerlinks mit Provision sind seit Oktober live (Expedia, Hotels.com, CHECK24, trivago,
+- **B-51:** ✅ erledigt 27.12. (Anmeldung gesendet). Befund vom 22.11.: **Dringender als P1:** Partnerlinks mit Provision sind seit Oktober live (Expedia, Hotels.com, CHECK24, trivago,
   hotel.de, FeWo-direkt) und der Partner-Button-Test (B-89) läuft – Einnahmen können also schon entstehen. Ersetzt den alten
   Punkt „Gewerbeanmeldung vor Provisionen“ (Zu erledigen) und ist Voraussetzung für [Paket D](#paket-d-conversion).
 - **B-52 – Entscheidung 15.12. (Daniel): vorerst so lassen**, weil derzeit kaum neue Hotels dazukommen (Klimadaten werden je Objekt
@@ -994,7 +994,7 @@ Stand 23.12.2026: deployt (Migration 148, Sicherung `/root/backups/tri-hotel-vor
   indexierte Seiten zeigt.
 - Plausible: Ziele und Custom Properties anlegen – Liste unter B-16.
 - Hunter.io-Konto („account restricted“) prüfen (B-24, dazu: Hub-Punkt Google-Secret abhaken, Weiterleitung daniel@ abschalten).
-- Gewerbeanmeldung vor Provisionen → [B-51](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) (Partnerlinks sind schon live).
+- ✅ Gewerbeanmeldung (27.12. an die Stadt Kaiserslautern gesendet) → [B-51](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) (Partnerlinks sind schon live).
 - Alte Erinnerung „Off-Site-Backup“ auf dem Firmen-Mac löschen (neue liegt auf dem privaten Mac, 04.01.2027).
 
 ## Zur Info: Server-Konfiguration (nur `.env`, nicht im Repo)
