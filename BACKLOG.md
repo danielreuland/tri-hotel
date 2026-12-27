@@ -329,7 +329,7 @@ Grundlage: Search-Console-Drilldown 18.11. Viele der gemeldeten Regionen/Länder
         Overpass-Störung nicht abgeglichen (Lago di Levico in der Nähe, bei uns „kein Freiwasser“).
   - [x] (27.12. abgehakt, Daniel: Betrieb, läuft über die Aufgaben im Admin) Danach erscheinen Aufgaben „Partnerlink prüfen“ für Live-Hotels ohne Booking-Link – genaue Hotelseite eintragen,
         keine Suchlinks.
-  - [ ] Prüfen, ob trivago/hotel.de im Admin vor Booking stehen sollen (die Migration ordnet nur hinter Expedia/CHECK24 ein).
+  - [x] Reihenfolge entschieden 27.12. (Daniel): bleibt Expedia, CHECK24, Booking.com, Hotels.com, trivago, hotel.de.
 - **Später:** Mietwagen, Transfers, Aktivitäten aus demselben Programm für Ratgeber-/Regionsseiten (nicht je Hotel).
 - **Nach Deploy:** `npm run migrate`, `/admin/partner` mit Test-Sitzung prüfen, `node scripts/check-meta-brands.js https://tri-hotel.de`.
 
