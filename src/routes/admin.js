@@ -405,7 +405,8 @@ router.get('/meldungen/:id', wrap(async (req, res, next) => {
     review,
     placeSearch,
     placesEnabled: places.enabled(),
-    bestMonths: require('../lib/seo').bestMonths(d.ranking.formula, d.climate),
+    bestMonths: require('../lib/seo').bestMonths(d.ranking.formula, d.entity
+      ? (await require('../services/stations').windResolver(d.ranking))(d.entity, d.climate) : d.climate),
     placesMapsLink: places.mapsLink,
     title: d.entity ? d.entity.name : d.sub.entity_name,
     ...d,

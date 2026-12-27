@@ -8,6 +8,7 @@ const db = require('../db');
 const config = require('../config');
 const geo = require('./geo');
 const { WINDY_KMH } = require('./climate');
+const { primaryRegion } = require('../lib/seo');
 
 const SEARCH = 'https://www.ncei.noaa.gov/access/services/search/v1/data';
 const DATA = 'https://www.ncei.noaa.gov/access/services/data/v1';
@@ -185,14 +186,68 @@ async function applyEntity(entityId) {
   }
 }
 
+// Bezugspunkt einer Region: Klimapunkt, sonst Mittelpunkt
+function regionPoint(region) {
+  const cp = region.climate_point || {};
+  return cp.lat ? { lat: Number(cp.lat), lng: Number(cp.lng) } : { lat: Number(region.lat), lng: Number(region.lng) };
+}
+
+// Automatische Suche: Umkreis der Region (15 bis REGION_MAX_KM) und ähnliche Höhe
+function regionSearch(region) {
+  const elevation = (region.climate_point || {}).elevation_m ?? null;
+  return {
+    radiusKm: Math.min(REGION_MAX_KM, Math.max(15, Number(region.radius_km) || REGION_MAX_KM)),
+    elevation, maxElevDiff: elevation !== null ? MAX_ELEV_DIFF_M : null,
+  };
+}
+
+const COLUMN = { wind: 'wind_station', rain: 'rain_station' };
+
+// Im Admin gewählte Station (ref.manual): bleibt bei jeder Neuberechnung, nur Messwerte und Entfernung werden aufgefrischt
+async function manualStation(ref, point) {
+  const st = await db.one('SELECT * FROM weather_stations WHERE id = $1', [ref.id]);
+  if (!st) return { ref };
+  const res = await stationMonths(st);
+  return { ref: { ...ref, distance_km: round1(geo.distanceKm(point, { lat: Number(st.lat), lng: Number(st.lng) })), period: res.station.period } };
+}
+
+// Auswahl für den Admin: Stationen bis REGION_MAX_KM um den Klimapunkt, nächste zuerst (ohne Prüfung der Messwerte)
+async function candidates(region) {
+  const point = regionPoint(region);
+  const [wind, rain] = await Promise.all(['wind', 'rain'].map((k) => search(k, point, REGION_MAX_KM)));
+  const view = (list) => list.slice(0, 15).map((s) => ({ id: s.id, name: titleCase(s.name), distance_km: s.distance_km }));
+  return { wind: view(wind), rain: view(rain) };
+}
+
+// Station einer Region von Hand setzen. stationId leer = wieder automatisch wählen (nächste passende Station).
+// Zu wenige Messwerte: Fehler, die bisherige Zuordnung bleibt. Rückgabe: kurzer Text fürs Protokoll
+async function setRegionStation(region, kind, stationId) {
+  if (!COLUMN[kind]) throw new Error('Unbekannte Messgröße');
+  const point = regionPoint(region);
+  let ref = null;
+  if (stationId) {
+    const st = (await search(kind, point, REGION_MAX_KM)).find((s) => s.id === stationId);
+    if (!st) throw new Error('Station nicht im Umkreis gefunden');
+    const res = await stationMonths(st);
+    const n = validMonths(res.months, kind === 'wind' ? 'wind_kmh' : 'rain_days');
+    if (n < MIN_MONTHS) throw new Error(`${titleCase(st.name)}: nur ${n} Monate mit genug Messwerten (nötig ${MIN_MONTHS})`);
+    ref = { id: st.id, name: titleCase(st.name), distance_km: st.distance_km, period: res.station.period, manual: true };
+  } else {
+    const best = await bestStation(kind, point, regionSearch(region));
+    ref = best ? best.ref : null;
+  }
+  await db.query(`UPDATE regions SET ${COLUMN[kind]} = $2 WHERE id = $1`, [region.id, ref ? JSON.stringify(ref) : null]);
+  await applyRegion(region.id);
+  return `${kind === 'wind' ? 'Wind' : 'Regen'}: ${ref ? `${ref.name} (${ref.distance_km} km${ref.manual ? ', von Hand gewählt' : ''})` : 'Modell (keine Station)'}`;
+}
+
 // Region: Stationen neu bestimmen (Netz), speichern, übernehmen. Rückgabe: kurzer Text für Admin/Protokoll
 async function updateRegion(region) {
-  const cp = region.climate_point || {};
-  const point = cp.lat ? { lat: Number(cp.lat), lng: Number(cp.lng) } : { lat: Number(region.lat), lng: Number(region.lng) };
-  const radiusKm = Math.min(REGION_MAX_KM, Math.max(15, Number(region.radius_km) || REGION_MAX_KM));
-  const elevation = cp.elevation_m ?? null;
-  const wind = await bestStation('wind', point, { radiusKm, elevation, maxElevDiff: elevation !== null ? MAX_ELEV_DIFF_M : null });
-  const rain = await bestStation('rain', point, { radiusKm, elevation, maxElevDiff: elevation !== null ? MAX_ELEV_DIFF_M : null });
+  const point = regionPoint(region);
+  const saved = (await db.one('SELECT wind_station, rain_station FROM regions WHERE id = $1', [region.id])) || {};
+  const pick = (kind) => (saved[COLUMN[kind]] && saved[COLUMN[kind]].manual ? manualStation(saved[COLUMN[kind]], point) : bestStation(kind, point, regionSearch(region)));
+  const wind = await pick('wind');
+  const rain = await pick('rain');
   await db.query('UPDATE regions SET wind_station = $2, rain_station = $3 WHERE id = $1',
     [region.id, wind ? JSON.stringify(wind.ref) : null, rain ? JSON.stringify(rain.ref) : null]);
   await applyRegion(region.id);
@@ -219,6 +274,37 @@ async function regionWind(region) {
   return months.some((m) => m.wind_kmh !== null) ? { station: region.wind_station, region: region.name, months } : null;
 }
 
+// Klima eines Objekts um Wind und Starkwindtage der Regionsstation ergänzen (rein) – Objekte haben keine eigene Windstation.
+// Grundlage der besten Reisezeit mit Zusatzgrenzen (formula.best_time.limits); ohne Station bleibt das Klima, wie es ist
+function withWind(climate, months) {
+  if (!months || !months.length) return climate;
+  return climate.map((c) => {
+    const w = months.find((x) => Number(x.month) === Number(c.month));
+    return w ? { ...c, wind_kmh: w.wind_kmh, windy_days: w.windy_days } : c;
+  });
+}
+
+// Windwerte der Stationen mehrerer Regionen in einer Abfrage: Map Region-ID → Monatswerte (nur Regionen mit Windstation)
+async function windByRegion(regions) {
+  const list = (regions || []).filter((r) => r.wind_station);
+  if (!list.length) return new Map();
+  const rows = await db.many('SELECT station_id, month, wind_kmh, windy_days FROM weather_station_monthly WHERE station_id = ANY($1) ORDER BY month',
+    [[...new Set(list.map((r) => r.wind_station.id))]]);
+  return new Map(list.map((r) => [r.id, rows.filter((x) => x.station_id === r.wind_station.id)]));
+}
+
+// Funktion (Objekt, Klima) → Klima mit Wind der Hauptregion, für alle Objekte eines Rankings. Dieselbe Region wie auf der Objektseite
+async function windResolver(ranking) {
+  const limits = ((ranking.formula || {}).best_time || {}).limits;
+  if (!ranking.site_id || !Array.isArray(limits) || !limits.length) return (entity, climate) => climate;
+  const regions = await require('./areas').regions(ranking.site_id);
+  const wind = await windByRegion(regions);
+  return (entity, climate) => {
+    const region = primaryRegion(entity, regions);
+    return withWind(climate, region ? wind.get(region.id) : null);
+  };
+}
+
 // Quellenhinweis für Seiten: „Messstation X (12 km, 2023–2025)“
 function stationText(ref) {
   return ref ? `Messstation ${ref.name} (${String(ref.distance_km).replace('.', ',')} km, ${ref.period})` : null;
@@ -226,5 +312,5 @@ function stationText(ref) {
 
 module.exports = {
   period, isdWindKmh, aggregateWind, aggregateRain, titleCase, search, stationMonths, bestStation,
-  applyRegion, applyEntity, updateRegion, updateEntity, regionWind, stationText, HOTEL_RAIN_KM, MAX_ELEV_DIFF_M,
+  applyRegion, applyEntity, candidates, setRegionStation, regionSearch, updateRegion, updateEntity, regionWind, withWind, windResolver, stationText, HOTEL_RAIN_KM, MAX_ELEV_DIFF_M,
 };

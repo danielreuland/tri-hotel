@@ -6,6 +6,7 @@ const { logAction } = require('../lib/audit');
 const { slugify } = require('../lib/util');
 const regionData = require('../services/region-data');
 const regionText = require('../services/region-text');
+const stations = require('../services/stations');
 const pageSeo = require('../services/page-seo');
 const { REGION_RULES } = require('../lib/seo');
 
@@ -83,7 +84,7 @@ async function render(res, extra = {}) {
     r.member_names = rows.filter((c) => c.parent_id === r.id).map((c) => c.name);
     r.excluded_names = (r.exclude_ids || []).map((x) => byId.get(x)).filter(Boolean).map((x) => x.name);
   }
-  res.render('admin/regions', { pairs, title: 'Regionen', rows, sites, errors: [], flash: null, edit: null, climatePointText: regionData.climatePointText, lowM: regionData.LOW_M, minHotels: regionData.MIN_HOTELS, ...extra });
+  res.render('admin/regions', { pairs, title: 'Regionen', rows, sites, errors: [], flash: null, edit: null, stationList: null, stationError: null, climatePointText: regionData.climatePointText, lowM: regionData.LOW_M, minHotels: regionData.MIN_HOTELS, ...extra });
 }
 
 router.get('/', wrap(async (req, res) => render(res, { flash: req.query.ok || null })));
@@ -155,7 +156,47 @@ router.post('/:id/daten', wrap(async (req, res, next) => {
 router.get('/:id', wrap(async (req, res, next) => {
   const edit = await db.one('SELECT * FROM regions WHERE id = $1', [req.params.id]);
   if (!edit) return next();
-  render(res, { edit });
+  // Messstationen im Umkreis nur auf Wunsch laden (Abruf bei NOAA)
+  let stationList = null;
+  let stationError = null;
+  if (req.query.stationen === '1' && edit.match_rule === 'radius') {
+    try {
+      stationList = await stations.candidates(edit);
+    } catch (err) {
+      stationError = `Messstationen nicht abrufbar (${err.message}) – später erneut versuchen.`;
+    }
+  }
+  return render(res, { edit, stationList, stationError });
+}));
+
+// Messstation für Wind und Regen von Hand wählen (leer = automatisch). Im Hintergrund: Der Abruf der Messwerte kann dauern;
+// ein Fehler steht danach bei der Region in der Spalte „Daten“
+router.post('/:id/stationen', wrap(async (req, res, next) => {
+  const region = await db.one(`SELECT * FROM regions WHERE id = $1 AND match_rule = 'radius'`, [req.params.id]);
+  if (!region) return next();
+  const changes = ['wind', 'rain'].flatMap((kind) => {
+    const v = req.body[kind];
+    const cur = region[`${kind}_station`];
+    const now = cur && cur.manual ? cur.id : '';
+    return typeof v === 'string' && v !== now && (v === '' || /^(isd|ghcn):[\w-]{1,40}$/i.test(v)) ? [{ kind, id: v || null }] : [];
+  });
+  if (!changes.length) return res.redirect(`/admin/regionen?ok=${encodeURIComponent(`${region.name}: Messstationen unverändert`)}`);
+  (async () => {
+    const done = [];
+    const errors = [];
+    for (const c of changes) {
+      try {
+        done.push(await stations.setRegionStation(region, c.kind, c.id));
+      } catch (err) {
+        errors.push(`Messstation ${c.kind === 'wind' ? 'Wind' : 'Regen'}: ${err.message} (bisherige Zuordnung bleibt)`);
+      }
+    }
+    // andere Hinweise (z. B. Wassertemperatur) stehen lassen, nur frühere zur Stationswahl ersetzen
+    const kept = String(region.data_error || '').split(' · ').filter((t) => t && !/^Messstation (Wind|Regen):/.test(t));
+    await db.query('UPDATE regions SET data_error = $2 WHERE id = $1', [region.id, [...kept, ...errors].join(' · ') || null]);
+    await logAction(req.session.admin.id, 'region', region.id, 'set_region_stations', { result: done, errors });
+  })().catch((err) => console.error('[regionen]', err.message));
+  return res.redirect(`/admin/regionen?ok=${encodeURIComponent(`${region.name}: Messwerte werden geladen (bis zu 2 Minuten) – Seite später neu laden`)}`);
 }));
 
 router.post('/:id?', wrap(async (req, res) => {

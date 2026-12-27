@@ -145,3 +145,11 @@ test('Vorlagen: Plausible-Eigenschaften nur aus der bekannten Liste', () => {
   for (const f of walk(path.join(__dirname, '../src/views'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/data-goal-prop-([a-z0-9_-]+)=/g)) props.add(m[1]);
   assert.deepEqual([...props].sort(), ['anbieter', 'anzahl', 'art', 'liste', 'position', 'quelle', 'variante', 'weg']);
 });
+
+test('audience: Besucher und Besuche der gewählten Seiten, unbekannt ohne Plausible (B-35)', () => {
+  assert.deepEqual(funnel.audience([{ visitors: 40, visits: 50, pageviews: 160 }]), { visitors: 40, visits: 50, pageviews: 160, pagesPerVisit: 3.2, sites: 1 });
+  const both = funnel.audience([{ visitors: 40, visits: 50, pageviews: 160 }, { visitors: 10, visits: 10, pageviews: 20 }, { error: true }, null]);
+  assert.deepEqual([both.visitors, both.visits, both.pagesPerVisit, both.sites], [50, 60, 3, 2]);
+  assert.equal(funnel.audience([null, { error: true }]), null);
+  assert.equal(funnel.audience([{ visitors: 0, visits: 0, pageviews: 0 }]).pagesPerVisit, null);
+});

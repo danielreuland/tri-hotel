@@ -191,6 +191,16 @@ function sum(list) {
   return known.length ? known.reduce((a, b) => a + b, 0) : null;
 }
 
+// Besucher und Besuche des Zeitraums über die gewählten Domains. list: Ergebnisse von analytics.rangeStats je Domain.
+// null, wenn keine Domain Werte liefert; pagesPerVisit nur mit Besuchen
+function audience(list) {
+  const known = list.filter((r) => r && !r.error);
+  if (!known.length) return null;
+  const add = (k) => known.reduce((a, r) => a + r[k], 0);
+  const visits = add('visits');
+  return { visitors: add('visitors'), visits, pageviews: add('pageviews'), pagesPerVisit: visits ? Math.round((add('pageviews') / visits) * 10) / 10 : null, sites: known.length };
+}
+
 async function load(site, ranking, periodKey, scopeKey) {
   const range = periodRange(PERIODS[periodKey] ? periodKey : '30');
   const all = await domains();
@@ -201,10 +211,11 @@ async function load(site, ranking, periodKey, scopeKey) {
   const chosenSet = new Set(chosen.map((d) => d.domain));
   const per = chosen.map((d) => queries(d, all, chosenSet, ranking));
   const has = (o) => Object.keys(o).length > 0;
-  const [totals, pages, goalRes] = await Promise.all([
+  const [totals, pages, goalRes, audienceRes] = await Promise.all([
     Promise.all(per.map((q) => analytics.pageviews(q.site, range.from, range.to, q.groupSite === q.site ? q.pages : {}))),
     Promise.all(per.map((q) => (q.groupSite !== q.site && has(q.pages) ? analytics.pageviews(q.groupSite, range.from, range.to, q.pages, { total: false }) : null))),
     Promise.all(per.map((q) => (has(q.goals) ? analytics.events(q.groupSite, range.from, range.to, q.goals) : null))),
+    Promise.all([...new Set(per.map((q) => q.site))].map((s) => analytics.rangeStats(s, range.from, range.to))),
   ]);
   // Seiten-Stufen auf der eigenen Site stecken im Ergebnis der Gesamtzahl
   const pageRes = pages.map((p, i) => (per[i].groupSite === per[i].site ? totals[i] : p));
@@ -231,13 +242,13 @@ async function load(site, ranking, periodKey, scopeKey) {
   const single = scope === ALL ? null : chosen[0];
   return {
     range, periods: PERIODS, scope, scopes, domains: all.map((d) => d.domain), pageStages: PAGE_STAGES, goalStages: GOAL_STAGES,
-    rows: rows(values, await goals(site.id, scope), range, labels), analytics: status,
+    rows: rows(values, await goals(site.id, scope), range, labels), analytics: status, audience: audience(audienceRes),
     // Einstellungen der gewählten Domain fürs Admin-Formular (bei „alle zusammen“ nicht editierbar)
     plausible: single ? { domain: single.domain, ...(single.plausible || {}) } : null,
   };
 }
 
 module.exports = {
-  STAGES, PAGE_STAGES, GOAL_STAGES, PERIODS, ALL, periodRange, rows, clickDomain, scopeOf, sum, domains, entityFilter,
+  STAGES, PAGE_STAGES, GOAL_STAGES, PERIODS, ALL, periodRange, rows, clickDomain, scopeOf, sum, audience, domains, entityFilter,
   plausibleConfig, queries, plausibleValues, savePlausible, goals, saveGoals, load,
 };

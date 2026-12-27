@@ -25,8 +25,8 @@ async function overview(domain) {
   try {
     const site = { site_id: domain };
     const [week, month, days, pages, sources] = await Promise.all([
-      get('aggregate', { ...site, period: '7d', metrics: 'visitors,pageviews' }),
-      get('aggregate', { ...site, period: '30d', metrics: 'visitors,pageviews' }),
+      get('aggregate', { ...site, period: '7d', metrics: 'visitors,visits,pageviews' }),
+      get('aggregate', { ...site, period: '30d', metrics: 'visitors,visits,pageviews' }),
       get('timeseries', { ...site, period: '30d', metrics: 'visitors,pageviews' }),
       get('breakdown', { ...site, period: '7d', property: 'event:page', metrics: 'pageviews', limit: 6 }),
       get('breakdown', { ...site, period: '7d', property: 'visit:source', metrics: 'visitors', limit: 6 }),
@@ -91,16 +91,24 @@ async function pageStats(domain, path, from, to, { cacheMs = 6 * 60 * 60 * 1000 
 }
 
 // Unique Visitors, Besuche und Seitenaufrufe eines Tages (YYYY-MM-DD). Ergebnis: { visitors, visits, pageviews }, null oder { error: true }
-async function dayStats(domain, day) {
+const dayStats = (domain, day) => rangeStats(domain, day, day);
+
+// Dasselbe für einen Zeitraum (je einschließlich)
+async function rangeStats(domain, from, to) {
   if (!config.plausibleApiKey || !apiBase() || !domain) return null;
+  const key = `range:${domain}:${from}:${to}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
   try {
-    const r = await get('aggregate', { site_id: domain, period: 'custom', date: `${day},${day}`, metrics: 'visitors,visits,pageviews' });
+    const r = await get('aggregate', { site_id: domain, period: 'custom', date: `${from},${to}`, metrics: 'visitors,visits,pageviews' });
     const val = (v) => Number(v && typeof v === 'object' ? v.value : v) || 0;
-    return { visitors: val(r.visitors), visits: val(r.visits), pageviews: val(r.pageviews) };
+    const data = { visitors: val(r.visitors), visits: val(r.visits), pageviews: val(r.pageviews) };
+    cache.set(key, { at: Date.now(), data });
+    return data;
   } catch (err) {
     console.error('[analytics]', err.message);
     return { error: true };
   }
 }
 
-module.exports = { overview, pageviews, events, pageStats, dayStats };
+module.exports = { overview, pageviews, events, pageStats, dayStats, rangeStats };

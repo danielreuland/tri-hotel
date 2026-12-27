@@ -131,7 +131,7 @@
       </div>
     </form>
 
-    <% if (searchActive && month && !trip.weather && !trip.lowRain) { %><p class="hint" style="margin-top:-6px">Mit Reisemonat ohne Wetterwunsch zählt die gute Reisezeit (<%= formula.best_time ? formula.best_time.min + '–' + formula.best_time.max + ' °C Ø-Tageshöchstwert' : 'laut Klima' %>). Wetter und Regen gelten nur zusammen mit einem Reisemonat.</p><% } %>
+    <% if (searchActive && month && !trip.weather && !trip.lowRain) { %><p class="hint" style="margin-top:-6px">Mit Reisemonat ohne Wetterwunsch zählt die gute Reisezeit (<%= bestTimeRule || 'laut Klima' %>). Wetter und Regen gelten nur zusammen mit einem Reisemonat.</p><% } %>
     <% if (relax.length) { %>
       <div class="card relax-hints"><p style="margin:0 0 6px"><strong><%= ranked.length ? 'Nur wenige Treffer.' : 'Kein ' + ranking.entity_label_sg + ' passt zu allen Wünschen.' %></strong> So findest du mehr:</p>
         <p class="chips" style="margin:0"><% relax.forEach(function (r) { %><a class="chip" href="<%= r.href %>"><%= r.label %> · <%= r.count %></a><% }) %></p></div>

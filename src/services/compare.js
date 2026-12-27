@@ -50,6 +50,7 @@ async function load(ranking, slugs) {
   const [categories, criteria] = await Promise.all([rankings.getCategories(ranking.id), rankings.getCriteria(ranking.id)]);
   const opts = await rankings.scoreOptions(ranking);
   const formula = scoring.withDefaults(ranking.formula);
+  const withRegionWind = await require('./stations').windResolver(ranking);
 
   for (const e of entities) {
     const [facts, climate] = await Promise.all([rankings.getFacts(e.id, ranking.id), rankings.getClimate(e.id)]);
@@ -57,7 +58,7 @@ async function load(ranking, slugs) {
     e.factBy = new Map(facts.map((f) => [f.criterion_id, f]));
     e.detailBy = new Map(e.result.details.map((d) => [d.criterionId, d]));
     e.label = scoring.labelFor(e.score, ranking.labels);
-    e.bestTime = seo.monthRanges(seo.bestMonths(formula, climate), MONTHS) || null;
+    e.bestTime = seo.monthRanges(seo.bestMonths(formula, withRegionWind(e, climate)), MONTHS) || null;
     e.featureList = await features.forEntity(ranking.entity_type, e.id);
     e.partnerGroups = partners.groupLinks(await partners.linksFor(e), e.slug);
     e.campList = await camps.forEntity(e.id, ranking.id);

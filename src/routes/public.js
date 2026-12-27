@@ -177,6 +177,7 @@ async function renderList(req, res, ranking) {
       seo.itemListLd(ranking.name, allRanked.slice(0, 20).map((e) => ({ name: e.name, url: `${siteUrl}${entityPath(ranking, e)}` }))),
     ],
     areaOverview: overview,
+    bestTimeRule: regionGuide.bestTimeRule(ranking.formula),
     fullWidth: true,
     ranking,
     content,
@@ -382,10 +383,7 @@ async function renderEntity(req, res, ranking, slug) {
   // Wind: Messstation der Region (Hotels selbst haben keine eigene Windstation)
   const regionWind = await require('../services/stations').regionWind(region);
   // Beste Reisezeit: Klima des Hotels plus Starkwind der Region (für Zusatzgrenzen aus formula.best_time.limits)
-  const climateForBest = climate.map((c) => {
-    const w = regionWind ? regionWind.months.find((x) => Number(x.month) === Number(c.month)) : null;
-    return w ? { ...c, wind_kmh: w.wind_kmh, windy_days: w.windy_days } : c;
-  });
+  const climateForBest = require('../services/stations').withWind(climate, regionWind && regionWind.months);
   const bestList = seo.bestMonths(ranking.formula, climateForBest);
   const text = await db.one(`SELECT summary, body, published_at, model IS NOT NULL AS ai FROM entity_texts WHERE entity_id = $1 AND ranking_id = $2 AND status = 'published'`, [entity.id, ranking.id]);
 

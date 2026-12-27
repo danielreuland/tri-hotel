@@ -18,7 +18,7 @@
       <% } else { %><small>
         <% if (r.data_computed_at) { %><%= formatDate(r.data_computed_at) %> · <% } %>
         Klima <%= r.climate_months === 12 ? '✓' : '–' %><% if (r.climate_point) { %> (<%= climatePointText(r.climate_point) %>)<% } %> · Wasser <%= r.sea_point ? (r.sea_point.points ? '✓ (' + r.sea_point.points.length + ' Küstenpunkte)' : '✓') : (r.climate_months ? 'Binnenland' : '–') %> ·
-        Wind <%= r.wind_station ? r.wind_station.name + ' (' + r.wind_station.distance_km + ' km)' : 'Modell' %> · Regen <%= r.rain_station ? r.rain_station.name + ' (' + r.rain_station.distance_km + ' km)' : 'Modell' %> ·
+        Wind <%= r.wind_station ? r.wind_station.name + ' (' + r.wind_station.distance_km + ' km' + (r.wind_station.manual ? ', von Hand' : '') + ')' : 'Modell' %> · Regen <%= r.rain_station ? r.rain_station.name + ' (' + r.rain_station.distance_km + ' km' + (r.rain_station.manual ? ', von Hand' : '') + ')' : 'Modell' %> ·
         Radrevier <%= r.bike_score !== null && r.bike_score !== undefined ? String(Number(r.bike_score)).replace('.', ',') + '/6' : '–' %>
         <% if (r.data_error || r.bike_error) { %><br><span style="color:var(--bad)"><%= r.data_error || r.bike_error %></span><% } %>
       </small>
@@ -96,4 +96,29 @@
   <textarea name="intro"><%= e.intro || '' %></textarea>
   <p style="margin-bottom:0"><button class="btn" type="submit">Speichern</button></p>
 </form>
+<% if (edit && edit.id && edit.match_rule === 'radius' && !errors.length) { %>
+<h3 id="stationen">Messstationen für Wind und Regen</h3>
+<div class="card">
+  <p style="margin-top:0">
+    <% [['wind', 'Wind'], ['rain', 'Regen']].forEach(function (k) { var st = edit[k[0] + '_station']; %><strong><%= k[1] %>:</strong> <%= st ? st.name + ' (' + st.distance_km + ' km, ' + st.period + ')' : 'Modellwerte, keine Station' %> <small class="muted"><%= st && st.manual ? 'von Hand gewählt' : 'automatisch' %></small><br><% }) %>
+  </p>
+  <% if (stationError) { %><p style="color:var(--bad)"><%= stationError %></p><% } %>
+  <% if (stationList) { %>
+    <form method="post" action="/admin/regionen/<%= edit.id %>/stationen" data-busy="Wird gestartet …">
+      <div class="form-row">
+        <% [['wind', 'Wind'], ['rain', 'Regen']].forEach(function (k) { var st = edit[k[0] + '_station']; var cur = st && st.manual ? st.id : ''; var list = stationList[k[0]]; %>
+          <div><label for="st-<%= k[0] %>"><%= k[1] %></label><select id="st-<%= k[0] %>" name="<%= k[0] %>">
+            <option value="">automatisch (nächste passende Station)</option>
+            <% if (cur && !list.some(function (x) { return x.id === cur; })) { %><option value="<%= cur %>" selected><%= st.name %> (<%= st.distance_km %> km)</option><% } %>
+            <% list.forEach(function (x) { %><option value="<%= x.id %>" <%= x.id === cur ? 'selected' : '' %>><%= x.name %> (<%= x.distance_km %> km)</option><% }) %>
+          </select></div>
+        <% }) %>
+      </div>
+      <p style="margin-bottom:0"><button class="btn small" type="submit">Stationen übernehmen</button> <small class="muted">Eine gewählte Station bleibt auch bei der jährlichen Aktualisierung. Ohne genug Messwerte bleibt die bisherige Zuordnung.</small></p>
+    </form>
+  <% } else { %>
+    <p style="margin-bottom:0"><a class="btn small secondary" href="/admin/regionen/<%= edit.id %>?stationen=1#stationen">Stationen im Umkreis suchen</a></p>
+  <% } %>
+</div>
+<% } %>
 <%- include('../partials/admin-foot') %>

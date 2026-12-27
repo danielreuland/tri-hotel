@@ -214,12 +214,14 @@ async function listLive(ranking, { month } = {}) {
   const climateRows = rows.length
     ? await db.many(`SELECT * FROM climate_monthly WHERE entity_id = ANY($1::uuid[])`, [rows.map((r) => r.id)])
     : [];
+  // Beste Reisezeit wie auf der Objektseite: Klima des Objekts plus Starkwind der Region (Zusatzgrenzen der Formel)
+  const withRegionWind = await require('./stations').windResolver(ranking);
   const list = [];
   for (const row of rows) {
     const { score } = row;
     const completeness = Number(row.completeness);
     const climate = climateRows.filter((c) => c.entity_id === row.id);
-    const best = seo.bestMonths(ranking.formula, climate);
+    const best = seo.bestMonths(ranking.formula, withRegionWind(row, climate));
     if (month && !best.includes(month)) continue;
     const eligible = !row.ko_reason && score !== null && completeness >= formula.min_completeness;
     // climate: Monatswerte für den Hotel-Finder (Wunschwetter), bestMonths: beste Reisezeit laut Formel

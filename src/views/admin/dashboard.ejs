@@ -15,7 +15,7 @@
   <a class="kpi" href="/admin/aufgaben"><strong><%= n(t.open) %></strong><span>Aufgaben offen</span><small><%= t.done7 %> erledigt in 7 Tagen</small></a>
   <a class="kpi" href="/admin/postfach"><strong><%= n(commTotal) %></strong><span>Kommunikation offen</span><small>Mails, Kontakt, Antworten, Anfragen</small></a>
   <a class="kpi" href="/admin/partner"><strong><%= n(P.clicks.c7) %></strong><span>Partner-Klicks 7 Tage</span><small><%= n(P.clicks.c30) %> in 30 Tagen</small></a>
-  <div class="kpi"><strong><%= v ? n(v.week.pageviews) : '–' %></strong><span>Seitenaufrufe 7 Tage</span><small><%= v ? n(v.week.visitors) + ' Besucher' : (d.visits && d.visits.error ? 'Plausible nicht erreichbar' : 'Plausible nicht verbunden') %></small></div>
+  <div class="kpi"><strong><%= v ? n(v.week.pageviews) : '–' %></strong><span>Seitenaufrufe 7 Tage</span><small><%= v ? n(v.week.visitors) + ' Besucher · ' + n(v.week.visits) + ' Besuche' : (d.visits && d.visits.error ? 'Plausible nicht erreichbar' : 'Plausible nicht verbunden') %></small></div>
 </section>
 
 <% if (typeof flash !== 'undefined' && flash) { %><div class="flash" style="border-color:var(--ok)"><%= flash %></div><% } %>
@@ -30,6 +30,14 @@
     Ziele sind Monatsziele, <%= F.range.projectTo ? 'im laufenden Monat mit Hochrechnung aufs Monatsende' : 'anteilig für ' + F.range.days + ' ' + (F.range.days === 1 ? 'Tag' : 'Tage') + ' (Ziel × Tage / 30)' %>
     <%= F.analytics === 'off' ? ' · Seitenaufrufe: Plausible nicht verbunden' : F.analytics === 'error' ? ' · Seitenaufrufe: Plausible nicht erreichbar' : ' · Seitenaufrufe aus Plausible' %>
     · Partner-Klicks nach Herkunftsseite (ohne erkennbare Herkunft: <%= F.scopes[0].label %>)<%= F.rows.find(function (r) { return r.key === 'camp_requests'; }).value === null ? ' · Camp-Anfragen: auf dieser Seite kein Formular' : '' %></small></p>
+  <% if (F.audience) { var A = F.audience; %>
+  <dl class="dash-list cols" style="margin:0 0 10px">
+    <div><dt>Besucher</dt><dd><%= n(A.visitors) %></dd></div>
+    <div><dt>Besuche</dt><dd><%= n(A.visits) %></dd></div>
+    <div><dt>Seitenaufrufe je Besuch</dt><dd><%= A.pagesPerVisit === null ? '–' : A.pagesPerVisit.toLocaleString('de-DE') %></dd></div>
+  </dl>
+  <% if (A.sites > 1) { %><p class="muted" style="margin:-4px 0 10px"><small>Besucher aller Seiten addiert: Wer mehrere Seiten besucht, zählt je Seite einmal.</small></p><% } %>
+  <% } %>
   <div class="table-scroll"><table class="funnel-table">
     <tr><th>Stufe</th><th class="num">Ist</th><% if (F.range.projectTo) { %><th class="num">Hochrechnung</th><% } %><th class="num">Ziel</th><th>Zielerreichung</th><th class="num">von Vorstufe</th><th class="num">von allen Aufrufen</th></tr>
     <% F.rows.forEach(function (r) { var w = r.goalPct === null ? 0 : Math.min(100, r.goalPct); %>
@@ -165,8 +173,10 @@
     <% if (v) { %>
       <dl class="dash-list cols">
         <div><dt>Besucher 7 Tage</dt><dd><%= n(v.week.visitors) %></dd></div>
+        <div><dt>Besuche 7 Tage</dt><dd><%= n(v.week.visits) %></dd></div>
         <div><dt>Seitenaufrufe 7 Tage</dt><dd><%= n(v.week.pageviews) %></dd></div>
         <div><dt>Besucher 30 Tage</dt><dd><%= n(v.month.visitors) %></dd></div>
+        <div><dt>Besuche 30 Tage</dt><dd><%= n(v.month.visits) %></dd></div>
         <div><dt>Seitenaufrufe 30 Tage</dt><dd><%= n(v.month.pageviews) %></dd></div>
       </dl>
       <h3>Besucher je Tag (30 Tage)</h3>

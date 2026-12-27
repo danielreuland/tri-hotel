@@ -61,3 +61,37 @@ test('region-guide.climatePointNote: nennt die Messstationen für Wind und Regen
   const none = regionGuide.climatePointNote({ climate_point: { source: 'hotels' } });
   assert.ok(!/Wetterstation/.test(none));
 });
+
+test('stations.withWind: Starkwind der Region zählt für die beste Reisezeit in Liste und Vergleich wie auf der Objektseite', () => {
+  const seo = require('../src/lib/seo');
+  const formula = { best_time: { metric: 'avg_high_c', min: 16, max: 28, limits: [{ metric: 'windy_days', max: 12 }] } };
+  const climate = [6, 7, 8].map((month) => ({ month, avg_high_c: 27 }));
+  const wind = [{ month: 6, wind_kmh: 24, windy_days: 9 }, { month: 7, wind_kmh: 30, windy_days: 19 }];
+  assert.deepEqual(seo.bestMonths(formula, stations.withWind(climate, wind)), [6, 8], 'Juli zu windig, August ohne Messwert bleibt');
+  assert.deepEqual(seo.bestMonths(formula, stations.withWind(climate, null)), [6, 7, 8], 'ohne Station wie bisher');
+  assert.equal(climate[0].windy_days, undefined, 'Eingabe bleibt unverändert');
+});
+
+// Datenbank und NOAA ersetzen: gewählte Station bleibt bei der Neuberechnung, zu wenige Messwerte ändern nichts
+test('stations: von Hand gewählte Station bleibt bei der Aktualisierung (B-34)', async (t) => {
+  const db = require('../src/db');
+  const ref = { id: 'isd:1', name: 'Hafen', distance_km: 9, period: '2020–2022', manual: true };
+  const saved = [];
+  t.mock.method(db, 'one', async (sql) => {
+    if (/FROM regions/.test(sql)) return { wind_station: ref, rain_station: null };
+    return { id: 'isd:1', source: 'isd', code: '1', name: 'HAFEN, SP', lat: 39.5, lng: 2.7, period: '2023–2025' };
+  });
+  t.mock.method(db, 'many', async () => []);
+  t.mock.method(db, 'query', async (sql, params) => { if (/UPDATE regions/.test(sql)) saved.push(params); return { rows: [] }; });
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => ({ results: [] }) }));
+  const region = { id: 'r1', lat: 39.6, lng: 2.7, radius_km: 50 };
+  const text = await stations.updateRegion(region);
+  const wind = JSON.parse(saved[0][1]);
+  assert.equal(wind.id, 'isd:1');
+  assert.equal(wind.manual, true);
+  assert.equal(wind.period, '2023–2025');
+  assert.ok(wind.distance_km > 10 && wind.distance_km < 12, 'Entfernung zum Klimapunkt neu berechnet');
+  assert.match(text, /Hafen/);
+  await assert.rejects(stations.setRegionStation(region, 'wind', 'isd:99'), /nicht im Umkreis/);
+  assert.equal(saved.length, 1, 'Fehler ändert die Zuordnung nicht');
+});
