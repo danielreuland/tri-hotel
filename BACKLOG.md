@@ -16,7 +16,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 | [B-95 KI-Suche per Text](#b-95-ki-suche-per-text) | ⏸ live, Schalter aus | 23.12. |
 | [B-33 Zieldestinationen und Regionsgruppen](#b-33-zieldestinationen-und-regionsgruppen) | ✅ live, Folgeschritte offen | 08.12. |
 | [B-50–B-56 Rechtliches, Gewerbe, Steuern](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) | 🔧 offen (B-50 P0) | 22.11. |
-| [B-92 Booking.com über CJ](#b-92-bookingcom-über-cj) | ✅ live, Links je Hotel offen | 28.11. |
+| [B-92 Booking.com über CJ](#b-92-bookingcom-über-cj) | ✅ live | 28.11. |
 | [B-91 Camp-Bereich neu planen](#b-91-camp-bereich-neu-planen) | ⏸ zurückgestellt, Bestandsaufnahme da | 23.11. |
 | [B-16 Plausible-Ziele und Funnel](#b-16-plausible-ziele-und-konfigurierbarer-funnel) | ✅ live | 21.11. |
 | [B-90 Hinweis „Ferienwohnung?“ in der Rangliste](#b-90-hinweis-ferienwohnung-in-der-rangliste-als-zeile-in-hotelhöhe) | ✅ live | 21.11. |
@@ -88,7 +88,7 @@ Neue Themen: Überschrift `### B-NN Titel`, darunter `*Stand: …*`, und hier (L
 | B-42 | hotel.de-Suchlink für Hotels ohne eigenen Link | P3 | Dev | S | Z2 | B-23 | 🔧 offen |  |
 | B-43 | Kleinkram Dev: Koordinaten-Verschiebung, `{{#bestaetigen}}`, Camp-Feinschliff, Overpass-Regionsdaten | P3 | Dev | M | Z3 | – | 🔧 offen | [Kleinere offene Punkte](#kleinere-offene-punkte) |
 | B-50–56 | Rechtliches, Gewerbe, Steuern | P0–P2 | Daniel/Dev |  |  |  | 🔧 offen | [eigener Abschnitt](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) |
-| B-92 | Booking.com (DACH) über CJ: Vorlage, Links je Hotel, Parameter-Bereinigung | P1 | Daniel | S | Z2 | – | ✅ live, Links je Hotel offen | Migration 130; [B-92](#b-92-bookingcom-über-cj) |
+| B-92 | Booking.com (DACH) über CJ: Vorlage, Links je Hotel, Parameter-Bereinigung | P1 | Daniel | S | Z2 | – | ✅ live | Migration 130; [B-92](#b-92-bookingcom-über-cj) |
 | B-91 | Camp-Bereich neu planen (tri-hotel.de und Hybrid-Site): Anbieter-Camps und Camp-Anfragen von Vereinen/Gruppen | P2 | Daniel + Dev | L | Z1 | Zeit Daniel | ⏸ zurückgestellt | Bestandsaufnahme 22.11., Planung gemeinsam in eigener Sitzung; [B-91](#b-91-camp-bereich-neu-planen) |
 | B-93 | Seitenprüfung 18.12.: offene Punkte (Fotos, Preisorientierung, Kurzlabels, Bewertungen, Leistungs-Belege) | P2 | Daniel + Dev | M | Z1 | – | 🔧 offen | Rechenweg, Radrevier, Reisezeit, Herkunft gebaut 18.12.; [Seitenprüfung 18.12.](#seitenprüfung-vom-18122026) |
 
@@ -327,7 +327,7 @@ Grundlage: Search-Console-Drilldown 18.11. Viele der gemeldeten Regionen/Länder
         daneben. Klima neu, TriScore bleibt 71. **Offen (Daniel):** geprüfte Werte am neuen Ort nachsehen – OSM meldet 400-m-Bahn
         0,3 km entfernt (bei uns „nein“), Radverleih ≤ 2 km (bei uns „Premium im Hotel“, eher korrekt); Becken/Freiwasser wegen
         Overpass-Störung nicht abgeglichen (Lago di Levico in der Nähe, bei uns „kein Freiwasser“).
-  - [ ] Danach erscheinen Aufgaben „Partnerlink prüfen“ für Live-Hotels ohne Booking-Link – genaue Hotelseite eintragen,
+  - [x] (27.12. abgehakt, Daniel: Betrieb, läuft über die Aufgaben im Admin) Danach erscheinen Aufgaben „Partnerlink prüfen“ für Live-Hotels ohne Booking-Link – genaue Hotelseite eintragen,
         keine Suchlinks.
   - [ ] Prüfen, ob trivago/hotel.de im Admin vor Booking stehen sollen (die Migration ordnet nur hinter Expedia/CHECK24 ein).
 - **Später:** Mietwagen, Transfers, Aktivitäten aus demselben Programm für Ratgeber-/Regionsseiten (nicht je Hotel).
