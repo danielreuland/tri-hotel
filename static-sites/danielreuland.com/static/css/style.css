@@ -1,0 +1,24 @@
+/* Öffentliche Seiten von danielreuland.com – Gestaltung aus der früheren Hub-App übernommen */
+:root { --bg: #f7f6f2; --fg: #1d2421; --muted: #5d6662; --line: #dcdad2; --accent: #0f6e5c; color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151a18; --fg: #e8ebe9; --muted: #9aa49f; --line: #2c3431; --accent: #5cc3a8; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+main { max-width: 40rem; margin: 0 auto; padding: 12vh 16px 3rem; }
+h1 { font-size: 1.8rem; line-height: 1.2; margin: 0 0 .6rem; }
+h2 { font-size: 1.15rem; margin: 1.6rem 0 .6rem; }
+small { font-size: .85rem; }
+.hero h1 { font-size: 2.2rem; letter-spacing: -.01em; }
+.lead { color: var(--muted); margin: 0 0 2.5rem; }
+.eyebrow { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.projects { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.projects li { border-bottom: 1px solid var(--line); }
+.projects a, .projects .soon { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 0; color: inherit; text-decoration: none; }
+.projects a:hover strong, .projects a:focus-visible strong { color: var(--accent); }
+.projects small { color: var(--muted); text-align: right; }
+.projects .soon { opacity: .6; }
+.site-foot { max-width: 40rem; margin: 0 auto; padding: 0 16px 2rem; font-size: .85rem; color: var(--muted); }
+.site-foot a { color: inherit; }
+@media (max-width: 40rem) { h1 { font-size: 1.5rem; } }

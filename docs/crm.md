@@ -60,5 +60,24 @@ Die Werbemail zu Kooperationen ist gesperrt, bis die Rechtsprüfung (B-50/B-56) 
 5. danielreuland.com wieder als einfache Seite ausliefern, Hub-Datenbank verschlüsselt sichern, dann löschen.
 6. Danach im Code entfernen: Zustellung in `hub-events.js`, `routes/internal.js`, `docs/internal-api*`.
 
+### Hub abschalten (Plan 27.12.2026)
+
+Befund 27.12.: 26 Kontakte, 12 Einwilligungen und 1 Sperre sind hier; seit 23.12. kommt im Hub nichts mehr an. Nur dort liegen noch
+290 automatische Vermerke, 12 automatisch angelegte „Interessiert“-Einträge und das Änderungsprotokoll, nichts von Hand Gepflegtes.
+Jeder Schritt mit eigener Freigabe von Daniel:
+
+1. **Statische Seite live** (vorbereitet in `static-sites/danielreuland.com/`):
+   Dateien hochladen (`static-sites/README.md`), vorhandene nginx-Datei nach `/root/` sichern, `nginx.conf` nach
+   `/etc/nginx/sites-available/danielreuland.com` kopieren, `nginx -t && systemctl reload nginx`. Prüfen: `/`, `/impressum`, `/datenschutz` 200,
+   `/admin` und `/internal/v1/events` 404, www → ohne www. Erst danach `pm2 stop danielreuland-com && pm2 delete danielreuland-com && pm2 save`
+   (nur stoppen reicht nicht: der Server-Wächter meldet gestoppte Apps).
+   Zurück: gesicherte nginx-Datei einspielen, App wie in `docs/deploy.md` des Hub-Repos mit PM2 starten.
+2. **Eine Woche beobachten**, Datenbank `danielreuland` bleibt unverändert.
+3. **Sichern:** Dump verschlüsseln (Passwort nur bei Daniel), Wiederherstellung testen. Vorschlag: bis 31.03.2027 aufbewahren.
+4. **Löschen:** Datenbank und Rolle `danielreuland`, `/var/www/danielreuland-com`, `/root/danielreuland-com.env.bak-…`. Die täglichen
+   Server-Backups enthalten die Datenbank noch etwa 14 Tage, Kopien außer Haus gesondert prüfen. In der Google Cloud Console nur die
+   Weiterleitungsadresse von danielreuland.com entfernen – der OAuth-Client wird von tri-hotel mitbenutzt.
+5. **Code aufräumen** (Schritt 6 oben); `hub-events.js` bleibt teilweise, weil das CRM seine Ereignisse darüber bekommt.
+
 Für einen Verkauf außerdem offen: eigener Google-OAuth-Client (heute mit dem Hub geteilt), gemeinsamer Server mit triprep,
 fitnessracing-hotel.de in derselben Datenbank, Übergang von Kontakten und Einwilligungen (Kanzlei).
