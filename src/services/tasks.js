@@ -24,6 +24,7 @@ const LABELS = {
   tripadvisor: 'Tripadvisor-Fotos',
   camp_lead: 'Camp-Anfrage',
   camp_check: 'Camp-Anbieter prüfen',
+  camp_recheck: 'Camp-Anbieter nachprüfen',
   camp_pitch: 'Partnerschaft anbieten',
   camp_call: 'Anbieter anrufen',
   contact: 'Kontaktanfrage',
@@ -35,6 +36,8 @@ const LABELS = {
 // Punkte, die eine eigene Karte haben, erscheinen nicht noch einmal im Prüfbericht
 const OWN_CARD_KEYS = new Set(['inquiry-draft', 'answers', 'place-suggestion']);
 const DONE_DAYS = 30;
+// Angaben aktiver Camp-Anbieter (Termine, Preise, Hotels) einmal im Jahr prüfen
+const CAMP_RECHECK_MONTHS = 12;
 
 const fp = (lines) => lines.map((l) => `${l.level}:${l.text}`).join('|');
 
@@ -59,6 +62,10 @@ function resolvePortals(scope, ctx) {
   const order = domains.map((d) => d.domain);
   return [...new Set(out.filter(Boolean))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
 }
+
+const campRecheckCard = (c) => ({ source: 'camp_recheck', source_key: `camp-recheck:${c.id}`, title: c.name,
+  detail: [{ level: 'todo', text: `${c.dated ? `Angaben vom ${c.since}` : `Kein Stand der Angaben, angelegt am ${c.since}`} – Website, Termine und Preise prüfen, dann „Stand der Angaben“ neu setzen` }],
+  link: `/admin/camps/${c.id}`, entity_id: null, scope: { site_id: c.site_id } });
 
 async function portalContext() {
   const [domains, rankings, members] = await Promise.all([
@@ -231,6 +238,13 @@ async function collect() {
     const [level, text] = c.check_status === 'failed' ? ['block', 'Automatische Prüfung abgebrochen – erneut starten'] : Q[c.qualification] || Q.review;
     push({ source: 'camp_check', source_key: `camp-check:${c.id}`, title: c.name,
       detail: [{ level, text }, ...open.slice(0, 3).map((t) => ({ level: 'todo', text: t }))], link: `/admin/camps/${c.id}#pruefung`, entity_id: null, scope: { site_id: c.site_id } });
+  }
+  // Aktive Camp-Anbieter: Stand der Angaben älter als ein Jahr. Neues Datum im Profil erledigt die Karte;
+  // der Fingerabdruck enthält den Stand, damit sie im Folgejahr wieder aufgeht
+  for (const c of await db.many(
+    `SELECT id, site_id, name, as_of IS NOT NULL AS dated, to_char(COALESCE(as_of, created_at::date), 'DD.MM.YYYY') AS since FROM camp_providers
+      WHERE status = 'active' AND COALESCE(as_of, created_at::date) < current_date - make_interval(months => $1) ORDER BY lower(name)`, [CAMP_RECHECK_MONTHS])) {
+    push(campRecheckCard(c));
   }
   // Tripadvisor-Fotos: ausgewählte Objekte, die inzwischen eigene Fotos haben (dann zeigt die Seite die eigenen),
   // und Warnung, sobald das einmalige Freikontingent zu 80 % verbraucht ist
@@ -415,4 +429,4 @@ async function removeManual(id, adminId) {
   if (r.rowCount) await logAction(adminId, 'task', id, 'delete_task');
 }
 
-module.exports = { STATUSES, LABELS, collect, sync, board, openCounts, portalCounts, portals, resolvePortals, move, assign, createManual, removeManual, fingerprint: fp };
+module.exports = { campRecheckCard, STATUSES, LABELS, collect, sync, board, openCounts, portalCounts, portals, resolvePortals, move, assign, createManual, removeManual, fingerprint: fp };

@@ -60,6 +60,8 @@
 .climate .sel { background: var(--accent-soft); font-weight: 700; }
 .heading-tip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .heading-tip h2 { margin-bottom: 0; }
+/* Bezugsrahmen für .sr-only in Tabellen: sonst ragen die Texte aus dem Scrollbereich und verbreitern die Seite am Handy */
+.table-scroll { position: relative; }
 .heading-tip + .table-scroll { margin-top: 12px; }
 figure { margin: 0; }
 figcaption { font-size: .78rem; color: var(--muted); }
@@ -391,7 +393,7 @@ pre.json { white-space: pre-wrap; font-size: .8rem; color: var(--muted); margin:
 .lbl-review { --lbl: #1d4ed8; } .lbl-answers { --lbl: #0f766e; } .lbl-draft { --lbl: #6d28d9; } .lbl-inquiry_failed { --lbl: #b91c1c; }
 .lbl-recheck { --lbl: #92400e; } .lbl-image_rights { --lbl: #be185d; } .lbl-stuck { --lbl: #4b5563; } .lbl-unconfirmed { --lbl: #0369a1; }
 .lbl-basics { --lbl: #854d0e; } .lbl-partner_link { --lbl: #4338ca; } .lbl-user_review { --lbl: #a16207; } .lbl-google_place { --lbl: #1e3a8a; }
-.lbl-camp_lead { --lbl: #c2410c; } .lbl-camp_check { --lbl: #7e22ce; } .lbl-camp_pitch { --lbl: #047857; } .lbl-camp_call { --lbl: #9f1239; }
+.lbl-camp_lead { --lbl: #c2410c; } .lbl-camp_check { --lbl: #7e22ce; } .lbl-camp_pitch { --lbl: #047857; } .lbl-camp_call { --lbl: #9f1239; } .lbl-camp_recheck { --lbl: #0e7490; }
 .lbl-contact { --lbl: #15803d; } .lbl-mail { --lbl: #0e7490; } .lbl-mail_unassigned { --lbl: #b45309; } .lbl-camp_partner { --lbl: #9a3412; }
 .lbl-manual { --lbl: #374151; }
 .pill-row .badge.lbl:not(.on) { background: var(--surface, #fff); color: var(--lbl, #374151); }
@@ -552,6 +554,8 @@ button[disabled] { opacity: .7; cursor: progress; }
 .compare-pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .compare-pick:has(input:checked) { border-color: var(--primary); background: var(--accent-soft); }
 .compare-pick:has(input:disabled) { opacity: .4; cursor: not-allowed; }
+.compare-entry { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.compare-entry span { flex-basis: 100%; }
 [data-compare-toggle].on { border-color: var(--primary); background: var(--accent-soft); }
 .compare-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--header-bg); color: var(--header-text); padding-bottom: env(safe-area-inset-bottom, 0px); box-shadow: 0 -6px 20px rgba(0, 0, 0, .15); }
 .compare-bar .wrap { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding-block: 12px; }

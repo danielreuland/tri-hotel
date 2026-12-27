@@ -40,3 +40,12 @@ test('tasks: Portal je Karte aus Ranking, Objekt oder Site (generisch, ohne fest
   assert.deepEqual(r({ ranking_ids: ['R-GYM'], site_id: 'S2' }), ['gym.example'], 'Ranking geht vor Site');
   assert.deepEqual(r(undefined), []);
 });
+
+test('tasks: Nachprüfung der Camp-Anbieter geht mit neuem Stand im Folgejahr wieder auf', () => {
+  const c = { id: 'x', site_id: 's', name: 'Camp GmbH', dated: true, since: '01.10.2025' };
+  const card = tasks.campRecheckCard(c);
+  assert.ok(tasks.LABELS[card.source]);
+  assert.match(card.detail[0].text, /Angaben vom 01\.10\.2025/);
+  assert.notEqual(tasks.fingerprint(card.detail), tasks.fingerprint(tasks.campRecheckCard({ ...c, since: '02.10.2026' }).detail));
+  assert.match(tasks.campRecheckCard({ ...c, dated: false }).detail[0].text, /Kein Stand/);
+});

@@ -412,6 +412,8 @@ async function renderEntity(req, res, ranking, slug) {
     crumbs,
     region,
     nearby,
+    // Direktvergleich nur für Objekte im Ranking (Vergleichsseiten sind noindex)
+    compareLinks: result.eligible && er.status === 'live' ? compare.entryLinks(base, entity, nearby) : [],
     nearbyScope,
     countryIn: seo.countryIn,
     countrySlug: seo.countrySlug,

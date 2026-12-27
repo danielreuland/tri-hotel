@@ -1,5 +1,6 @@
 // Mehrfachauswahl mit Suche: <select multiple data-combo data-placeholder="…"> wird zu Chips + Suchfeld + Trefferliste.
 // Ohne JavaScript bleibt das normale Auswahlfeld. Die Auswahl steckt weiterhin im <select> (wird mit dem Formular gesendet).
+// Reihenfolge der Chips = Reihenfolge der Auswahl (gespeichert über data-pos); so werden die Werte auch gesendet.
 // Suche ohne Groß-/Kleinschreibung und Akzente, Teiltreffer; Tastatur: ↑ ↓ Enter, Backspace entfernt den letzten Chip.
 (function () {
   function norm(s) {
@@ -36,10 +37,20 @@
 
     var options = Array.prototype.slice.call(select.options);
     var active = -1;
+    // Gewählte Optionen in Klickreihenfolge; gesendet wird in der Reihenfolge der <option> im <select>
+    var picked = options.filter(function (o) { return o.selected; }).sort(function (a, b) {
+      return Number(a.getAttribute('data-pos') || 0) - Number(b.getAttribute('data-pos') || 0);
+    });
+    picked.forEach(function (o) { select.appendChild(o); });
+
+    function unpick(o) {
+      o.selected = false;
+      picked = picked.filter(function (x) { return x !== o; });
+    }
 
     function renderChips() {
       chips.innerHTML = '';
-      options.filter(function (o) { return o.selected; }).forEach(function (o) {
+      picked.forEach(function (o) {
         var chip = document.createElement('span');
         chip.className = 'combo-chip';
         chip.textContent = o.text;
@@ -49,7 +60,7 @@
         x.setAttribute('aria-label', o.text + ' entfernen');
         x.textContent = '×';
         x.addEventListener('click', function () {
-          o.selected = false;
+          unpick(o);
           renderChips();
           renderList();
           input.focus();
@@ -109,7 +120,9 @@
     }
 
     function pick(o) {
+      select.appendChild(o);
       o.selected = true;
+      picked.push(o);
       input.value = '';
       active = -1;
       renderChips();
@@ -144,9 +157,8 @@
       } else if (e.key === 'Escape') {
         close();
       } else if (e.key === 'Backspace' && !input.value) {
-        var sel = options.filter(function (o) { return o.selected; });
-        if (sel.length) {
-          sel[sel.length - 1].selected = false;
+        if (picked.length) {
+          unpick(picked[picked.length - 1]);
           renderChips();
           renderList();
         }

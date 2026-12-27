@@ -286,6 +286,10 @@
     </ul>
     <p><% if (region) { %><a href="<%= base %>/region/<%= region.slug %>">Alle <%= ranking.entity_label_pl %> <%= region.name_in %> →</a><% } %>
       <% if (entity.country && nearbyScope !== 'region') { %><%= region ? ' · ' : '' %><a href="<%= base %>/land/<%= countrySlug(entity.country) %>">Alle <%= ranking.entity_label_pl %> <%= nearCountry %> →</a><% } %></p>
+    <% if (compareLinks.length) { %>
+      <p class="compare-entry"><span><%= entity.name %> direkt vergleichen mit:</span>
+        <% compareLinks.forEach(function (c) { %><a class="btn small secondary" href="<%= c.href %>" rel="nofollow"><%= c.name %></a><% }) %></p>
+    <% } %>
   </section>
 <% } %>
 

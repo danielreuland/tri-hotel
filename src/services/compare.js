@@ -26,6 +26,10 @@ const comboPath = (slugs) => slugs.join(SEP);
 // Kanonische Reihenfolge (alphabetisch), damit jede Kombination genau eine Adresse hat
 const canonicalCombo = (slugs) => comboPath([...slugs].sort());
 
+// Einstieg auf der Objektseite: Links „dieses Objekt mit …“ zu den nächsten Objekten der Seite (gleiches Ranking, live)
+const entryLinks = (base, entity, others, limit = 3) => others.filter((e) => e.slug !== entity.slug).slice(0, limit)
+  .map((e) => ({ name: e.name, href: `${base}/vergleich/${comboPath([entity.slug, e.slug])}` }));
+
 // Unterschied, wenn nicht alle Werte gleich sind (unbekannt zählt als eigener Wert)
 const differs = (values) => new Set(values.map((v) => (v === null || v === undefined ? '\u0000' : String(v)))).size > 1;
 
@@ -104,4 +108,4 @@ async function load(ranking, slugs) {
   return { entities, sections, featureRows, overview };
 }
 
-module.exports = { SEP, MIN, MAX, parseCombo, comboPath, canonicalCombo, differs, bestIndexes, load };
+module.exports = { SEP, MIN, MAX, parseCombo, comboPath, canonicalCombo, entryLinks, differs, bestIndexes, load };
