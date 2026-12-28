@@ -73,6 +73,7 @@ async function load(site) {
     db.one(
       `SELECT (SELECT count(*) FROM mail_messages WHERE status = 'new')::int AS mail,
               (SELECT count(*) FROM contact_messages WHERE handled_at IS NULL)::int AS contact,
+              (SELECT count(*) FROM partner_inquiries WHERE status = 'neu')::int AS partner,
               (SELECT count(*) FROM inquiry_answers WHERE status = 'pending')::int
                 + (SELECT count(*) FROM inquiry_feature_answers WHERE status = 'pending')::int AS answers,
               (SELECT count(*) FROM inquiries WHERE status = 'draft')::int AS inquiry_drafts,

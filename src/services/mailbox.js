@@ -158,6 +158,8 @@ function isRelevantMatch(m) {
 async function ingest(parsed, source, { onlyRelevant = false } = {}) {
   const messageId = parsed.messageId ? (extractIds(parsed.messageId)[0] || parsed.messageId) : null;
   if (messageId && await db.one('SELECT 1 FROM mail_messages WHERE message_id = $1', [messageId])) return null;
+  // Eigene Benachrichtigung über eine Partneranfrage: Dafür gibt es schon eine Aufgabe, keine zweite aus dem Postfach
+  if (messageId && await db.one(`SELECT 1 FROM email_log WHERE message_id = $1 AND template = 'partner-notify'`, [messageId])) return null;
   const from = (parsed.from && parsed.from.value && parsed.from.value[0]) || {};
   const toList = [parsed.to, parsed.cc].flatMap((x) => (x ? (Array.isArray(x) ? x : [x]) : [])).flatMap((x) => x.value || []).map((v) => lower(v.address)).filter(Boolean);
   const headers = Object.fromEntries([...(parsed.headers || new Map())].map(([k, v]) => [k, typeof v === 'object' && v && v.value ? v.value : String(v)]));

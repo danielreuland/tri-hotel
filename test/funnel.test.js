@@ -151,7 +151,7 @@ test('Vorlagen: Plausible-Eigenschaften nur aus der bekannten Liste', () => {
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.ejs') ? [path.join(dir, e.name)] : []));
   const props = new Set();
   for (const f of walk(path.join(__dirname, '../src/views'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/data-goal-prop-([a-z0-9_-]+)=/g)) props.add(m[1]);
-  assert.deepEqual([...props].sort(), ['anbieter', 'anzahl', 'art', 'liste', 'position', 'quelle', 'variante', 'weg']);
+  assert.deepEqual([...props].sort(), ['anbieter', 'angebot', 'anzahl', 'art', 'gruppe', 'liste', 'position', 'quelle', 'variante', 'weg']);
 });
 
 test('audience: Besucher und Besuche der gewählten Seiten, unbekannt ohne Plausible (B-35)', () => {

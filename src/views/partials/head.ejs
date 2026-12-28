@@ -30,6 +30,7 @@
   <% if (locals.siteCss) { %><style><%- siteCss %></style><% } %>
 </head>
 <body class="<%= locals.fullWidth ? 'landing' : '' %>">
+<% if (locals.ownHeader) { %><%- include(ownHeader) %><% } else { %>
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="/"><%- include('logo') %></a>
@@ -41,9 +42,11 @@
         <% if (locals.campGuide) { %><a href="/trainingscamp">Trainingscamps</a><% } %>
         <a class="nav-cta" href="/<%= hostRanking.entity_type %>-hinzufuegen"><%= hostRanking.entity_label_sg %> hinzufügen</a>
       <% } %>
+      <% if (locals.partnerArea) { %><a class="nav-partner" href="/partner?von=kopf">Für Partner</a><% } %>
       <%- include('theme-toggle') %>
     </nav>
   </div>
 </header>
+<% } %>
 <main>
 <% if (!locals.fullWidth) { %><div class="wrap"><% } %>

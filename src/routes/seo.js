@@ -105,6 +105,9 @@ router.get('/sitemap.xml', wrap(async (req, res) => {
   if (req.hostRanking) {
     const topicList = await topics.forSite(site, req.hostRanking);
     if (topics.visible(topicList)) urls.push({ loc: `${base}/ratgeber`, lastmod: seo.latest(topicList.map((t) => t.lastmod)), priority: '0.6' });
+    // „Für Partner“ erst nach Freigabe (released in partner.json)
+    const partner = res.locals.partnerArea;
+    if (partner && partner.released) for (const g of partner.groups) urls.push({ loc: `${base}/partner/${g.slug}`, priority: '0.5' });
   }
   // Ratgeber der Site (lastmod nur bei Inhaltsänderung)
   for (const g of await require('../services/guides').activeForSite(site.id)) {

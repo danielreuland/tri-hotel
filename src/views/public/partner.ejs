@@ -1,0 +1,136 @@
+<%- include('../partials/head') %>
+<%
+  var err = function (k) { return errors[k] ? ' aria-invalid="true" aria-describedby="e-' + k + '"' : ''; };
+  var hasErrors = Object.keys(errors).length > 0;
+%>
+<div class="partner-page">
+  <section class="wrap partner-hero">
+    <div>
+      <h1><%= c.h1 %></h1>
+      <p class="lead muted"><%= c.intro %></p>
+    </div>
+    <div class="card partner-example">
+      <div class="partner-example-head">
+        <span class="partner-score" role="img" aria-label="Score <%= c.example.score %>"><%= c.example.score %></span>
+        <p><strong><%= c.example.name %></strong><br><small><%= c.example.label %></small></p>
+      </div>
+      <p class="partner-example-offer"><strong><%= c.example.offer %></strong><br><%= c.example.offer_text %></p>
+      <small><%= c.example.note %></small>
+    </div>
+  </section>
+
+  <section class="partner-band" aria-labelledby="h-wer">
+    <div class="wrap">
+      <h2 id="h-wer">Wen vertreten Sie?</h2>
+      <nav class="partner-groups" aria-labelledby="h-wer">
+        <% c.groups.forEach(function (g) { %>
+          <a href="<%= href(g, { hash: '#angebote' }) %>"<%- g.key === group.key ? ' aria-current="page"' : '' %>><strong><%= g.name %></strong><span><%= g.hint %></span></a>
+        <% }) %>
+      </nav>
+    </div>
+  </section>
+
+  <section class="wrap partner-section" id="angebote" aria-labelledby="h-angebote">
+    <% if (group.offers.length) { %>
+      <h2 id="h-angebote"><%= group.heading %></h2>
+      <p class="muted"><%= group.text %></p>
+      <div class="partner-offers">
+        <% group.offers.forEach(function (o) { %>
+          <article class="card partner-offer<%= o.featured ? ' featured' : '' %>">
+            <h3><%= o.name %></h3>
+            <p class="partner-price"><span><%= o.price %></span><%= o.unit ? ' ' + o.unit : '' %></p>
+            <ul><% o.items.forEach(function (i) { %><li><%= i %></li><% }) %></ul>
+            <% if (o.box) { %><p class="partner-box"><strong><%= o.box.strong %></strong> <%= o.box.text %></p><% } %>
+            <% if (o.note) { %><p class="partner-note"><%= o.note %></p><% } %>
+            <a class="btn <%= o.featured ? 'cta' : 'secondary' %>" href="<%= href(group, { offer: o.key, hash: '#anfrage' }) %>" data-offer="<%= o.key %>" data-offer-name="<%= o.name %>"
+              data-goal="Partner-Angebot" data-goal-prop-angebot="<%= o.key %>" data-goal-prop-gruppe="<%= group.key %>"><%= o.button %></a>
+          </article>
+        <% }) %>
+      </div>
+      <p class="muted"><small><%= group.terms %></small></p>
+      <% if (group.singles) { %>
+        <h2><%= group.singles_heading %></h2>
+        <% group.singles.forEach(function (s) { %>
+          <div class="partner-row">
+            <div><h3><%= s.name %></h3><p><strong><%= s.price %></strong><% if (s.planned) { %> <span class="badge">in Vorbereitung</span><% } %></p></div>
+            <p><%= s.text %></p>
+          </div>
+        <% }) %>
+      <% } %>
+    <% } else { %>
+      <div class="partner-split">
+        <div>
+          <h2 id="h-angebote"><%= group.heading %></h2>
+          <p class="muted"><%= group.text %></p>
+          <p><a class="btn cta" href="<%= href(group, { hash: '#anfrage' }) %>" data-offer="" data-goal="Partner-Angebot" data-goal-prop-angebot="idee" data-goal-prop-gruppe="<%= group.key %>"><%= group.button %></a></p>
+        </div>
+        <div><% group.topics.forEach(function (t) { %><div class="partner-topic"><h3><%= t.name %></h3><p><%= t.text %></p></div><% }) %></div>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="partner-dark" aria-labelledby="h-neutral">
+    <div class="wrap partner-split">
+      <h2 id="h-neutral"><%= c.neutral.heading %></h2>
+      <div>
+        <% c.neutral.paragraphs.forEach(function (p) { %><p><%= p %></p><% }) %>
+        <% if (locals.hostRanking) { %><p><a href="<%= scorePath %>">So entsteht der <%= hostRanking.score_name %></a></p><% } %>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap partner-section partner-split" aria-labelledby="h-faq">
+    <h2 id="h-faq">Häufige Fragen</h2>
+    <div>
+      <% c.faq.forEach(function (f, i) { %><details class="partner-faq"<%= i ? '' : ' open' %>><summary><%= f.q %></summary><p><%= f.a %></p></details><% }) %>
+    </div>
+  </section>
+
+  <section class="partner-band" id="anfrage" aria-labelledby="h-anfrage">
+    <div class="wrap partner-split">
+      <div>
+        <h2 id="h-anfrage">Unverbindlich anfragen</h2>
+        <p><%= c.contact.person %> antwortet Ihnen persönlich innerhalb von zwei Werktagen.</p>
+        <p class="muted">Oder direkt: <a href="mailto:<%= c.contact.email %>"><%= c.contact.email %></a>, <% if (c.contact.phone) { %><a href="tel:<%= c.contact.phone.replace(/[^+\d]/g, '') %>"><%= c.contact.phone %></a><% } else { %>[TELEFON]<% } %></p>
+      </div>
+      <div>
+        <% if (sent) { %>
+          <div class="card" role="status" data-goal="Partner-Anfrage" data-goal-prop-gruppe="<%= group.key %>" data-goal-prop-quelle="<%= source %>">
+            <p style="margin:0"><strong>Danke für Ihre Anfrage.</strong> Sie erhalten innerhalb von zwei Werktagen eine persönliche Antwort mit unseren aktuellen Zahlen.</p>
+          </div>
+        <% } else { %>
+          <% if (hasErrors) { %><div class="errors" tabindex="-1" data-focus role="alert"><%= errors.form || 'Ihre Anfrage wurde noch nicht gesendet. Bitte prüfen Sie die markierten Felder.' %></div><% } %>
+          <form method="post" action="/partner/<%= group.slug %>#anfrage" novalidate data-sending="Wird gesendet …">
+            <input type="hidden" name="von" value="<%= source %>">
+            <% if (origin) { %><input type="hidden" name="<%= origin.kind === 'entity' ? 'hotel' : 'anbieter' %>" value="<%= origin.slug %>"><% } %>
+            <input type="hidden" name="angebot" value="<%= offer ? offer.key : '' %>" data-offer-input>
+            <p class="partner-chosen" data-offer-chip<%= offer ? '' : ' hidden' %>>Ihr Interesse: <strong data-offer-label><%= offer ? offer.name : '' %></strong>
+              <a href="<%= href(group, { hash: '#anfrage' }) %>" data-offer-remove>Entfernen</a></p>
+            <div class="form-row">
+              <div><label for="p-name">Name *</label><input id="p-name" name="name" type="text" autocomplete="name" required maxlength="<%= LIMITS.name %>" value="<%= form.name || '' %>"<%- err('name') %>>
+                <% if (errors.name) { %><p class="field-error" id="e-name"><%= errors.name %></p><% } %></div>
+              <div><label for="p-email">E-Mail *</label><input id="p-email" name="email" type="email" autocomplete="email" required maxlength="<%= LIMITS.email %>" value="<%= form.email || '' %>"<%- err('email') %>>
+                <% if (errors.email) { %><p class="field-error" id="e-email"><%= errors.email %></p><% } %></div>
+            </div>
+            <div class="form-row">
+              <div><label for="p-company">Unternehmen und Ort *</label><input id="p-company" name="company" type="text" autocomplete="organization" required maxlength="<%= LIMITS.company %>" value="<%= form.company || '' %>"<%- err('company') %>>
+                <% if (errors.company) { %><p class="field-error" id="e-company"><%= errors.company %></p><% } %></div>
+              <div><label for="p-group">Ich vertrete *</label><select id="p-group" name="group" required<%- err('group') %>>
+                  <% c.groups.forEach(function (g) { %><option value="<%= g.key %>"<%= (form.group || group.key) === g.key ? ' selected' : '' %>><%= g.option %></option><% }) %></select>
+                <% if (errors.group) { %><p class="field-error" id="e-group"><%= errors.group %></p><% } %></div>
+            </div>
+            <label for="p-message">Worum geht es? <small class="muted">(optional)</small></label>
+            <textarea id="p-message" name="message" rows="5" maxlength="<%= LIMITS.message %>"<%- err('message') %>><%= form.message || '' %></textarea>
+            <% if (errors.message) { %><p class="field-error" id="e-message"><%= errors.message %></p><% } %>
+            <div class="hp" aria-hidden="true"><label for="p-hp">Bitte leer lassen</label><input id="p-hp" name="company_url" type="text" tabindex="-1" autocomplete="off"></div>
+            <label class="inline"><input type="checkbox" name="confirm" required<%= form.confirm ? ' checked' : '' %><%- err('confirm') %>> <span><%= c.confirm.text %> *</span></label>
+            <% if (errors.confirm) { %><p class="field-error" id="e-confirm"><%= errors.confirm %></p><% } %>
+            <p class="muted"><small>Wir verwenden Ihre Angaben, um Ihre Anfrage zu beantworten. Mehr dazu in der <a href="/datenschutz#partneranfragen" target="_blank">Datenschutzerklärung</a>.</small></p>
+            <p style="margin-bottom:0"><button class="btn cta" type="submit">Anfrage senden</button></p>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </section>
+</div>
+<%- include('../partials/foot') %>

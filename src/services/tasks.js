@@ -31,6 +31,7 @@ const LABELS = {
   mail: 'E-Mail',
   mail_unassigned: 'E-Mail zuordnen',
   camp_partner: 'Camp-Anbieter',
+  partner_inquiry: 'Partneranfrage',
   manual: 'Eigene Aufgabe',
 };
 // Punkte, die eine eigene Karte haben, erscheinen nicht noch einmal im Prüfbericht
@@ -280,6 +281,13 @@ async function collect() {
     push({ source: isPartner ? 'camp_partner' : 'contact', source_key: `contact:${m.id}`,
       title: isPartner ? `${m.company} – ${({ korrektur: 'Korrektur', aufnahme: 'Aufnahme', partner: 'Partnerschaft', sonstiges: 'Anfrage' })[m.request] || 'Anfrage'}` : (m.name ? `${m.name} (${m.email})` : m.email),
       detail: [{ level: 'todo', text: m.message.replace(/\s+/g, ' ').slice(0, 300) }], link: `/admin/kontakt#m-${m.id}`, entity_id: null, scope: { site_id: m.site_id } });
+  }
+  // Partneranfragen: Karte je neue Anfrage (ohne Name, E-Mail und Text), erledigt sich mit dem Statuswechsel
+  for (const i of (await require('./partner-area').list({ status: 'neu' }))) {
+    push({ source: 'partner_inquiry', source_key: `partner-inquiry:${i.id}`, title: `${i.company} – Partneranfrage`,
+      detail: [{ level: 'todo', text: `${i.group_label}${i.offer_label ? `, Interesse: ${i.offer_label}` : ''} – innerhalb von zwei Werktagen antworten` },
+        ...i.mail_missing.map((m) => ({ level: 'block', text: `Mail nicht versendet: ${m}` }))],
+      fingerprint: 'partner-inquiry', link: `/admin/partneranfragen/${i.id}`, entity_id: null, scope: { site_id: i.site_id } });
   }
   // Postfach: jede neue Mail eine Karte – zugeordnete unter dem Objekt bzw. Anbieter, sonst „zuordnen“
   for (const m of await db.many(

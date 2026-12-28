@@ -1,5 +1,5 @@
 // Trainingscamps: Ratgeber-Seite (inhaltlich je Site unter views/sites/<code>/trainingscamp.ejs),
-// neutrale Anbieterliste mit Filtern, Anbieterprofile, gezählte Weiterleitung und Formular „Für Camp-Anbieter“.
+// neutrale Anbieterliste mit Filtern, Anbieterprofile, gezählte Weiterleitung.
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -8,14 +8,12 @@ const db = require('../db');
 const camps = require('../services/camps');
 const leads = require('../services/leads');
 const seo = require('../lib/seo');
-const { ipHash, isEmail } = require('../lib/util');
 
 const router = express.Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const SITES_DIR = path.join(__dirname, '..', 'views', 'sites');
 // Ranking der Seite: öffentlich nur dessen Camp-Anbieter (Triathlon und Fitness-Racing getrennt, Migration 143)
 const rid = (req) => (req.hostRanking ? req.hostRanking.id : null);
-const limiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false });
 
 // Ratgeber-Inhalt der Site (Vorlage + Metadaten); ohne Vorlage gibt es die Seite für diese Site nicht
 function guideFor(site) {
@@ -146,43 +144,12 @@ router.get('/go/camp/:slug', wrap(async (req, res, next) => {
 
 // ---------- Für Camp-Anbieter ----------
 
-const REQUESTS = { korrektur: 'Angaben korrigieren', aufnahme: 'Aufnahme in die Übersicht', partner: 'Partnerschaft / Anfragen erhalten', sonstiges: 'Sonstiges' };
-
-async function renderProviderForm(req, res, extra = {}) {
-  const providers = await db.many(`SELECT p.id, p.name FROM camp_providers p WHERE p.site_id = $1 AND p.status <> 'archived'
-      AND ($2::uuid IS NULL OR EXISTS (SELECT 1 FROM camp_provider_rankings cr WHERE cr.provider_id = p.id AND cr.ranking_id = $2)) ORDER BY lower(p.name)`, [req.site.id, rid(req)]);
-  res.render('public/camp-partners', {
-    title: 'Für Camp-Anbieter', description: 'Angaben korrigieren, Aufnahme beantragen oder Anfragen von Interessenten erhalten.',
-    canonical: `${res.locals.siteUrl}/trainingscamp/fuer-anbieter`, providers, REQUESTS, errors: [], form: {}, sent: false, ...extra,
-  });
-}
-
+// Frühere Seite mit eigenem Formular: gehört jetzt zum Partnerbereich (B-96). Alte Links mit Anbieter-ID bleiben gültig.
 router.get('/trainingscamp/fuer-anbieter', wrap(async (req, res, next) => {
-  if (!guideFor(req.site)) return next();
-  await renderProviderForm(req, res, { form: { provider_id: req.query.anbieter || '' } });
-}));
-
-router.post('/trainingscamp/fuer-anbieter', limiter, wrap(async (req, res, next) => {
-  if (!guideFor(req.site)) return next();
-  const b = req.body;
-  if (b.company_url) return renderProviderForm(req, res, { sent: true });
-  const form = {
-    company: String(b.company || '').trim().slice(0, 160), name: String(b.name || '').trim().slice(0, 120),
-    email: String(b.email || '').trim().slice(0, 200), request: REQUESTS[b.request] ? b.request : 'sonstiges',
-    provider_id: /^[0-9a-f-]{36}$/.test(b.provider_id || '') ? b.provider_id : '', message: String(b.message || '').trim().slice(0, 5000),
-  };
-  const errors = [];
-  if (!form.company) errors.push('Bitte den Namen des Unternehmens bzw. Camps angeben.');
-  if (!isEmail(form.email)) errors.push('Bitte eine gültige E-Mail-Adresse angeben.');
-  if (form.message.length < 10) errors.push('Bitte beschreib kurz dein Anliegen.');
-  if (b.privacy !== 'on') errors.push('Bitte den Hinweis zum Datenschutz bestätigen.');
-  if (errors.length) return renderProviderForm(req, res, { errors, form });
-  await db.query(
-    `INSERT INTO contact_messages (site_id, topic, company, name, email, provider_id, request, message, ip_hash)
-     VALUES ($1, 'anbieter', $2, $3, $4, $5, $6, $7, $8)`,
-    [req.site.id, form.company, form.name || null, form.email, form.provider_id || null, form.request, form.message, ipHash(req.ip)]
-  );
-  await renderProviderForm(req, res, { sent: true });
+  if (!res.locals.partnerArea) return next();
+  const id = String(req.query.anbieter || '');
+  const p = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id) ? await db.one(`SELECT slug FROM camp_providers WHERE id = $1 AND site_id = $2 AND status = 'active'`, [id, req.site.id]) : null;
+  res.redirect(301, `/partner/camps${p ? `?anbieter=${p.slug}` : ''}`);
 }));
 
 module.exports = router;

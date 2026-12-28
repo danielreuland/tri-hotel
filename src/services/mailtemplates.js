@@ -172,6 +172,31 @@ Neue Einwilligungen: **{{einwilligungen}}**
 
 [In der Prüfansicht ansehen]({{link}}) – die Werte werden erst übernommen, wenn du sie bestätigst.`,
   },
+  'partner-received': {
+    label: 'Partneranfrage: Eingang',
+    recipient: 'Partner (Formular „Für Partner“)',
+    trigger: 'direkt nach dem Absenden der Partneranfrage',
+    subject: 'Ihre Anfrage bei {{site}}',
+    body: `Guten Tag {{name}},
+
+vielen Dank für Ihre Anfrage für {{unternehmen}}. Ich melde mich innerhalb von zwei Werktagen persönlich bei Ihnen, mit unseren aktuellen Besucherzahlen und einem Vorschlag, der zu Ihnen passt.
+
+Ihr Interesse: {{angebot}}
+
+Möchten Sie noch etwas ergänzen? Dann antworten Sie einfach auf diese E-Mail.
+
+Freundliche Grüße
+Daniel Reuland, {{site}}`,
+  },
+  'partner-notify': {
+    label: 'Partneranfrage: Hinweis an uns',
+    recipient: 'Adresse aus partner.json der Site (notify)',
+    trigger: 'direkt nach dem Absenden der Partneranfrage',
+    subject: 'Partneranfrage: {{unternehmen}} ({{gruppe}})',
+    body: `{{anfrage}}
+
+[Anfrage im Admin öffnen]({{link}})`,
+  },
 };
 
 // Platzhalter je Vorlage: Beschreibung für den Admin
@@ -188,6 +213,8 @@ const VARS = {
   'request-verify': { name: 'Name des Interessenten', anbieter: 'Liste der gewählten Hotels und Anbieter', anzahl: 'Anzahl Empfänger', link: 'Bestätigungslink', stunden: 'Gültigkeit des Links in Stunden' },
   'lead-followup': { anbieter: 'Name des Camp-Anbieters', name: 'Name des Interessenten', zeitraum: 'Zeitraum der Anfrage', link_ja: 'Link „Angebot geschickt“', link_nein: 'Link „kein Angebot möglich“', link_passt_nicht: 'Link „passt nicht“' },
   'inquiry-answered': { link: 'Link zur Prüfansicht', antworten: 'Anzahl Antworten', fotos: '„, 2 Foto(s)“ oder leer', einwilligungen: 'neue Einwilligungen (leer, wenn keine)' },
+  'partner-received': { name: 'Name des Partners', unternehmen: 'Unternehmen und Ort', angebot: 'gewähltes Angebot (leer, wenn keins)' },
+  'partner-notify': { unternehmen: 'Unternehmen und Ort', gruppe: 'Hotel, Camp-Anbieter oder etwas anderes', anfrage: 'alle Angaben der Anfrage', link: 'Link zur Anfrage im Admin' },
 };
 
 // Beispielwerte für Vorschau und Testversand
@@ -207,6 +234,8 @@ function sampleData(key, site) {
     'request-verify': { ...base, name: 'Anna', providers: ['Beispiel-Camps', 'Muster-Coaching', 'Trainingslager Süd'], link: `${url}/angebote-bestaetigen/beispiel`, hours: 72 },
     'lead-followup': { ...base, entityName: 'Beispiel-Camps', name: 'Anna K.', period: 'März 2027', links: { offer_sent: `${url}/anbieter-rueckmeldung/beispiel/offer_sent`, no_offer: `${url}/anbieter-rueckmeldung/beispiel/no_offer`, not_relevant: `${url}/anbieter-rueckmeldung/beispiel/not_relevant` } },
     'inquiry-answered': { ...base, answers: 3, photos: 2, consents: ['Fotos im Profil'], link: `${url}/admin/meldungen/beispiel#anfragen` },
+    'partner-received': { ...base, name: 'Anna Beispiel', company: 'Beispielhotel Mar Azul, Palma', offerLabel: 'Partnerpaket' },
+    'partner-notify': { ...base, name: 'Anna Beispiel', email: 'anna@example.com', company: 'Beispielhotel Mar Azul, Palma', groupLabel: 'Hotel', offerLabel: 'Partnerpaket', source: 'hotelseite', message: 'Bitte rufen Sie mich an.', link: `${url}/admin/partneranfragen/beispiel` },
   }[key] || base;
 }
 
@@ -265,6 +294,15 @@ function varsFor(key, data, site, baseUrl) {
       link: d.link || '', antworten: String(d.answers ?? ''), fotos: d.photos ? `, ${d.photos} Foto(s)` : '',
       einwilligungen: (d.consents || []).join(', '),
     });
+  }
+  if (key === 'partner-received' || key === 'partner-notify') {
+    // Eingaben Dritter: keine Formatierungszeichen durchlassen (kein **fett**, keine [Links](…))
+    const clean = (t) => String(t || '').replace(/[*[\]]/g, '').trim();
+    Object.assign(v, { name: clean(d.name), unternehmen: clean(d.company), angebot: d.offerLabel || '', gruppe: d.groupLabel || '', link: d.link || '' });
+    v.anfrage = [
+      `Name: ${clean(d.name)}`, `E-Mail: ${clean(d.email)}`, `Unternehmen: ${clean(d.company)}`, `Gruppe: ${d.groupLabel || ''}`,
+      `Angebot: ${d.offerLabel || 'keins gewählt'}`, `Herkunft: ${d.source || 'direkt'}`, `Nachricht: ${clean(d.message) || 'keine'}`,
+    ].join('\n');
   }
   return v;
 }

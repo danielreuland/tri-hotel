@@ -14,6 +14,7 @@ const RETENTION = {
   heldReviewDays: 7,          // Bewertung zu einem Vorschlag, der abgelaufen ist (nicht bestätigt)
   leadUnconfirmedDays: 7,     // unbestätigte Camp-Anfragen löschen
   leadMonths: 12,
+  partnerMonths: 12,          // Partneranfragen nach der letzten Änderung, außer der verknüpfte Betrieb hat eine laufende Vereinbarung
   crmInactiveMonths: 24,      // CRM-Kontakte ohne Bewegung und ohne Vereinbarung: Löschprüfung (Kontakte → „Löschen prüfen“)
   crmLeftMonths: 12,          // CRM-Kontakte, die den Betrieb verlassen haben: Löschprüfung
   taLockDays: 1,              // Tripadvisor-Fotos: gehashte IP je Besucher und Objekt (Sperre gegen Mehrfachabrufe)
@@ -63,6 +64,14 @@ async function run() {
       WHERE anonymized_at IS NULL AND status IN ('forwarded', 'rejected') AND updated_at < now() - make_interval(months => $1)`, [RETENTION.leadMonths]);
   await q('requestIpHashes', `UPDATE camp_requests SET ip_hash = NULL WHERE ip_hash IS NOT NULL AND created_at < now() - make_interval(days => $1)`, [RETENTION.ipHashDays]);
   await q('leadIpHashes', `UPDATE camp_leads SET ip_hash = NULL WHERE ip_hash IS NOT NULL AND created_at < now() - make_interval(days => $1)`, [RETENTION.ipHashDays]);
+  await q('partnerIpHashes', `UPDATE partner_inquiries SET ip_hash = NULL WHERE ip_hash IS NOT NULL AND created_at < now() - make_interval(days => $1)`, [RETENTION.ipHashDays]);
+  await q('partnerInquiries',
+    `DELETE FROM partner_inquiries i WHERE i.updated_at < now() - make_interval(months => $1)
+        AND NOT EXISTS (SELECT 1 FROM crm_companies c JOIN crm_agreements a ON a.company_id = c.id AND a.ended_on IS NULL
+                         WHERE c.entity_id = i.entity_id OR c.camp_provider_id = i.camp_provider_id)`, [RETENTION.partnerMonths]);
+  // Karten gelöschter Partneranfragen im Aufgaben-Board (nennen das Unternehmen)
+  await q('partnerTasks', `DELETE FROM admin_tasks t WHERE t.source = 'partner_inquiry'
+      AND NOT EXISTS (SELECT 1 FROM partner_inquiries i WHERE t.source_key = 'partner-inquiry:' || i.id)`);
   await q('taViewLocks', `DELETE FROM ta_view_locks WHERE created_at < now() - make_interval(days => $1)`, [RETENTION.taLockDays]);
   await q('taCalls', `DELETE FROM ta_calls WHERE created_at < now() - make_interval(months => $1)`, [RETENTION.taCallMonths]);
   r.mails = await require('./mailbox').purge();

@@ -13,7 +13,9 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 
 | Thema | Status | Stand |
 |---|---|---|
-| [B-96 Partnerbereich „Für Partner“, Stufe 1](#b-96-partnerbereich-für-partner-stufe-1-p1) | 🔧 in Arbeit (Branch `partnerbereich`) | 28.12. |
+| [B-96 Partnerbereich „Für Partner“, Stufe 1](#b-96-partnerbereich-für-partner-stufe-1-p1) | 🧪 gebaut (Branch `partnerbereich`), wartet auf „veröffentlichen“ | 28.12. |
+| [B-98 Premium-Darstellung für Partnerhotels](#b-98-premium-darstellung-für-partnerhotels) | 💡 nicht begonnen | 28.12. |
+| [B-99 Produkte und Abrechnung im CRM](#b-99-produkte-und-abrechnung-im-crm) | 💡 nicht begonnen | 28.12. |
 | [B-97 Gruppenanfragen an Hotels als bezahltes Angebot](#b-97-gruppenanfragen-an-hotels-als-bezahltes-angebot) | 💡 nicht begonnen | 28.12. |
 | [B-95 KI-Suche per Text](#b-95-ki-suche-per-text) | ⏸ live, Schalter aus | 23.12. |
 | [B-33 Zieldestinationen und Regionsgruppen](#b-33-zieldestinationen-und-regionsgruppen) | ✅ live, Folgeschritte offen | 08.12. |
@@ -99,16 +101,19 @@ Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Fa
 [↑ Übersicht](#übersicht)
 
 ### B-96 Partnerbereich „Für Partner“, Stufe 1 (P1)
-*Stand: 28.12.2026, begonnen (Branch `partnerbereich`), noch kein Code*
+*Stand: 28.12.2026, gebaut und lokal geprüft (Branch `partnerbereich`, Migration 151), nicht deployt*
 
 **Ziel:** Hotels, Camp-Anbieter und Kooperationspartner finden Angebote mit Preisen und stellen eine Anfrage.
 **Konzept:** `docs/partnerbereich-umsetzung.md`
 
-- [ ] US1 Seite `/partner` mit drei Unterseiten (M)
-- [ ] US2 Anfrageformular, Mails, Admin-Liste (M)
-- [ ] US3 Links in Kopfzeile, Fußzeile, Hotelseite, Camp-Profil (S)
-- [ ] US4 Messung und Datenschutz (S)
-- [ ] US5 Ereignis `partner.inquiry` an den Hub (S, erst nach der Hub-Änderung)
+- [x] US1 Seite `/partner` mit drei Unterseiten (M)
+- [x] US2 Anfrageformular, Mails, Admin-Liste (M)
+- [x] US3 Links in Kopfzeile, Fußzeile, Hotelseite, Camp-Profil (S)
+- [x] US4 Messung und Datenschutz (S), Datenschutztext als Entwurf
+- US5 Ereignis an den Hub: entfällt (Hub abgeschaltet)
+
+**Beim Veröffentlichen:** `released` in `src/views/sites/tri-hotel/partner.json` auf `true` (hebt noindex auf, Sitemap), Telefonnummer eintragen oder den Platzhalter
+entfernen, in Plausible die Ziele `Partner-Angebot` und `Partner-Anfrage` mit den Eigenschaften `angebot`, `gruppe`, `quelle` anlegen.
 
 **Blockiert Veröffentlichung:** Freigabe der Texte, Kontaktdaten, Datenschutztext.
 **Blockiert erstes Angebot an einen Partner:** Partner-AGB, Gewerbeanmeldung abgeschlossen.
@@ -119,10 +124,11 @@ Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Fa
   Der Datenschutztext (US4) nennt deshalb keine Weitergabe an den Hub.
 - **Jede neue Partneranfrage wird eine Karte im Aufgaben-Board** (`services/tasks.js`).
 - **Gruppenanfragen (20 €)** auf der Partnerseite als „in Vorbereitung“ zeigen; gebaut wird das mit [B-97](#b-97-gruppenanfragen-an-hotels-als-bezahltes-angebot).
-- **`/trainingscamp/fuer-anbieter`** auf `/partner/camps` weiterleiten (Umfang noch mit Daniel zu bestätigen).
+- **`/trainingscamp/fuer-anbieter`** leitet auf `/partner/camps` weiter; das alte Formular ist entfernt.
+- **Admin-Menü:** „Kommunikation“ heißt jetzt „Eingang“.
 - **Fußzeile:** nur eine Spalte „Für Partner“ ergänzen, die übrigen Links bleiben.
 - **Löschfrist:** Eine Anfrage bleibt über die 12 Monate hinaus, solange der verknüpfte Betrieb im CRM eine laufende Vereinbarung hat.
-- **Kontaktadresse auf der Seite:** `daniel@tri-hotel.de`.
+- **Kontaktadresse auf der Seite** und Empfänger der Hinweis-Mail (P2): `daniel@tri-hotel.de`.
 
 ### B-97 Gruppenanfragen an Hotels als bezahltes Angebot
 *Stand: 28.12.2026, noch nicht begonnen*
@@ -133,6 +139,18 @@ nichts. Auf der Partnerseite (B-96) steht es bis dahin als „in Vorbereitung“
   Zählung der Anfragen je Hotel für die Abrechnung.
 - **Vorher klären:** Heute gehen Gruppenanfragen kostenlos an bis zu 5 Hotels (`/trainingscamp/angebote?gruppe=1`, B-91). Verhältnis zum bezahlten Angebot
   festlegen; das Hotel braucht vorher eine Vereinbarung. Partnerstatus ändert Vorschläge und Reihenfolge nicht.
+
+### B-98 Premium-Darstellung für Partnerhotels
+*Stand: 28.12.2026, noch nicht begonnen*
+
+Die Partnerseite (B-96) bietet Premium-Profil und Partnerpaket an. **Vor dem ersten Verkauf nötig:** Hotelvideo, Angebotsbox, Klick- und Anfragebericht je
+Quartal, Kennzeichnung „Premium, bezahltes Profil“. Score, Reihenfolge und Faktenprüfung bleiben unberührt.
+
+### B-99 Produkte und Abrechnung im CRM
+*Stand: 28.12.2026, noch nicht begonnen*
+
+Produkte, Laufzeiten und Beträge an einer Vereinbarung im CRM anlegen, damit daraus abgerechnet werden kann. Preise aus `partner.json` übernehmen,
+nicht doppelt pflegen. Umsatzsteuer hängt an B-54.
 
 ### B-33 Zieldestinationen und Regionsgruppen
 *Stand: 08.12.2026, live (Migrationen 141, 142, Commits 1dc5940, 8890c95, e8e5fb8)*

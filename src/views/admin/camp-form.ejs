@@ -102,7 +102,7 @@
     <div><label>Partner-Link</label><input name="partner_url" type="url" value="<%= p.partner_url || '' %>"></div>
   </div>
   <h3>Anfragen (Leads)</h3>
-  <p class="muted" style="margin-top:0"><small>Nur mit Vereinbarung. Dann erscheint auf dem Anbieterprofil das Formular „Unverbindlich anfragen“ und auf Hotelseiten „Camp hier anfragen“. Bestätigte Anfragen leitest du unter Kommunikation → Camp-Anfragen weiter; abgerechnet wird zu den Konditionen, die bei der Weitergabe gelten.</small></p>
+  <p class="muted" style="margin-top:0"><small>Nur mit Vereinbarung. Dann erscheint auf dem Anbieterprofil das Formular „Unverbindlich anfragen“ und auf Hotelseiten „Camp hier anfragen“. Bestätigte Anfragen leitest du unter Eingang → Camp-Anfragen weiter; abgerechnet wird zu den Konditionen, die bei der Weitergabe gelten.</small></p>
   <div class="form-row">
     <div><label class="inline"><input type="checkbox" name="lead_active" <%= p.lead_active ? 'checked' : '' %>> Anfrageformular aktiv</label></div>
     <div><label>Empfänger der Anfragen</label><input name="lead_email" type="email" value="<%= p.lead_email || '' %>" placeholder="anfragen@anbieter.de"></div>

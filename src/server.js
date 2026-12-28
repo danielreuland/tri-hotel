@@ -85,7 +85,7 @@ app.locals.monthRanges = require('./lib/seo').monthRanges;
 app.locals.imgAttrs = require('./services/media').imgAttrs;
 // Rechtstexte: Löschfristen direkt aus der Konfiguration, Stand der Texte
 app.locals.retention = require('./services/retention').RETENTION;
-app.locals.legalDate = '23. Dezember 2026';
+app.locals.legalDate = '28. Dezember 2026';
 // Kontaktverwaltung läuft übergangsweise auch im Hub: Der Hinweis in der Datenschutzerklärung verschwindet, sobald keine Ereignisse mehr dorthin gehen
 app.locals.crmHub = Boolean(config.hubEvents.url);
 app.locals.googleMapsEnabled = Boolean(config.googleMapsEmbedKey);
@@ -131,12 +131,14 @@ app.use('/admin/tripadvisor', require('./routes/admin-tripadvisor'));
 app.use('/admin/ratgeber', require('./routes/admin-guides'));
 app.use('/admin/crm', require('./routes/admin-crm'));
 app.use('/admin/ki-suche', require('./routes/admin-ai-search'));
+app.use('/admin/partneranfragen', require('./routes/admin-partner-inquiries'));
 app.use('/', require('./routes/submit'));
 app.use('/', require('./routes/contact'));
 app.use('/', require('./routes/camp-requests'));
 app.use('/', require('./routes/camps'));
 app.use('/', require('./routes/regions'));
 app.use('/', require('./routes/partners'));
+app.use('/', require('./routes/partner-area'));
 app.use('/', require('./routes/reviews'));
 app.use('/', require('./routes/ta-photos'));
 app.use('/', require('./routes/inquiry'));

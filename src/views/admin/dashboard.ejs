@@ -6,14 +6,14 @@
   var n = function (x) { return Number(x || 0).toLocaleString('de-DE'); };
   var usd = function (x) { return Number(x || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $'; };
   var v = d.visits && !d.visits.error ? d.visits : null;
-  var comm = d.comm; var commTotal = comm.mail + comm.contact + comm.answers + d.camps.leads.open + d.reviews.pending; %>
+  var comm = d.comm; var commTotal = comm.mail + comm.contact + comm.answers + d.camps.leads.open + d.reviews.pending + comm.partner; %>
 <div class="page-head"><h1>Dashboard</h1><p class="muted page-actions"><%= d.ranking.name %> · Stand <%= new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' }) %></p></div>
 
 <section class="kpis" aria-label="Kennzahlen">
   <a class="kpi" href="/admin/objekte?status=live"><strong><%= n(o.live) %></strong><span><%= label %> live</span><small><%= o.live7 ? '+' + o.live7 + ' in 7 Tagen' : 'keine neuen in 7 Tagen' %></small></a>
   <a class="kpi" href="/admin/objekte"><strong><%= n(o.review) %></strong><span>in Prüfung</span><small><%= o.new7 %> neue Meldungen in 7 Tagen</small></a>
   <a class="kpi" href="/admin/aufgaben"><strong><%= n(t.open) %></strong><span>Aufgaben offen</span><small><%= t.done7 %> erledigt in 7 Tagen</small></a>
-  <a class="kpi" href="/admin/postfach"><strong><%= n(commTotal) %></strong><span>Kommunikation offen</span><small>Mails, Kontakt, Antworten, Anfragen</small></a>
+  <a class="kpi" href="/admin/postfach"><strong><%= n(commTotal) %></strong><span>Eingang offen</span><small>Mails, Kontakt, Antworten, Anfragen</small></a>
   <a class="kpi" href="/admin/partner"><strong><%= n(P.clicks.c7) %></strong><span>Partner-Klicks 7 Tage</span><small><%= n(P.clicks.c30) %> in 30 Tagen</small></a>
   <div class="kpi"><strong><%= v ? n(v.week.pageviews) : '–' %></strong><span>Seitenaufrufe 7 Tage</span><small><%= v ? n(v.week.visitors) + ' Besucher · ' + n(v.week.visits) + ' Besuche' : (d.visits && d.visits.error ? 'Plausible nicht erreichbar' : 'Plausible nicht verbunden') %></small></div>
 </section>
@@ -110,13 +110,14 @@
   </section>
 
   <section class="card">
-    <h2>Kommunikation</h2>
+    <h2>Eingang</h2>
     <dl class="dash-list">
       <div><dt>neue Mails im Postfach</dt><dd><a href="/admin/postfach"><%= n(comm.mail) %></a></dd></div>
       <div><dt>Kontaktnachrichten offen</dt><dd><a href="/admin/kontakt"><%= n(comm.contact) %></a></dd></div>
       <div><dt>Betreiber-Antworten zu prüfen</dt><dd><a href="/admin/anfragen"><%= n(comm.answers) %></a></dd></div>
       <div><dt>Anfragen: Entwürfe · versendet</dt><dd><a href="/admin/anfragen"><%= n(comm.inquiry_drafts) %></a> · <%= n(comm.inquiries_sent) %></dd></div>
       <div><dt>Camp-Anfragen offen</dt><dd><a href="/admin/camp-anfragen"><%= n(d.camps.leads.open) %></a></dd></div>
+      <div><dt>Partneranfragen neu</dt><dd><a href="/admin/partneranfragen"><%= n(comm.partner) %></a></dd></div>
       <div><dt>Bewertungen zu prüfen</dt><dd><a href="/admin/bewertungen"><%= n(d.reviews.pending) %></a></dd></div>
     </dl>
   </section>

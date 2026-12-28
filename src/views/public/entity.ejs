@@ -293,6 +293,10 @@
   </section>
 <% } %>
 
+<% if (locals.partnerArea && locals.hostRanking && ranking.id === hostRanking.id) { %>
+  <%- include('../partials/partner-teaser', { teaser: partnerArea.teasers.entity, href: '/partner/hotels?hotel=' + entity.slug + '&von=hotelseite' }) %>
+<% } %>
+
 <%# Hinweise zu Partnerlinks am Seitenende (Kennzeichnung „Anzeige“ steht direkt am Kasten; Markenhinweise laut Partnerbedingungen „am Ende“) %>
 <% var notices = partnerGroups.map(function (g) { return g.trademark_notice; }).filter(function (t, i, all) { return t && all.indexOf(t) === i; }); %>
 <% if (partnerGroups.length) { %>

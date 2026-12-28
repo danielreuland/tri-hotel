@@ -5,6 +5,7 @@ const regionGuide = require('../services/region-guide');
 const seo = require('../lib/seo');
 const about = require('../services/about');
 const topics = require('../services/topics');
+const partnerArea = require('../services/partner-area');
 const fs = require('fs');
 const path = require('path');
 
@@ -32,6 +33,8 @@ async function rankingContext(req, res, next) {
     res.locals.siteUrl = sites.urlFor(site);
     res.locals.hostRanking = ranking;
     res.locals.campGuide = hasCampGuide(site);
+    // „Für Partner“ (B-96): Links in Menü, Fußzeile und Profilen nur, wenn die Site die Seite hat
+    res.locals.partnerArea = ranking ? partnerArea.contentFor(site) : null;
     // „Über uns“-Seite der Site (falls es die Vorlage gibt): Link in Fußzeile und Methodik
     const aboutPage = ranking ? about.pageFor(site) : null;
     res.locals.aboutPath = aboutPage ? aboutPage.path : null;

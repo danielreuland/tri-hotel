@@ -1,4 +1,4 @@
-// Admin-Navigation: sechs Bereiche (Dashboard, Aufgaben, Kommunikation, CRM, Inhalte, Einstellungen), Unterpunkte als Reiter auf der Seite.
+// Admin-Navigation: sechs Bereiche (Dashboard, Aufgaben, Eingang, CRM, Inhalte, Einstellungen), Unterpunkte als Reiter auf der Seite.
 // Der Bereich ergibt sich aus der Adresse; die Bezeichnung der Objekte (z. B. „Hotels“) kommt aus dem Standard-Ranking.
 const db = require('../db');
 
@@ -6,13 +6,14 @@ const SECTIONS = [
   { key: 'start', label: 'Dashboard', tabs: [{ href: '/admin', label: 'Dashboard', match: /^\/admin\/?$/ }] },
   { key: 'aufgaben', label: 'Aufgaben', tabs: [{ href: '/admin/aufgaben', label: 'Board' }] },
   {
-    key: 'kommunikation', label: 'Kommunikation',
+    key: 'kommunikation', label: 'Eingang',
     tabs: [
       { href: '/admin/postfach', label: 'Postfach' },
       { href: '/admin/anfragen', label: 'Anfragen' },
       { href: '/admin/bewertungen', label: 'Bewertungen' },
       { href: '/admin/kontakt', label: 'Kontakt' },
       { href: '/admin/camp-anfragen', label: 'Camp-Anfragen' },
+      { href: '/admin/partneranfragen', label: 'Partneranfragen' },
     ],
   },
   // Je Betriebsart mit Pipeline kommt ein Reiter dazu (crm_kinds, siehe middleware)
@@ -69,10 +70,11 @@ function locate(path, sections = SECTIONS) {
 const withPipelines = (kinds) => SECTIONS.map((s) => (s.key === 'crm'
   ? { ...s, tabs: [...s.tabs, ...kinds.map((k) => ({ href: `/admin/crm/pipeline/${k.slug}`, label: `Pipeline ${k.label}` }))] } : s));
 
-// Offene Vorgänge je Reiter der Kommunikation; eine Anfrage zählt einmal, egal wie viele Angaben sie enthält. Die Summe steht im Hauptmenü.
+// Offene Vorgänge je Reiter unter „Eingang“; eine Anfrage zählt einmal, egal wie viele Angaben sie enthält. Die Summe steht im Hauptmenü.
 function commTabCounts(r) {
   return {
     '/admin/postfach': r.mail, '/admin/anfragen': r.inquiries, '/admin/bewertungen': r.reviews, '/admin/kontakt': r.contact, '/admin/camp-anfragen': r.leads,
+    '/admin/partneranfragen': r.partner,
   };
 }
 
@@ -91,6 +93,7 @@ async function middleware(req, res, next) {
                    SELECT inquiry_id FROM inquiry_answers WHERE status = 'pending'
                    UNION ALL SELECT inquiry_id FROM inquiry_feature_answers WHERE status = 'pending') a) AS inquiries,
                 (SELECT count(*)::int FROM camp_leads WHERE status = 'confirmed') AS leads,
+                (SELECT count(*)::int FROM partner_inquiries WHERE status = 'neu') AS partner,
                 (SELECT count(*)::int FROM mail_messages WHERE status = 'new') AS mail,
                 (SELECT json_agg(json_build_object('slug', slug, 'label', label) ORDER BY sort_order, label) FROM crm_kinds WHERE source IS NOT NULL) AS pipelines`);
       const sections = withPipelines(r.pipelines || []);

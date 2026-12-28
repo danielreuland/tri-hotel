@@ -1,0 +1,26 @@
+<%- include('../partials/admin-head') %>
+<h1>Partneranfragen</h1>
+<p class="muted">Unverbindliche Anfragen von der Seite <a href="/partner" target="_blank">„Für Partner“</a>. Zugesagt ist eine Antwort innerhalb von zwei Werktagen. Partneranfragen haben keinen Einfluss auf Score, Reihenfolge oder Faktenprüfung.</p>
+<% if (!released) { %><p class="flash">Die Partnerseite ist noch nicht freigegeben: erreichbar, aber für Suchmaschinen gesperrt (noindex).</p><% } %>
+<%
+  var link = function (s, g) { var q = [s ? 'status=' + s : '', g ? 'gruppe=' + g : ''].filter(Boolean).join('&'); return '/admin/partneranfragen' + (q ? '?' + q : ''); };
+%>
+<div class="pill-row">
+  <a class="badge <%= status ? '' : 'good' %>" href="<%= link(null, group) %>">alle</a>
+  <% Object.keys(STATUS).forEach(function (k) { %><a class="badge <%= status === k ? 'good' : '' %>" href="<%= link(k, group) %>"><%= STATUS[k] %></a><% }) %>
+</div>
+<div class="pill-row">
+  <a class="badge <%= group ? '' : 'good' %>" href="<%= link(status, null) %>">alle Gruppen</a>
+  <% groups.forEach(function (g) { %><a class="badge <%= group === g.key ? 'good' : '' %>" href="<%= link(status, g.key) %>"><%= g.option %></a><% }) %>
+</div>
+<% if (!rows.length) { %><p class="card">Keine Anfragen in dieser Ansicht.</p><% } %>
+<% rows.forEach(function (i) { %>
+  <article class="card<%= i.overdue ? ' partner-late' : '' %>" style="margin-bottom:12px">
+    <p style="margin:0"><span class="badge <%= i.status === 'neu' ? 'warn' : 'good' %>"><%= STATUS[i.status] %></span>
+      <% if (i.overdue) { %><span class="badge bad">älter als 2 Werktage</span><% } %>
+      <% if (i.mail_missing.length) { %><span class="badge bad">Mail nicht versendet</span><% } %>
+      <a href="/admin/partneranfragen/<%= i.id %>"><strong><%= i.company %></strong></a> · <%= i.group_label %><%= i.offer_label ? ' · ' + i.offer_label : '' %>
+      <small class="muted">· <%= i.name %> · eingegangen <%= new Date(i.created_at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' }) %></small></p>
+  </article>
+<% }) %>
+<%- include('../partials/admin-foot') %>

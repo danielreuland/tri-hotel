@@ -100,7 +100,11 @@
   </section>
 <% } %>
 
-<p class="muted" style="margin-top:24px"><small>Angaben laut Website des Anbieters<% if (p.as_of) { %>, Stand <%= formatDate(p.as_of) %><% } %><% if (p.source_url) { %> (<a href="<%= p.source_url %>" rel="nofollow noopener" target="_blank">Quelle</a>)<% } %>. Ohne Gewähr – Termine, Preise und Leistungen bitte beim Anbieter prüfen. Anbieter bewerten wir nicht; einen Score gibt es nur für Hotels. Fehler entdeckt? <a href="/trainingscamp/fuer-anbieter?anbieter=<%= p.id %>">Korrektur melden</a></small></p>
+<p class="muted" style="margin-top:24px"><small>Angaben laut Website des Anbieters<% if (p.as_of) { %>, Stand <%= formatDate(p.as_of) %><% } %><% if (p.source_url) { %> (<a href="<%= p.source_url %>" rel="nofollow noopener" target="_blank">Quelle</a>)<% } %>. Ohne Gewähr – Termine, Preise und Leistungen bitte beim Anbieter prüfen. Anbieter bewerten wir nicht; einen Score gibt es nur für Hotels. Fehler entdeckt? <a href="/kontakt">Korrektur melden</a></small></p>
+
+<% if (locals.partnerArea) { %>
+  <%- include('../partials/partner-teaser', { teaser: partnerArea.teasers.camp_provider, href: '/partner/camps?anbieter=' + p.slug + '&von=campprofil' }) %>
+<% } %>
 
 <% locals.scripts = ['/static/js/site.js'] %>
 <%- include('../partials/foot') %>

@@ -1,0 +1,101 @@
+{
+  "released": false,
+  "notify": "daniel@tri-hotel.de",
+  "contact": { "person": "Daniel Reuland", "email": "daniel@tri-hotel.de", "phone": null },
+  "confirm": { "version": "2026-12", "text": "Ich handle als Unternehmer für den genannten Betrieb." },
+  "h1": "Werden Sie Partner. Der Score bleibt unabhängig.",
+  "intro": "tri-hotel.de vergleicht Hotels und Camps für Triathlon-Trainingslager. Zeigen Sie Ihr Haus oder Ihr Camp den Sportlern, die gerade planen.",
+  "example": {
+    "score": 82, "name": "Hotel Beispielbucht", "label": "Premium, bezahltes Profil",
+    "offer": "Trainingswoche Herbst", "offer_text": "7 Nächte mit Halbpension, reservierte Poolbahn, Radstellplatz",
+    "note": "Beispiel mit erfundenem Hotel"
+  },
+  "groups": [
+    {
+      "key": "hotel", "slug": "hotels", "name": "Ein Hotel", "hint": "Profil, Analyse und Gruppenanfragen", "option": "Hotel", "footer": "Hotels",
+      "title": "Für Partner: Angebote für Hotels und Camp-Anbieter | tri-hotel.de",
+      "description": "Zeigen Sie Ihr Hotel oder Camp Triathleten, die ihr Trainingslager planen. Kostenloses Profil, Partnerpaket und Vermittlung mit offenen Preisen.",
+      "heading": "Angebote für Hotels",
+      "text": "Vom kostenlosen Profil bis zur Reportage vor Ort. Alle Preise netto.",
+      "offers": [
+        {
+          "key": "basisprofil", "name": "Basisprofil", "price": "0 €", "button": "Profil prüfen lassen",
+          "items": ["Bewertung nach denselben Kriterien wie alle Hotels", "3 bis 5 Bilder, Lage und Sportangebot", "Link zu Ihrer Website", "Angaben prüfen und korrigieren lassen"]
+        },
+        {
+          "key": "premium", "name": "Premium-Profil", "price": "290 €", "unit": "pro Jahr", "button": "Premium anfragen",
+          "items": ["Bis zu 20 Bilder und Ihr Hotelvideo", "Angebotsbox für Trainingswochen und Gruppen", "Direktlink zu Ihrer Buchungsseite", "Klick- und Anfragebericht jedes Quartal"],
+          "note": "Als „Premium, bezahltes Profil“ gekennzeichnet."
+        },
+        {
+          "key": "partnerpaket", "name": "Partnerpaket", "price": "390 €", "unit": "pro Jahr", "button": "Partnerpaket anfragen", "featured": true,
+          "items": ["Alles aus dem Premium-Profil", "Hotel-Analyse als PDF, einzeln 149 €", "Jedes Jahr eine neue Analyse mit Vergleich zum Vorjahr"],
+          "box": { "strong": "Gründungspartner: 195 € im ersten Jahr, danach 390 €.", "text": "Nur fünf Plätze, bis 30. Juni 2027." }
+        }
+      ],
+      "terms": "Laufzeit 12 Monate, Verlängerung um jeweils 12 Monate, kündbar bis 30 Tage vor Ablauf.",
+      "singles_heading": "Einzeln buchen",
+      "singles": [
+        { "name": "Gruppenanfragen", "price": "20 € je Anfrage", "planned": true, "text": "Trainingsgruppen ab 6 Personen wählen Ihr Haus auf tri-hotel.de aus und schicken Ihnen ihre Anfrage. Sie antworten direkt. Gründungspartner zahlen zwölf Monate nichts." },
+        { "name": "Hotel-Analyse", "price": "149 € einmalig", "text": "PDF mit Ihrem Score in allen Kriterien, dem Vergleich mit Ihrer Region und den größten Stärken und Schwächen. Nur für Sie, nicht öffentlich." },
+        { "name": "Ausführlicher Bericht", "price": "449 € einmalig", "text": "Vollanalyse, Maßnahmenplan und 60 Minuten Auswertungsgespräch aus Sportler- und Vereinssicht." },
+        { "name": "Vor-Ort-Reportage (Anzeige)", "price": "ab 590 €, zuzüglich Kost und Logis", "text": "Ein Triathlet testet Ihr Haus und berichtet in Text und Bild. Fließt nicht in den Score ein." }
+      ]
+    },
+    {
+      "key": "camp", "slug": "camps", "name": "Einen Camp-Anbieter", "hint": "Camp-Termine und Vermittlung", "option": "Camp-Anbieter", "footer": "Camp-Anbieter",
+      "title": "Angebote für Camp-Anbieter | tri-hotel.de",
+      "description": "Ihr Camp steht dort, wo Sportler Hotel und Termin gemeinsam suchen. Der Einstieg kostet nichts.",
+      "heading": "Angebote für Camp-Anbieter",
+      "text": "Ihr Camp steht dort, wo Sportler Hotel und Termin gemeinsam suchen. Der Einstieg kostet nichts.",
+      "offers": [
+        {
+          "key": "anbieterprofil", "name": "Anbieterprofil", "price": "0 €", "button": "Profil anlegen lassen",
+          "items": ["Kurzporträt mit Leistungen und Zielgruppe", "Verknüpfung mit den Hotels, in denen Sie Camps anbieten", "Link zu Ihrer Website"]
+        },
+        {
+          "key": "camp-termine", "name": "Camp-Termine", "price": "0 €", "unit": "zum Start", "button": "Termine melden",
+          "items": ["Termin, Ort, Leistungen und Preis", "Link direkt zu Ihrer Anmeldung", "Terminpflege durch uns nach Ihrer Meldung"],
+          "note": "Später 49 € je Camp oder 129 € pro Jahr für alle Termine. Kostenpflichtig wird es erst, wenn wir Klickzahlen aus sechs Monaten vorlegen und Sie zustimmen."
+        },
+        {
+          "key": "vermittlung", "name": "Vermittlung", "price": "8 %", "unit": "je Teilnehmer, der bucht", "button": "Vermittlung anfragen", "featured": true,
+          "items": ["Eigener Buchungscode für Ihre Camps", "Teilnehmer buchen und zahlen direkt bei Ihnen", "Berechnet auf den Camp-Preis ohne Flug, Versicherung und Kurtaxe", "Keine Grundgebühr, keine Exklusivität"]
+        }
+      ],
+      "terms": "Alle Preise netto. Camps listen wir auch ohne Provisionsvereinbarung."
+    },
+    {
+      "key": "kooperation", "slug": "kooperation", "name": "Etwas anderes", "hint": "Marke, Dienstleister, Region oder Medium", "option": "etwas anderes", "footer": "Kooperationen",
+      "title": "Kooperationen | tri-hotel.de",
+      "description": "Sie bieten etwas an, das Sportler auf einer Trainingsreise brauchen? Schreiben Sie uns, was Sie sich vorstellen, dann entwickeln wir es mit den ersten Partnern.",
+      "heading": "Kooperationen",
+      "text": "Sie bieten etwas an, das Sportler auf einer Trainingsreise brauchen? Feste Angebote gibt es dafür noch nicht. Schreiben Sie uns, was Sie sich vorstellen, dann entwickeln wir es mit den ersten Partnern.",
+      "offers": [],
+      "button": "Idee schicken",
+      "topics": [
+        { "name": "Sportmarken und Ausrüster", "text": "Zum Beispiel Testmaterial in Partnerhotels oder ein Beitrag im Ratgeber." },
+        { "name": "Dienstleister vor Ort", "text": "Radverleih, Radtransport, Guides, Physiotherapie und Trainer." },
+        { "name": "Regionen und Tourismusverbände", "text": "Zum Beispiel Inhalte zu Strecken, Becken und Trainingsbedingungen." },
+        { "name": "Medien, Podcasts und Veranstalter", "text": "Gemeinsame Beiträge, Verlosungen oder Hinweise auf Wettkämpfe." }
+      ]
+    }
+  ],
+  "neutral": {
+    "heading": "Den Score kann niemand kaufen",
+    "paragraphs": [
+      "Partner zahlen für Darstellung, Sichtbarkeit und Zusatzleistungen. Punkte und Rang entstehen für alle nach denselben veröffentlichten Kriterien.",
+      "Bezahlte Flächen heißen „Anzeige“ und stehen getrennt vom Ranking. Bewertungen von Gästen löschen wir nicht gegen Bezahlung."
+    ]
+  },
+  "faq": [
+    { "q": "Wie viele Besucher hat das Portal?", "a": "Es ist noch jung. Sie erhalten unsere aktuellen Besucher- und Klickzahlen, bevor Sie sich entscheiden. Buchungen garantieren wir nicht." },
+    { "q": "Verbessert eine Partnerschaft meinen Score?", "a": "Nein. Der Score ändert sich nur, wenn sich an Ihrem Haus etwas ändert oder neue Bewertungen dazukommen." },
+    { "q": "Wie viel Arbeit macht ein Partnerprofil?", "a": "Etwa 20 Minuten. Sie schicken Bilder und Texte, wir bereiten das Profil vor, und Sie geben es frei." }
+  ],
+  "teasers": {
+    "entity": { "strong": "Ist das Ihr Haus?", "text": "Prüfen Sie die Angaben kostenlos oder ergänzen Sie Fotos und Angebote." },
+    "camp_provider": { "strong": "Ist das Ihr Camp?", "text": "Melden Sie uns Termine und Änderungen kostenlos." },
+    "submitted": "Gehört das Hotel zu Ihnen? Hier finden Sie unsere Angebote für Hotels."
+  }
+}

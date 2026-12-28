@@ -12,9 +12,9 @@ test('tasks: Spalten und Labels, Fingerabdruck ändert sich mit dem Inhalt', () 
 
 test('Admin-Menü: je Reiter offene Vorgänge, die Summe ist die Zahl im Hauptmenü', () => {
   const { commTabCounts } = require('../src/lib/adminnav');
-  const tabs = commTabCounts({ mail: 1, inquiries: 2, reviews: 0, contact: 3, leads: 0 });
-  assert.deepEqual(tabs, { '/admin/postfach': 1, '/admin/anfragen': 2, '/admin/bewertungen': 0, '/admin/kontakt': 3, '/admin/camp-anfragen': 0 });
-  assert.equal(Object.values(tabs).reduce((a, b) => a + b, 0), 6);
+  const tabs = commTabCounts({ mail: 1, inquiries: 2, reviews: 0, contact: 3, leads: 0, partner: 2 });
+  assert.deepEqual(tabs, { '/admin/postfach': 1, '/admin/anfragen': 2, '/admin/bewertungen': 0, '/admin/kontakt': 3, '/admin/camp-anfragen': 0, '/admin/partneranfragen': 2 });
+  assert.equal(Object.values(tabs).reduce((a, b) => a + b, 0), 8);
 });
 
 test('tasks: Portal je Karte aus Ranking, Objekt oder Site (generisch, ohne feste Domains)', () => {

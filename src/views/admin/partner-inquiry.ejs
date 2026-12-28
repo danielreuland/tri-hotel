@@ -1,0 +1,26 @@
+<%- include('../partials/admin-head') %>
+<% var when = function (d) { return d ? new Date(d).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' }) : '–'; }; %>
+<p><a href="/admin/partneranfragen">← Partneranfragen</a></p>
+<h1><%= i.company %></h1>
+<% if (i.mail_missing.length) { %><div class="errors"><strong>Mail nicht versendet:</strong> <%= i.mail_missing.join(', ') %>. Die Anfrage ist vollständig gespeichert. Bitte antworte direkt an die Adresse unten.</div><% } %>
+<div class="card<%= i.overdue ? ' partner-late' : '' %>">
+  <p style="margin-top:0"><span class="badge <%= i.status === 'neu' ? 'warn' : 'good' %>"><%= STATUS[i.status] %></span><% if (i.overdue) { %> <span class="badge bad">älter als 2 Werktage</span><% } %></p>
+  <div class="table-scroll"><table>
+    <tr><th>Name</th><td><%= i.name %></td></tr>
+    <tr><th>E-Mail</th><td><a href="mailto:<%= i.email %>?subject=<%= encodeURIComponent('Ihre Anfrage bei ' + site.name) %>"><%= i.email %></a></td></tr>
+    <tr><th>Unternehmen</th><td><%= i.company %></td></tr>
+    <tr><th>Gruppe</th><td><%= i.group_label %></td></tr>
+    <tr><th>Angebot</th><td><%= i.offer_label || 'keins gewählt' %></td></tr>
+    <tr><th>Profil</th><td><%= i.entity_name || i.provider_name || 'nicht verknüpft' %><% if (i.entity_name || i.provider_name) { %> <small class="muted">(aus dem Link, nicht geprüft)</small><% } %></td></tr>
+    <tr><th>Herkunft</th><td><%= i.source %></td></tr>
+    <tr><th>Nachricht</th><td style="white-space:pre-wrap"><%= i.message || 'keine' %></td></tr>
+    <tr><th>Bestätigung</th><td>„<%= i.confirm_text %>“ <small class="muted">(Fassung <%= i.confirm_version %>)</small></td></tr>
+    <tr><th>Eingegangen</th><td><%= when(i.created_at) %></td></tr>
+    <tr><th>Beantwortet</th><td><%= when(i.answered_at) %></td></tr>
+    <tr><th>Erledigt</th><td><%= when(i.done_at) %></td></tr>
+  </table></div>
+  <form method="post" action="/admin/partneranfragen/<%= i.id %>/status" class="filters" style="margin-bottom:0">
+    <% Object.keys(STATUS).filter(function (k) { return k !== i.status; }).forEach(function (k) { %><button class="btn small <%= k === 'neu' ? 'secondary' : '' %>" name="status" value="<%= k %>">Als „<%= STATUS[k] %>“ markieren</button><% }) %>
+  </form>
+</div>
+<%- include('../partials/admin-foot') %>
