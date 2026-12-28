@@ -166,7 +166,8 @@ Der Hinweis auf der Hotelseite ist bei allen Hotels gleich.
 
 ## E. Seitentexte
 
-Alle Preise netto, freigegeben am 28.12.2026.
+Preise freigegeben am 28.12.2026. Kleinunternehmerregelung (Entscheidung Daniel, 28.12.2026), deshalb nicht mehr „netto“. Steuerhinweis unter den Angeboten und in der Fußzeile:
+Als Kleinunternehmer berechnen wir derzeit keine Umsatzsteuer (§ 19 UStG). Fällt sie später an, kommt sie zum Preis hinzu.
 
 **Title:** Für Partner: Angebote für Hotels und Camp-Anbieter | tri-hotel.de
 **Description:** Zeigen Sie Ihr Hotel oder Camp Triathleten, die ihr Trainingslager planen. Kostenloses Profil, Partnerpaket und Vermittlung mit offenen Preisen.
@@ -184,7 +185,7 @@ tri-hotel.de vergleicht Hotels und Camps für Triathlon-Trainingslager. Zeigen S
 
 ### Angebote für Hotels
 
-Vom kostenlosen Profil bis zur Reportage vor Ort. Alle Preise netto.
+Vom kostenlosen Profil bis zur Reportage vor Ort.
 
 **Basisprofil, 0 €**
 - Bewertung nach denselben Kriterien wie alle Hotels
@@ -244,7 +245,7 @@ Später 49 € je Camp oder 129 € pro Jahr für alle Termine. Kostenpflichtig 
 
 Knopf: Vermittlung anfragen
 
-Alle Preise netto. Camps listen wir auch ohne Provisionsvereinbarung.
+Camps listen wir auch ohne Provisionsvereinbarung.
 
 ### Kooperationen
 
@@ -282,7 +283,7 @@ Daniel Reuland antwortet Ihnen persönlich innerhalb von zwei Werktagen. Oder di
 - **Knopf:** Anfrage senden
 - **Danach:** Danke für Ihre Anfrage. Sie erhalten innerhalb von zwei Werktagen eine persönliche Antwort mit unseren aktuellen Zahlen.
 
-**Fußzeile:** Alle Angebote richten sich ausschließlich an Unternehmer (§ 14 BGB). Preise netto. Kein Angebot beeinflusst Score, Ranking oder Bewertungen.
+**Fußzeile:** Alle Angebote richten sich ausschließlich an Unternehmer (§ 14 BGB). {Steuerhinweis} Kein Angebot beeinflusst Score, Ranking oder Bewertungen.
 
 ---
 
@@ -329,7 +330,7 @@ Name, E-Mail, Unternehmen, Gruppe, Angebot, Herkunft, Nachricht, Link zur Anfrag
 - [ ] Texte in E und F freigeben
 - [ ] E-Mail-Adresse und Telefonnummer für die Seite
 - [ ] Datenschutztext und Löschfrist (12 Monate) prüfen lassen
-- [ ] Hinweis zur Umsatzsteuer festlegen: Regelbesteuerung oder Kleinunternehmer
+- [x] Hinweis zur Umsatzsteuer: Kleinunternehmerregelung (28.12.2026)
 
 **Vor dem ersten Angebot an einen Partner**
 - [ ] Partner-AGB (`claude/Partner-AGB-Checkliste.md`)

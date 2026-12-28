@@ -3,6 +3,7 @@
   "notify": "daniel@tri-hotel.de",
   "contact": { "person": "Daniel Reuland", "email": "daniel@tri-hotel.de", "phone": null },
   "confirm": { "version": "2026-12", "text": "Ich handle als Unternehmer für den genannten Betrieb." },
+  "tax_note": "Als Kleinunternehmer berechnen wir derzeit keine Umsatzsteuer (§ 19 UStG). Fällt sie später an, kommt sie zum Preis hinzu.",
   "h1": "Werden Sie Partner. Der Score bleibt unabhängig.",
   "intro": "tri-hotel.de vergleicht Hotels und Camps für Triathlon-Trainingslager. Zeigen Sie Ihr Haus oder Ihr Camp den Sportlern, die gerade planen.",
   "example": {
@@ -16,7 +17,7 @@
       "title": "Für Partner: Angebote für Hotels und Camp-Anbieter | tri-hotel.de",
       "description": "Zeigen Sie Ihr Hotel oder Camp Triathleten, die ihr Trainingslager planen. Kostenloses Profil, Partnerpaket und Vermittlung mit offenen Preisen.",
       "heading": "Angebote für Hotels",
-      "text": "Vom kostenlosen Profil bis zur Reportage vor Ort. Alle Preise netto.",
+      "text": "Vom kostenlosen Profil bis zur Reportage vor Ort.",
       "offers": [
         {
           "key": "basisprofil", "name": "Basisprofil", "price": "0 €", "button": "Profil prüfen lassen",
@@ -63,7 +64,7 @@
           "items": ["Eigener Buchungscode für Ihre Camps", "Teilnehmer buchen und zahlen direkt bei Ihnen", "Berechnet auf den Camp-Preis ohne Flug, Versicherung und Kurtaxe", "Keine Grundgebühr, keine Exklusivität"]
         }
       ],
-      "terms": "Alle Preise netto. Camps listen wir auch ohne Provisionsvereinbarung."
+      "terms": "Camps listen wir auch ohne Provisionsvereinbarung."
     },
     {
       "key": "kooperation", "slug": "kooperation", "name": "Etwas anderes", "hint": "Marke, Dienstleister, Region oder Medium", "option": "etwas anderes", "footer": "Kooperationen",

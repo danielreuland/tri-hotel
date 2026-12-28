@@ -128,6 +128,8 @@ entfernen, in Plausible die Ziele `Partner-Angebot` und `Partner-Anfrage` mit de
 - **Admin-Menü:** „Kommunikation“ heißt jetzt „Eingang“.
 - **Fußzeile:** nur eine Spalte „Für Partner“ ergänzen, die übrigen Links bleiben.
 - **Löschfrist:** Eine Anfrage bleibt über die 12 Monate hinaus, solange der verknüpfte Betrieb im CRM eine laufende Vereinbarung hat.
+- **Umsatzsteuer:** Start als Kleinunternehmer (§ 19 UStG), kein „netto“ auf der Seite; Hinweis steht in `partner.json` (`tax_note`). Bei einem Wechsel
+  dort ändern. Derselbe Vorbehalt gehört in die Partner-AGB. Auslandspartner (Reverse Charge, Kanaren) klärt Daniel mit dem Steuerberater (B-54).
 - **Kontaktadresse auf der Seite** und Empfänger der Hinweis-Mail (P2): `daniel@tri-hotel.de`.
 
 ### B-97 Gruppenanfragen an Hotels als bezahltes Angebot

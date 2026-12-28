@@ -35,7 +35,7 @@ test('Texte und Preise stehen wörtlich im Auftrag (Abschnitt E)', () => {
   const plain = (s) => s.replace(/\*/g, '').replace(/\s+/g, ' ');
   const spec = plain(fs.readFileSync(path.join(ROOT, 'docs/partnerbereich-umsetzung.md'), 'utf8').split('## E. Seitentexte')[1].split('## F. Mailtexte')[0]);
   const has = (s) => assert.ok(spec.includes(plain(s)), s);
-  [content.h1, content.intro, content.confirm.text, content.neutral.heading, ...content.neutral.paragraphs].forEach(has);
+  [content.tax_note, content.h1, content.intro, content.confirm.text, content.neutral.heading, ...content.neutral.paragraphs].forEach(has);
   content.faq.forEach((f) => has(`${f.q} ${f.a}`));
   for (const g of content.groups) {
     has(`${g.name}: ${g.hint}`);

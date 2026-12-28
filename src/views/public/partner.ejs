@@ -47,7 +47,7 @@
           </article>
         <% }) %>
       </div>
-      <p class="muted"><small><%= group.terms %></small></p>
+      <p class="muted"><small><%= group.terms %> <%= c.tax_note %></small></p>
       <% if (group.singles) { %>
         <h2><%= group.singles_heading %></h2>
         <% group.singles.forEach(function (s) { %>
