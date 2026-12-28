@@ -13,6 +13,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 
 | Thema | Status | Stand |
 |---|---|---|
+| [B-96 Partnerbereich „Für Partner“, Stufe 1](#b-96-partnerbereich-für-partner-stufe-1-p1) | 🔧 in Arbeit (Branch `partnerbereich`) | 28.12. |
 | [B-95 KI-Suche per Text](#b-95-ki-suche-per-text) | ⏸ live, Schalter aus | 23.12. |
 | [B-33 Zieldestinationen und Regionsgruppen](#b-33-zieldestinationen-und-regionsgruppen) | ✅ live, Folgeschritte offen | 08.12. |
 | [B-50–B-56 Rechtliches, Gewerbe, Steuern](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) | 🔧 offen (B-50 P0) | 22.11. |
@@ -38,7 +39,6 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 | [Zustellung der Anfrage-Mails](#zustellung-der-anfrage-mails) | ✅ gebaut | 06.11. |
 | [Klickzählung ohne Bots](#klickzählung-ohne-bots) | ✅ umgesetzt | 08.11. |
 | [Tripadvisor-Fotos](#tripadvisor-fotos-für-top-hotels-ohne-eigene-fotos) | ⏸ gebaut, ausgeschaltet | 14.11. |
-| [Partnerbereich](#partnerbereich) | 💡 nicht begonnen | 06.11. |
 | [StayAPI](#stayapi-kein-einsatz) | ⛔ kein Einsatz | 06.11. |
 | [Prozesstest Anfrage → CRM → Nachfassen](#prozesstest-anfrage--crm--nachfassen) | 🔧 teils live | 04.11. |
 | [Hotel-Ansprache neu](#hotel-ansprache-neu) | 💡 Konzept | 02.11. |
@@ -96,6 +96,25 @@ Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Fa
 
 ## In Arbeit / als Nächstes (Entwicklung)
 [↑ Übersicht](#übersicht)
+
+### B-96 Partnerbereich „Für Partner“, Stufe 1 (P1)
+*Stand: 28.12.2026, begonnen (Branch `partnerbereich`), noch kein Code*
+
+**Ziel:** Hotels, Camp-Anbieter und Kooperationspartner finden Angebote mit Preisen und stellen eine Anfrage.
+**Konzept:** `docs/partnerbereich-umsetzung.md`
+
+- [ ] US1 Seite `/partner` mit drei Unterseiten (M)
+- [ ] US2 Anfrageformular, Mails, Admin-Liste (M)
+- [ ] US3 Links in Kopfzeile, Fußzeile, Hotelseite, Camp-Profil (S)
+- [ ] US4 Messung und Datenschutz (S)
+- [ ] US5 Ereignis `partner.inquiry` an den Hub (S, erst nach der Hub-Änderung)
+
+**Blockiert Veröffentlichung:** Freigabe der Texte, Kontaktdaten, Datenschutztext.
+**Blockiert erstes Angebot an einen Partner:** Partner-AGB, Gewerbeanmeldung abgeschlossen.
+**Nicht Teil davon:** Login, Online-Zahlung, Hybrid-Portal, Kooperationsangebote mit Preisen.
+
+**Vor US5 zu klären (Claude, 28.12.):** Das CRM liegt seit 23.12.2026 in tri-hotel, der Hub ist abgeschaltet (`docs/crm.md`). US5 passt so
+nicht mehr; ob und wie Partneranfragen im eigenen CRM landen, entscheidet Daniel. Davon hängt auch der Satz „Weitergabe an den Hub“ in US4 ab.
 
 ### B-33 Zieldestinationen und Regionsgruppen
 *Stand: 08.12.2026, live (Migrationen 141, 142, Commits 1dc5940, 8890c95, e8e5fb8)*
@@ -185,7 +204,7 @@ Befund 22.11. (Code und Live-Stand):
 - **B-54:** Seit 2025 gilt für die Kleinunternehmerregelung: Vorjahr ≤ 25.000 €, laufendes Jahr ≤ 100.000 € (mit Steuerberater prüfen).
 - **B-55:** Datenschutz ist zum Teil schon erledigt: Partnerlinks und Klickzählung stehen in `views/public/datenschutz.ejs`
   („Partnerlinks zu Buchungs- und Bewertungsportalen“, „Partnerlinks im Ratgeber“, Reichweitenmessung). Offen sind nur
-  **Partneranfragen** – die kommen mit dem [Partnerbereich](#partnerbereich) bzw. `/partner-werden` im Hub (CLAUDE.md), also dort
+  **Partneranfragen** – die kommen mit dem [Partnerbereich](#b-96-partnerbereich-für-partner-stufe-1-p1) (B-96, US4), also dort
   regeln. **AGB** gibt es noch keine; nötig erst, wenn Partnerleistungen verkauft werden.
 
 ### B-16 Plausible-Ziele und konfigurierbarer Funnel
@@ -733,18 +752,6 @@ Passt zum Punkt „Tripadvisor-Note“ oben (gleiche API, gleicher Schlüssel, g
   siehe „Klickzählung ohne Bots“); Aufruf nur per Klick verhindert Verbrauch durch Bots am zuverlässigsten.
 - **Auswahl:** „Top-Hotels nach TriScore“ bevorzugt Hotels wegen ihres Scores bei der Darstellung – mit der Neutralität vereinbar,
   da der Score selbst die Grundlage ist und nichts gekauft wird; Regel und Hinweis trotzdem festhalten.
-
-### Partnerbereich
-*Stand: Konzept von Daniel, 06.11.2026, noch nicht begonnen*
-
-Volltext: `docs/konzept-partnerbereich.md`. Gemeinsamer Partnerbereich für beide Portale in drei Phasen: (1) Seite „Für Partner“ mit Anfrageformular ohne Login, (2) Stripe und Affiliate-Codes, (3) Partner-Portal mit Login. Hauptprodukt: Bundle aus Premium-Profil, Badge-Paket und Kurzbericht für ca. 449 € im Jahr.
-Nächste Schritte laut Konzept: Katalog und Preise festlegen, Partnerseite umsetzen, Muster-PDF eines Berichts, erste Partner ansprechen, Datenmodell anlegen.
-**Vor dem Start abzugleichen (Claude, 06.11., noch nicht entschieden):**
-- **Ablageort:** Laut `CLAUDE.md` und `docs/admin-aufteilung.md` gehören Partner-CRM, „Partner werden“ und Abrechnung in den Hub, das Konzept nennt eine gemeinsame Codebasis der Portale. Klären, was in tri-hotel bleibt (öffentliche Seite, Anzeige) und was in den Hub geht (Partner, Bestellungen); Datenaustausch nur über `docs/internal-api.md`.
-- **Neutralität:** „Hervorgehobene Darstellung“ und Premium nie in Liste oder Reihenfolge des Rankings; Regel und Kennzeichnung je Produkt festlegen. Analysebericht und Gespräch dürfen keinen Einfluss auf Score oder Faktenprüfung haben.
-- **Badge ab 20 Bewertungen:** Bewertungen sind noch im Aufbau; erst prüfen, wie viele Hotels die Schwelle erreichen, sonst ist das Bundle lange nicht lieferbar.
-- **Affiliate:** Zwei Modelle stehen im Konzept (Portal verdient oder Partner verdient); Cookie-Tracking braucht Einwilligung. Bezahlte Links auf Partnerseiten mit Blick auf die Google-Richtlinien (`rel="sponsored"`) prüfen.
-- **Rechtliches:** Einwilligung der Hotels für Werbemails bleibt offen (siehe Hotel-Ansprache: Kooperations-Einwilligung ohne Double-Opt-in); die Anfrage-Mail bleibt frei von Vertrieb (D1).
 
 ### StayAPI: kein Einsatz
 *Stand: Entscheidung Daniel 06.11.2026*

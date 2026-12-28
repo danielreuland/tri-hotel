@@ -1,6 +1,8 @@
 # Konzept: Partnerbereich für tri-hotel.de und fitnessracing-hotel.de
 
-Von Daniel am 06.11.2026 in den Backlog gegeben. Wortlaut unverändert; Stand der Prüfung und Abgleich mit bisherigen Entscheidungen: `BACKLOG.md`, Abschnitt „Partnerbereich“.
+> **Ersetzt (28.12.2026):** Es gilt `docs/partnerbereich-umsetzung.md` (Backlog B-96). Diese Fassung vom 06.11.2026 bleibt nur zur Nachvollziehbarkeit.
+
+Von Daniel am 06.11.2026 in den Backlog gegeben. Wortlaut unverändert; Stand der Prüfung und Abgleich mit bisherigen Entscheidungen: `BACKLOG.md`, B-96.
 
 ## 1. Ziel und Ausgangslage
 
