@@ -14,6 +14,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 | Thema | Status | Stand |
 |---|---|---|
 | [B-96 Partnerbereich „Für Partner“, Stufe 1](#b-96-partnerbereich-für-partner-stufe-1-p1) | 🔧 in Arbeit (Branch `partnerbereich`) | 28.12. |
+| [B-97 Gruppenanfragen an Hotels als bezahltes Angebot](#b-97-gruppenanfragen-an-hotels-als-bezahltes-angebot) | 💡 nicht begonnen | 28.12. |
 | [B-95 KI-Suche per Text](#b-95-ki-suche-per-text) | ⏸ live, Schalter aus | 23.12. |
 | [B-33 Zieldestinationen und Regionsgruppen](#b-33-zieldestinationen-und-regionsgruppen) | ✅ live, Folgeschritte offen | 08.12. |
 | [B-50–B-56 Rechtliches, Gewerbe, Steuern](#b-50-bis-b-56-rechtliches-gewerbe-und-steuern) | 🔧 offen (B-50 P0) | 22.11. |
@@ -113,8 +114,25 @@ Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Fa
 **Blockiert erstes Angebot an einen Partner:** Partner-AGB, Gewerbeanmeldung abgeschlossen.
 **Nicht Teil davon:** Login, Online-Zahlung, Hybrid-Portal, Kooperationsangebote mit Preisen.
 
-**Vor US5 zu klären (Claude, 28.12.):** Das CRM liegt seit 23.12.2026 in tri-hotel, der Hub ist abgeschaltet (`docs/crm.md`). US5 passt so
-nicht mehr; ob und wie Partneranfragen im eigenen CRM landen, entscheidet Daniel. Davon hängt auch der Satz „Weitergabe an den Hub“ in US4 ab.
+**Entscheidungen Daniel, 28.12.:**
+- **US5 entfällt in dieser Form:** Der Hub ist abgeschaltet (`docs/crm.md`). Partneranfragen stehen nur im tri-hotel-Admin, keine Übernahme ins CRM.
+  Der Datenschutztext (US4) nennt deshalb keine Weitergabe an den Hub.
+- **Jede neue Partneranfrage wird eine Karte im Aufgaben-Board** (`services/tasks.js`).
+- **Gruppenanfragen (20 €)** auf der Partnerseite als „in Vorbereitung“ zeigen; gebaut wird das mit [B-97](#b-97-gruppenanfragen-an-hotels-als-bezahltes-angebot).
+- **`/trainingscamp/fuer-anbieter`** auf `/partner/camps` weiterleiten (Umfang noch mit Daniel zu bestätigen).
+- **Fußzeile:** nur eine Spalte „Für Partner“ ergänzen, die übrigen Links bleiben.
+- **Löschfrist:** Eine Anfrage bleibt über die 12 Monate hinaus, solange der verknüpfte Betrieb im CRM eine laufende Vereinbarung hat.
+- **Kontaktadresse auf der Seite:** `daniel@tri-hotel.de`.
+
+### B-97 Gruppenanfragen an Hotels als bezahltes Angebot
+*Stand: 28.12.2026, noch nicht begonnen*
+
+Angebot laut `docs/partnerbereich-umsetzung.md`, Abschnitt E: 20 € je Anfrage, Trainingsgruppen ab 6 Personen, Gründungspartner zahlen zwölf Monate
+nichts. Auf der Partnerseite (B-96) steht es bis dahin als „in Vorbereitung“.
+- **Zu bauen:** Vereinsseite, auf der der Verein ein Hotel freigibt, bevor die Anfrage rausgeht (`docs/vereinsseite-umsetzung.md` fehlt noch im Repo);
+  Zählung der Anfragen je Hotel für die Abrechnung.
+- **Vorher klären:** Heute gehen Gruppenanfragen kostenlos an bis zu 5 Hotels (`/trainingscamp/angebote?gruppe=1`, B-91). Verhältnis zum bezahlten Angebot
+  festlegen; das Hotel braucht vorher eine Vereinbarung. Partnerstatus ändert Vorschläge und Reihenfolge nicht.
 
 ### B-33 Zieldestinationen und Regionsgruppen
 *Stand: 08.12.2026, live (Migrationen 141, 142, Commits 1dc5940, 8890c95, e8e5fb8)*
