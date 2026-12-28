@@ -28,31 +28,31 @@
     </div></div>
   <p class="muted" style="margin:0 0 10px"><small><%= new Date(F.range.from).toLocaleDateString('de-DE', { timeZone: 'UTC' }) %><%= F.range.from !== F.range.to ? ' – ' + new Date(F.range.to).toLocaleDateString('de-DE', { timeZone: 'UTC' }) : '' %> ·
     Ziele sind Monatsziele, <%= F.range.projectTo ? 'im laufenden Monat mit Hochrechnung aufs Monatsende' : 'anteilig für ' + F.range.days + ' ' + (F.range.days === 1 ? 'Tag' : 'Tage') + ' (Ziel × Tage / 30)' %>
-    <%= F.analytics === 'off' ? ' · Seitenaufrufe: Plausible nicht verbunden' : F.analytics === 'error' ? ' · Seitenaufrufe: Plausible nicht erreichbar' : ' · Seitenaufrufe aus Plausible' %>
+    <%= F.analytics === 'off' ? ' · Besucher und Seitenaufrufe: Plausible nicht verbunden' : F.analytics === 'error' ? ' · Besucher und Seitenaufrufe: Plausible nicht erreichbar' : ' · Besucher (je Tag einmal gezählt) und Seitenaufrufe aus Plausible' %>
     · Partner-Klicks nach Herkunftsseite (ohne erkennbare Herkunft: <%= F.scopes[0].label %>)<%= F.rows.find(function (r) { return r.key === 'camp_requests'; }).value === null ? ' · Camp-Anfragen: auf dieser Seite kein Formular' : '' %></small></p>
-  <% if (F.audience) { var A = F.audience; %>
-  <dl class="dash-list cols" style="margin:0 0 10px">
-    <div><dt>Besucher</dt><dd><%= n(A.visitors) %></dd></div>
-    <div><dt>Besuche</dt><dd><%= n(A.visits) %></dd></div>
-    <div><dt>Seitenaufrufe je Besuch</dt><dd><%= A.pagesPerVisit === null ? '–' : A.pagesPerVisit.toLocaleString('de-DE') %></dd></div>
-  </dl>
-  <% if (A.sites > 1) { %><p class="muted" style="margin:-4px 0 10px"><small>Besucher aller Seiten addiert: Wer mehrere Seiten besucht, zählt je Seite einmal.</small></p><% } %>
-  <% } %>
+  <%# Eine Zeile je Stufe; dieselbe Tabelle für den Funnel und die eingeklappten weiteren Zahlen %>
+  <% var funnelTable = function (list) { %>
   <div class="table-scroll"><table class="funnel-table">
-    <tr><th>Stufe</th><th class="num">Ist</th><% if (F.range.projectTo) { %><th class="num">Hochrechnung</th><% } %><th class="num">Ziel</th><th>Zielerreichung</th><th class="num">von Vorstufe</th><th class="num">von allen Aufrufen</th></tr>
-    <% F.rows.forEach(function (r) { var w = r.goalPct === null ? 0 : Math.min(100, r.goalPct); %>
-      <tr class="<%= r.parent && r.parent !== 'pageviews' ? 'funnel-sub' : '' %>">
-        <td><%= r.parent && r.parent !== 'pageviews' ? '↳ ' : '' %><%= r.label %></td>
+    <tr><th>Stufe</th><th class="num">Ist</th><% if (F.range.projectTo) { %><th class="num">Hochrechnung</th><% } %><th class="num">Ziel</th><th>Zielerreichung</th><th class="num">zur Vorstufe</th><th class="num">je 100 Besucher</th></tr>
+    <% list.forEach(function (r) { var w = r.goalPct === null ? 0 : Math.min(100, r.goalPct); var sub = !r.main && r.parent !== 'pageviews'; %>
+      <tr class="<%= sub ? 'funnel-sub' : '' %>">
+        <td><%= sub ? '↳ ' : '' %><%= r.label %></td>
         <td class="num"><strong><%= r.value === null ? '–' : n(r.value) %></strong></td>
         <% if (F.range.projectTo) { %><td class="num"><%= r.projection === null ? '–' : n(r.projection) %></td><% } %>
         <td class="num"><%= r.goal === null ? '–' : n(r.goal) %></td>
         <td style="min-width:140px"><% if (r.goalPct !== null) { %><span class="funnel-bar" title="<%= pc(r.goalPct) %>"><span style="width:<%= w %>%" class="<%= r.goalPct >= 100 ? 'reached' : '' %>"></span></span> <small><%= pc(r.goalPct) %></small><% } else { %><small class="muted">kein Ziel</small><% } %></td>
-        <td class="num"><%= r.parent ? pc(r.ofParent) : '' %><% if (r.parent) { %><br><small class="muted">von <%= r.parentLabel %></small><% } %></td>
-        <td class="num"><%= pc(r.ofTop) %></td>
+        <td class="num"><% if (r.parent) { %><%= r.ratio === 'per' ? (r.ofParent === null ? '–' : r.ofParent.toLocaleString('de-DE')) : pc(r.ofParent) %><br><small class="muted"><%= r.ratio === 'per' ? 'je' : 'der' %> <%= r.parentLabel %></small><% } %></td>
+        <td class="num"><%= r.per100 === null ? '' : r.per100.toLocaleString('de-DE') %></td>
       </tr>
     <% }) %>
   </table></div>
-  <details style="margin-top:10px"><summary>Ziele bearbeiten <small class="muted">(pro Monat)</small></summary>
+  <% }; %>
+  <% funnelTable(F.rows.filter(function (r) { return r.main; })); %>
+  <% if (F.audience && F.audience.sites > 1) { %><p class="muted" style="margin:6px 0 0"><small>Besucher aller Seiten addiert: Wer mehrere Seiten besucht, zählt je Seite einmal.</small></p><% } %>
+  <details style="margin-top:10px"><summary>Weitere Zahlen <small class="muted">(Anfragen, Vergleiche, Camps)</small></summary>
+    <% funnelTable(F.rows.filter(function (r) { return !r.main; })); %>
+  </details>
+  <details style="margin-top:6px"><summary>Ziele bearbeiten <small class="muted">(pro Monat)</small></summary>
     <form method="post" action="/admin/funnel-ziele" class="filters" style="align-items:flex-end;margin-top:8px">
       <input type="hidden" name="zeitraum" value="<%= F.range.key %>"><input type="hidden" name="seite" value="<%= F.scope %>">
       <p class="muted" style="flex-basis:100%;margin:0"><small>Ziele für <strong><%= (F.scopes.find(function (s) { return s.key === F.scope; }) || {}).label %></strong></small></p>
@@ -61,7 +61,7 @@
       <button class="btn small" type="submit">Ziele speichern</button>
     </form>
   </details>
-  <% if (F.plausible) { var FP = F.plausible; var stageLabel = function (k) { return (F.rows.find(function (r) { return r.key === k; }) || {}).label || k; }; %>
+  <% if (F.plausible) { var FP = F.plausible; var stageLabel = function (k) { return (F.stageLabels[k] || k) + (k === 'entity_views' ? ' – für den Morgenbericht' : ''); }; %>
   <details style="margin-top:6px"><summary>Plausible-Einstellungen <small class="muted">(<%= FP.domain %>)</small></summary>
     <form method="post" action="/admin/funnel-plausible" class="filters" style="align-items:flex-end;margin-top:8px">
       <input type="hidden" name="zeitraum" value="<%= F.range.key %>"><input type="hidden" name="seite" value="<%= FP.domain %>">

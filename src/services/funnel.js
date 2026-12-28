@@ -1,22 +1,28 @@
-// Dashboard-Funnel: Seitenaufrufe → Objektseiten → Partner-Klicks / Anfragen gestartet, Vergleiche, Seitenaufrufe → Camp-Seiten → Camp-Anfragen.
-// Absolute Zahlen je Zeitraum, Anteile an der Vorstufe und an allen Seitenaufrufen, Ziel je Monat (funnel_goals, im Admin editierbar).
+// Dashboard-Funnel: Unique-Besucher → Seitenaufrufe → Partner-Klicks. Partnerlinks stehen auch auf Startseite, Liste und Regionen,
+// deshalb sind Objektseiten keine Stufe. Darunter eingeklappt: Anfragen gestartet, Vergleiche, Camp-Seiten → Camp-Anfragen.
+// Absolute Zahlen je Zeitraum, Verhältnis zur Vorstufe und je 100 Besucher, Ziel je Monat (funnel_goals, im Admin editierbar).
 // Je Seite (funnel_domains, z. B. tri-hotel.de, fitnessracing-hotel.de) oder alle zusammen („alle“).
 // Seitenaufrufe und Ziele kommen aus Plausible (je Domain, Filter und Zielnamen aus funnel_domains.plausible, Migration 126),
 // Klicks und Anfragen aus der eigenen Datenbank.
 const db = require('../db');
 const analytics = require('./analytics');
 
-// Stufen in Anzeige-Reihenfolge; parent = Vorstufe für den Anteil („von …“).
-// source: total = alle Seitenaufrufe, page = Plausible-Filter (plausible.pages), goal = Plausible-Ziel (plausible.goals), db = eigene Datenbank
+// Stufen in Anzeige-Reihenfolge; parent = Vorstufe, main = Teil des Funnels (sonst „Weitere Zahlen“),
+// ratio 'per' = Verhältnis zur Vorstufe als Anzahl (Seitenaufrufe je Besucher) statt als Anteil in Prozent,
+// hidden = nicht im Dashboard; der Filter für Objektseiten bleibt für den Morgenbericht.
+// source: audience = Unique-Besucher, total = alle Seitenaufrufe (beide Plausible), page = Plausible-Filter (plausible.pages),
+// goal = Plausible-Ziel (plausible.goals), db = eigene Datenbank
 const STAGES = [
-  { key: 'pageviews', label: 'Seitenaufrufe', parent: null, source: 'total' },
-  { key: 'entity_views', label: 'Aufrufe Objektseiten', parent: 'pageviews', source: 'page' },
-  { key: 'partner_clicks', label: 'Partner-Klicks', parent: 'entity_views', source: 'db' },
-  { key: 'inquiry_starts', label: 'Anfragen gestartet', parent: 'entity_views', source: 'goal' },
+  { key: 'visitors', label: 'Unique-Besucher', parent: null, source: 'audience', main: true },
+  { key: 'pageviews', label: 'Seitenaufrufe', parent: 'visitors', source: 'total', main: true, ratio: 'per' },
+  { key: 'partner_clicks', label: 'Partner-Klicks', parent: 'pageviews', source: 'db', main: true },
+  { key: 'inquiry_starts', label: 'Anfragen gestartet', parent: 'pageviews', source: 'goal' },
   { key: 'compare_views', label: 'Vergleiche aufgerufen', parent: 'pageviews', source: 'goal' },
+  { key: 'entity_views', label: 'Aufrufe Objektseiten', parent: 'pageviews', source: 'page', hidden: true },
   { key: 'camp_views', label: 'Aufrufe Camp-Seiten', parent: 'pageviews', source: 'page' },
   { key: 'camp_requests', label: 'Camp-Anfragen', parent: 'camp_views', source: 'db' },
 ];
+const SHOWN_STAGES = STAGES.filter((s) => !s.hidden);
 const PAGE_STAGES = STAGES.filter((s) => s.source === 'page').map((s) => s.key);
 const GOAL_STAGES = STAGES.filter((s) => s.source === 'goal').map((s) => s.key);
 
@@ -41,11 +47,12 @@ function periodRange(key, now = new Date()) {
   return { key: String(days), label: PERIODS[String(days)], from: iso(new Date(today.getTime() - (days - 1) * DAY_MS)), to: iso(today), days, goalFactor: days / 30 };
 }
 
+const ratio = (a, b) => (a === null || b === null || !b ? null : Math.round((a / b) * 10) / 10);
 const pct = (a, b) => (a === null || b === null || !b ? null : Math.round((a / b) * 1000) / 10);
 
 // Zeilen für die Anzeige. values: { stage: Zahl | null (unbekannt) }, goals: { stage: Monatsziel }
 function rows(values, goals, range, labels = {}) {
-  return STAGES.map((s) => {
+  return SHOWN_STAGES.map((s) => {
     const value = values[s.key] === undefined ? null : values[s.key];
     const monthly = goals[s.key] || null;
     const goal = monthly ? Math.round(monthly * range.goalFactor) : null;
@@ -59,9 +66,9 @@ function rows(values, goals, range, labels = {}) {
       monthlyGoal: monthly,
       goalPct: pct(projection ?? value, goal),
       projection,
-      ofParent: s.parent ? pct(value, values[s.parent] ?? null) : null,
+      ofParent: s.parent ? (s.ratio === 'per' ? ratio : pct)(value, values[s.parent] ?? null) : null,
       parentLabel: s.parent ? labels[s.parent] || STAGES.find((x) => x.key === s.parent).label : null,
-      ofTop: s.key === 'pageviews' ? null : pct(value, values.pageviews ?? null),
+      per100: s.key === 'visitors' || s.ratio === 'per' ? null : pct(value, values.visitors ?? null),
     };
   });
 }
@@ -171,7 +178,7 @@ async function goals(siteId, scope) {
 async function saveGoals(siteId, scopeKey, input) {
   const scope = scopeOf(scopeKey, await domains());
   const out = {};
-  for (const s of STAGES) {
+  for (const s of SHOWN_STAGES) {
     const n = Math.round(Number(String(input[s.key] ?? '').replace(/\./g, '').replace(',', '.')));
     if (Number.isFinite(n) && n > 0) {
       await db.query(
@@ -236,13 +243,15 @@ async function load(site, ranking, periodKey, scopeKey) {
                WHERE site_id = ANY($1::uuid[]) AND status <> 'rejected' AND created_at::date BETWEEN $2::date AND $3::date))::int AS n`,
     [siteIds, range.from, range.to])).n : null;
 
-  const values = { ...pv, partner_clicks: partnerClicks, camp_requests: requests };
+  const reach = audience(audienceRes);
+  const values = { ...pv, visitors: reach ? reach.visitors : null, partner_clicks: partnerClicks, camp_requests: requests };
   const labels = { entity_views: `Aufrufe ${ranking.entity_label_sg}seiten` };
   const scopes = [...all.map((d) => ({ key: d.domain, label: d.label })), ...(all.length > 1 ? [{ key: ALL, label: 'alle zusammen' }] : [])];
   const single = scope === ALL ? null : chosen[0];
   return {
     range, periods: PERIODS, scope, scopes, domains: all.map((d) => d.domain), pageStages: PAGE_STAGES, goalStages: GOAL_STAGES,
-    rows: rows(values, await goals(site.id, scope), range, labels), analytics: status, audience: audience(audienceRes),
+    rows: rows(values, await goals(site.id, scope), range, labels), analytics: status, audience: reach,
+    stageLabels: Object.fromEntries(STAGES.map((s) => [s.key, labels[s.key] || s.label])),
     // Einstellungen der gewählten Domain fürs Admin-Formular (bei „alle zusammen“ nicht editierbar)
     plausible: single ? { domain: single.domain, ...(single.plausible || {}) } : null,
   };

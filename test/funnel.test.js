@@ -15,17 +15,25 @@ test('periodRange: gestern, 7 und 30 Tage (einschließlich heute), dieser Monat 
   assert.equal(funnel.periodRange('unsinn', now).key, '30');
 });
 
-test('rows: absolute Zahlen, Anteil an Vorstufe und an allen Aufrufen, Ziel anteilig', () => {
-  const values = { pageviews: 1000, entity_views: 400, partner_clicks: 20, camp_views: 100, camp_requests: 2 };
+test('rows: absolute Zahlen, Verhältnis zur Vorstufe, je 100 Besucher, Ziel anteilig', () => {
+  const values = { visitors: 400, pageviews: 1000, entity_views: 400, partner_clicks: 20, camp_views: 100, camp_requests: 2 };
   const r = Object.fromEntries(funnel.rows(values, { pageviews: 2000 }, funnel.periodRange('7', now)).map((x) => [x.key, x]));
   assert.equal(r.pageviews.goal, 467, '2000 × 7 / 30');
   assert.equal(r.pageviews.goalPct, 214.1);
-  assert.equal(r.entity_views.ofParent, 40);
-  assert.equal(r.partner_clicks.ofParent, 5, 'Klicks von Objektseiten');
-  assert.equal(r.partner_clicks.ofTop, 2);
+  assert.equal(r.pageviews.ofParent, 2.5, 'Seitenaufrufe je Besucher, kein Prozentwert');
+  assert.equal(r.pageviews.per100, null);
+  assert.equal(r.partner_clicks.ofParent, 2, 'Klicks von allen Seitenaufrufen');
+  assert.equal(r.partner_clicks.per100, 5, 'Klicks je 100 Besucher');
   assert.equal(r.camp_requests.ofParent, 2, 'Anfragen von Camp-Seiten');
   assert.equal(r.camp_views.goal, null);
   assert.equal(r.camp_views.goalPct, null);
+});
+
+test('rows: Funnel = Besucher → Seitenaufrufe → Partner-Klicks; Objektseiten nur noch als Filter für den Morgenbericht', () => {
+  const r = funnel.rows({}, {}, funnel.periodRange('30', now));
+  assert.deepEqual(r.filter((x) => x.main).map((x) => [x.key, x.parent]), [['visitors', null], ['pageviews', 'visitors'], ['partner_clicks', 'pageviews']]);
+  assert.ok(!r.some((x) => x.key === 'entity_views'));
+  assert.ok(funnel.PAGE_STAGES.includes('entity_views'));
 });
 
 test('rows: Hochrechnung im laufenden Monat zählt für die Zielerreichung; ohne Plausible bleiben Anteile leer', () => {
@@ -34,8 +42,8 @@ test('rows: Hochrechnung im laufenden Monat zählt für die Zielerreichung; ohne
   assert.equal(pv.projection, 1800, '900 in 15 Tagen → 1.800 in 30');
   assert.equal(pv.goalPct, 90);
   const clicks = m.find((x) => x.key === 'partner_clicks');
-  assert.equal(clicks.ofParent, null, 'Objektseiten unbekannt');
-  assert.equal(clicks.ofTop, 0.7);
+  assert.equal(clicks.ofParent, 0.7);
+  assert.equal(clicks.per100, null, 'Besucher unbekannt');
 });
 
 const DOMAINS = [{ domain: 'tri-hotel.de' }, { domain: 'fitnessracing-hotel.de' }];
@@ -114,9 +122,9 @@ test('plausibleValues: Summe je Stufe, unbekannt ohne Konfiguration, Fehlerstatu
   assert.deepEqual([off.values.inquiry_starts, off.values.compare_views, off.status], [null, null, 'error']);
 });
 
-test('Stufen: neue Ereignis-Stufen hängen an Objektseiten bzw. allen Aufrufen', () => {
+test('Stufen: neue Ereignis-Stufen hängen an allen Aufrufen', () => {
   const by = Object.fromEntries(funnel.STAGES.map((s) => [s.key, s]));
-  assert.equal(by.inquiry_starts.parent, 'entity_views');
+  assert.equal(by.inquiry_starts.parent, 'pageviews');
   assert.equal(by.compare_views.parent, 'pageviews');
   assert.deepEqual(funnel.GOAL_STAGES, ['inquiry_starts', 'compare_views']);
   assert.deepEqual(funnel.PAGE_STAGES, ['entity_views', 'camp_views']);
