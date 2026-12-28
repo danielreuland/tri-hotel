@@ -13,7 +13,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 
 | Thema | Status | Stand |
 |---|---|---|
-| [B-96 Partnerbereich „Für Partner“, Stufe 1](#b-96-partnerbereich-für-partner-stufe-1-p1) | 🧪 gebaut (Branch `partnerbereich`), wartet auf „veröffentlichen“ | 28.12. |
+| [B-96 Partnerbereich „Für Partner“, Stufe 1](#b-96-partnerbereich-für-partner-stufe-1-p1) | ✅ live (noindex bis zur Textfreigabe) | 28.12. |
 | [B-98 Premium-Darstellung für Partnerhotels](#b-98-premium-darstellung-für-partnerhotels) | 💡 nicht begonnen | 28.12. |
 | [B-99 Produkte und Abrechnung im CRM](#b-99-produkte-und-abrechnung-im-crm) | 💡 nicht begonnen | 28.12. |
 | [B-97 Gruppenanfragen an Hotels als bezahltes Angebot](#b-97-gruppenanfragen-an-hotels-als-bezahltes-angebot) | 💡 nicht begonnen | 28.12. |
@@ -101,7 +101,7 @@ Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Fa
 [↑ Übersicht](#übersicht)
 
 ### B-96 Partnerbereich „Für Partner“, Stufe 1 (P1)
-*Stand: 28.12.2026, gebaut und lokal geprüft (Branch `partnerbereich`, Migration 151), nicht deployt*
+*Stand: 28.12.2026, live nach „veröffentlichen“ (Migration 151), noindex und nicht in der Sitemap, bis Daniel die Texte freigibt*
 
 **Ziel:** Hotels, Camp-Anbieter und Kooperationspartner finden Angebote mit Preisen und stellen eine Anfrage.
 **Konzept:** `docs/partnerbereich-umsetzung.md`
@@ -112,10 +112,9 @@ Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Fa
 - [x] US4 Messung und Datenschutz (S), Datenschutztext als Entwurf
 - US5 Ereignis an den Hub: entfällt (Hub abgeschaltet)
 
-**Beim Veröffentlichen:** `released` in `src/views/sites/tri-hotel/partner.json` auf `true` (hebt noindex auf, Sitemap), Telefonnummer eintragen oder den Platzhalter
-entfernen, in Plausible die Ziele `Partner-Angebot` und `Partner-Anfrage` mit den Eigenschaften `angebot`, `gruppe`, `quelle` anlegen.
+**Nach der Textfreigabe:** `released` in `src/views/sites/tri-hotel/partner.json` auf `true` (hebt noindex auf, Sitemap), in Plausible die Ziele `Partner-Angebot` und `Partner-Anfrage` mit den Eigenschaften `angebot`, `gruppe`, `quelle` anlegen.
 
-**Blockiert Veröffentlichung:** Freigabe der Texte, Kontaktdaten, Datenschutztext.
+**Noch offen:** Freigabe der Texte, Prüfung des Datenschutztexts und der Löschfrist.
 **Blockiert erstes Angebot an einen Partner:** Partner-AGB, Gewerbeanmeldung abgeschlossen.
 **Nicht Teil davon:** Login, Online-Zahlung, Hybrid-Portal, Kooperationsangebote mit Preisen.
 

@@ -1,7 +1,7 @@
 {
   "released": false,
   "notify": "daniel@tri-hotel.de",
-  "contact": { "person": "Daniel Reuland", "email": "daniel@tri-hotel.de", "phone": null },
+  "contact": { "person": "Daniel Reuland", "email": "daniel@tri-hotel.de", "phone": "+49 1522 1691983" },
   "confirm": { "version": "2026-12", "text": "Ich handle als Unternehmer für den genannten Betrieb." },
   "tax_note": "Als Kleinunternehmer berechnen wir derzeit keine Umsatzsteuer (§ 19 UStG). Fällt sie später an, kommt sie zum Preis hinzu.",
   "h1": "Werden Sie Partner. Der Score bleibt unabhängig.",
