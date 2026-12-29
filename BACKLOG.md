@@ -16,7 +16,7 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 | [B-96 Partnerbereich „Für Partner“, Stufe 1](#b-96-partnerbereich-für-partner-stufe-1-p1) | ✅ live (noindex bis zur Textfreigabe) | 28.12. |
 | [B-98 Premium-Darstellung für Partnerhotels](#b-98-premium-darstellung-für-partnerhotels) | 💡 nicht begonnen | 28.12. |
 | [B-100 Login für Partner](#b-100-login-für-partner) | 💡 nicht begonnen | 29.12. |
-| [B-101 Nachweis der Camp-Vermittlung](#b-101-nachweis-der-camp-vermittlung-8-) | 💡 zu entscheiden | 29.12. |
+| [B-101 Nachweis der Camp-Vermittlung](#b-101-nachweis-der-camp-vermittlung-8-) | 🔧 entschieden, Umsetzung offen | 29.12. |
 | [B-99 Produkte und Abrechnung im CRM](#b-99-produkte-und-abrechnung-im-crm) | 💡 nicht begonnen | 28.12. |
 | [B-97 Gruppenanfragen an Hotels als bezahltes Angebot](#b-97-gruppenanfragen-an-hotels-als-bezahltes-angebot) | 💡 nicht begonnen | 28.12. |
 | [B-95 KI-Suche per Text](#b-95-ki-suche-per-text) | ⏸ live, Schalter aus | 23.12. |
@@ -160,10 +160,12 @@ Hotels und Camp-Anbieter verwalten ihr eigenes Profil selbst. Auf der Partnersei
 Vorher klären: Welche Angaben ändern Partner direkt, welche nur nach Freigabe? Faktenwerte gehen nie ohne Prüfung live. Rechtliches: Anwalts-Dokument, Abschnitt 3.
 
 ### B-101 Nachweis der Camp-Vermittlung (8 %)
-*Stand: 29.12.2026, zu entscheiden (Daniel)*
+*Stand: 29.12.2026, entschieden (Daniel): Anfrage über tri-hotel.de plus Buchungscode*
 
-Ein Buchungscode allein hängt daran, dass Teilnehmer ihn nennen und Anbieter ihn melden. Vorhanden sind schon bestätigte Camp-Anfragen mit Vergütungsmodell
-„Provision je Buchung“ (`services/leads.js`). Vorschlag: Anfrage über tri-hotel.de als Hauptnachweis, Code mit kleinem Vorteil als Ergänzung, Meldung der Buchungen im Vertrag.
+- **Hauptnachweis:** Anfrage über tri-hotel.de. Den Weg gibt es schon: bestätigte Camp-Anfragen mit Vergütungsmodell „Provision je Buchung“ (`services/leads.js`).
+- **Ergänzung:** eigener Code je Anbieter mit kleinem Vorteil für den Teilnehmer; den Vorteil trägt der Anbieter. Nur Code, wenn ein Anbieter keine Anfragen möchte.
+- **Vertrag (Vorschlag, vom Anwalt zu prüfen):** Provision bei Anfrage **oder** Code, je Buchung einmal; 12 Monate ab der Anfrage; Meldung der Buchungen monatlich oder nach jedem Camp.
+- **Offen:** Vertragstext (Anwaltsdokument, Abschnitt 5), Code und Vorteil je Anbieter vereinbaren, Feld für den Code im Admin (zusammen mit B-99).
 
 ### B-99 Produkte und Abrechnung im CRM
 *Stand: 28.12.2026, noch nicht begonnen*

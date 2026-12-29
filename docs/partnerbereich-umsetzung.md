@@ -242,7 +242,7 @@ Knopf: Profil anlegen lassen
 Später 49 € je Camp oder 129 € pro Jahr für alle Termine. Kostenpflichtig wird es erst, wenn wir Klickzahlen aus sechs Monaten vorlegen und Sie zustimmen. Knopf: Termine melden
 
 **Vermittlung, 8 % je Teilnehmer, der bucht** *(hervorgehoben)*
-- Eigener Buchungscode für Ihre Camps
+- Anfragen über tri-hotel.de, dazu ein eigener Buchungscode
 - Teilnehmer buchen und zahlen direkt bei Ihnen
 - Berechnet auf den Camp-Preis ohne Flug, Versicherung und Kurtaxe
 - Keine Grundgebühr, keine Exklusivität

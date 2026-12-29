@@ -61,7 +61,7 @@
         },
         {
           "key": "vermittlung", "name": "Vermittlung", "price": "8 %", "unit": "je Teilnehmer, der bucht", "button": "Vermittlung anfragen", "featured": true,
-          "items": ["Eigener Buchungscode für Ihre Camps", "Teilnehmer buchen und zahlen direkt bei Ihnen", "Berechnet auf den Camp-Preis ohne Flug, Versicherung und Kurtaxe", "Keine Grundgebühr, keine Exklusivität"]
+          "items": ["Anfragen über tri-hotel.de, dazu ein eigener Buchungscode", "Teilnehmer buchen und zahlen direkt bei Ihnen", "Berechnet auf den Camp-Preis ohne Flug, Versicherung und Kurtaxe", "Keine Grundgebühr, keine Exklusivität"]
         }
       ],
       "terms": "Camps listen wir auch ohne Provisionsvereinbarung."
