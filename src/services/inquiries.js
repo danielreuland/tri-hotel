@@ -14,7 +14,6 @@ const featureService = require('./features');
 const sites = require('./sites');
 const hubEvents = require('./hub-events');
 const crm = require('./crm');
-const outreach = require('../lib/hotel-outreach');
 const consentTexts = require('../lib/consents');
 const { logAction } = require('../lib/audit');
 const { newToken, sha256, isEmail, formatDate } = require('../lib/util');
@@ -82,7 +81,6 @@ function formConsents(language, site, entityName) {
 }
 
 async function start({ entityId, rankingId, submissionId, criteriaIds, askPhotos, adminNote, adminId }) {
-  await outreach.assertFirst();
   const entity = await db.one('SELECT * FROM entities WHERE id = $1', [entityId]);
   if (!entity) throw new Error('Objekt nicht gefunden.');
   if (!isEmail(entity.contact_email)) throw new Error('Bitte zuerst die Kontakt-E-Mail des Betreibers in den Stammdaten eintragen.');
@@ -297,7 +295,6 @@ async function formulate(inquiryId, { criteriaIds, askPhotos, adminNote, confirm
 
 // Formulierten Entwurf (ggf. bearbeitet) freigeben und versenden
 async function approveDraft(inquiryId, { subject, body }, adminId) {
-  await outreach.assertFirst();
   const inq = await db.one('SELECT * FROM inquiries WHERE id = $1', [inquiryId]);
   if (!inq || inq.status !== 'draft') throw new Error('Kein offener Entwurf.');
   if (!inq.body) throw new Error('Bitte zuerst den Entwurf formulieren.');
@@ -335,7 +332,6 @@ async function send(inquiryId) {
   const inq = await db.one('SELECT * FROM inquiries WHERE id = $1', [inquiryId]);
   if (!inq || inq.status !== 'queued') return;
   try {
-    await outreach.assertFirst();
     const entity = await db.one('SELECT * FROM entities WHERE id = $1', [inq.entity_id]);
     if (entity.inquiry_opt_out_at) throw new Error(OPT_OUT_ERROR);
     const ranking = await rankings.getRanking(inq.ranking_id);
@@ -736,7 +732,6 @@ async function acceptConfirmations(inquiryId, adminId) {
 // Fehlgeschlagene Anfrage (z. B. unzustellbar) erneut senden: derselbe freigegebene Text an die aktuelle Kontakt-E-Mail,
 // mit neuem Antwortlink; die Erinnerung läuft ab dem neuen Versand. Nur nach ausdrücklicher Prüfung der Adresse im Admin.
 async function resend(inquiryId, { addressChecked }, adminId) {
-  await outreach.assertFirst();
   const inq = await db.one('SELECT * FROM inquiries WHERE id = $1', [inquiryId]);
   if (!inq || inq.status !== 'failed') throw new Error('Nur fehlgeschlagene Anfragen lassen sich erneut senden.');
   const entity = await db.one('SELECT contact_email, inquiry_opt_out_at FROM entities WHERE id = $1', [inq.entity_id]);
@@ -771,8 +766,6 @@ function reminderVars(site, first, persona, language) {
 
 async function dailyMaintenance() {
   const expired = await db.query(`UPDATE inquiries SET status = 'expired', updated_at = now() WHERE status = 'sent' AND expires_at < now()`);
-  // Erinnerungen nur, wenn sie ausdrücklich eingeschaltet sind (B-50)
-  if (!(await outreach.status()).reminders) return { expired: expired.rowCount, reminded: 0 };
   const due = await db.many(
     `SELECT * FROM inquiries i WHERE status = 'sent' AND reminder_sent_at IS NULL
        AND sent_at < now() - make_interval(days => $1) AND expires_at > now()

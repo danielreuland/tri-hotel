@@ -402,7 +402,6 @@ router.get('/meldungen/:id', wrap(async (req, res, next) => {
   const placeSearch = ps && ps.sub === req.params.id ? ps : null;
   if (ps) delete req.session.placeSearch;
   res.render('admin/detail', {
-    outreach: await require('../lib/hotel-outreach').status(),
     review,
     placeSearch,
     placesEnabled: places.enabled(),
@@ -1173,7 +1172,7 @@ router.get('/anfragen', wrap(async (req, res) => {
   );
   const counts = Object.fromEntries(await Promise.all(Object.entries(INQUIRY_FILTERS).map(async ([k, f]) =>
     [k, (await db.one(`SELECT count(*)::int AS n FROM inquiries i JOIN entities e ON e.id = i.entity_id WHERE ${f.where}`)).n])));
-  res.render('admin/inquiries', { title: 'Anfragen', rows, status, q, counts, INQUIRY_FILTERS, INQUIRY_STATUS, mailProvider: config.mail.provider, outreach: await require('../lib/hotel-outreach').status() });
+  res.render('admin/inquiries', { title: 'Anfragen', rows, status, q, counts, INQUIRY_FILTERS, INQUIRY_STATUS, mailProvider: config.mail.provider });
 }));
 
 // Entwurf formulieren (Fragen, Fotos und Hinweis aus dem Formular), dann geprüften Text senden, oder verwerfen

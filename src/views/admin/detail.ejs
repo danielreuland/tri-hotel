@@ -627,7 +627,7 @@
          var hasApprovedImage = images.some(function (i) { return i.approved_at }); %>
       <% if (!entity.contact_email) { %>
         <p class="errors" style="margin:0">Für Anfragen fehlt die Kontakt-E-Mail des Betreibers (Stammdaten).</p>
-      <% } else if (draftInq) { if (!outreach.first) { %><p class="flash" style="border-color:var(--ok)"><strong>Versand angehalten (B-50):</strong> Entwürfe kannst du vorbereiten, gesendet wird nichts.</p><% } var draftIds = draftInq.criteria_ids; var fullCheck = humanPersonaIds.indexOf(draftInq.persona_id) >= 0; %>
+      <% } else if (draftInq) { var draftIds = draftInq.criteria_ids; var fullCheck = humanPersonaIds.indexOf(draftInq.persona_id) >= 0; %>
         <form method="post" action="/admin/anfragen/<%= draftInq.id %>/formulieren" class="draft-box" data-busy="Der Agent formuliert …">
           <input type="hidden" name="back" value="/admin/meldungen/<%= sub.id %>#anfragen">
           <p style="margin-top:0"><span class="badge warn">Entwurf</span> <strong>Anfrage an <%= draftInq.recipient %></strong>

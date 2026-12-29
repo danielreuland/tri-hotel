@@ -243,8 +243,7 @@ Hinweis: Hotels der Toskana und Campeggio Arco bekommen beim nächsten Geo-Lauf 
 | B-55 | AGB für Partnerleistungen; Datenschutzerklärung um Partneranfragen und Tracking erweitern | P2 | Daniel + Dev | M | Z2 | B-51 | offen |
 
 **Rechtliche Einschätzung 29.12.2026** (KI-Einschätzung zum [Anwaltsdokument](https://claude.ai/artifact/9AZiJAC5UHMZ2UqX7aWVD4), ersetzt keinen Anwalt): Die Anfrage-Mail
-ist wahrscheinlich Werbung, Erinnerungen sofort anhalten. Umgesetzt: Stopp-Schalter `src/lib/hotel-outreach.js` (`app_settings` `hotel_outreach`, ohne Eintrag gehen
-weder neue Anfragen noch Erinnerungen raus; Entwürfe, Antworten und bestehende Links bleiben nutzbar). Neuer Mailtext, Brief und Formular: mit Daniel in Abstimmung.
+ist wahrscheinlich Werbung, empfohlen war ein Stopp der Erinnerungen. **Daniel 29.12.: kein Stopp**, Versand läuft weiter; die Ansprache wird insgesamt neu durchdacht.
 
 Befund 22.11. (Code und Live-Stand):
 - **B-50:** Fragenkatalog steht unter [Hotel-Ansprache neu](#hotel-ansprache-neu) („Rechtlich prüfen lassen“, Fragen 1–4 und „Dazu klären“).
