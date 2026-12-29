@@ -8,10 +8,12 @@
   <div class="table-scroll"><table>
     <tr><th>Name</th><td><%= i.name %></td></tr>
     <tr><th>E-Mail</th><td><a href="mailto:<%= i.email %>?subject=<%= encodeURIComponent('Ihre Anfrage bei ' + site.name) %>"><%= i.email %></a></td></tr>
+    <% if (i.phone) { %><tr><th>Telefon</th><td><a href="tel:<%= i.phone.replace(/[^+\d]/g, '') %>"><%= i.phone %></a></td></tr><% } %>
     <tr><th>Unternehmen</th><td><%= i.company %></td></tr>
+    <% if (i.city) { %><tr><th>Ort</th><td><%= i.city %></td></tr><% } %>
+    <% if (i.website) { %><tr><th>Website</th><td><a href="<%= i.website %>" target="_blank" rel="noopener noreferrer nofollow"><%= i.website %></a></td></tr><% } %>
     <tr><th>Gruppe</th><td><%= i.group_label %></td></tr>
     <tr><th>Angebot</th><td><%= i.offer_label || 'keins gewählt' %></td></tr>
-    <tr><th>Profil</th><td><%= i.entity_name || i.provider_name || 'nicht verknüpft' %><% if (i.entity_name || i.provider_name) { %> <small class="muted">(aus dem Link, nicht geprüft)</small><% } %></td></tr>
     <tr><th>Herkunft</th><td><%= i.source %></td></tr>
     <tr><th>Nachricht</th><td style="white-space:pre-wrap"><%= i.message || 'keine' %></td></tr>
     <tr><th>Bestätigung</th><td>„<%= i.confirm_text %>“ <small class="muted">(Fassung <%= i.confirm_version %>)</small></td></tr>
@@ -22,5 +24,72 @@
   <form method="post" action="/admin/partneranfragen/<%= i.id %>/status" class="filters" style="margin-bottom:0">
     <% Object.keys(STATUS).filter(function (k) { return k !== i.status; }).forEach(function (k) { %><button class="btn small <%= k === 'neu' ? 'secondary' : '' %>" name="status" value="<%= k %>">Als „<%= STATUS[k] %>“ markieren</button><% }) %>
   </form>
+</div>
+<%
+  var act = '/admin/partneranfragen/' + i.id;
+  var place = function (c) { return [c.kind_label, c.city, countryName(c.country)].filter(Boolean).join(', '); };
+  var hit = function (c, note) { %>
+    <li><div><strong><%= c.name %></strong><br><small class="muted"><%= [place(c), note].filter(Boolean).join(' · ') %></small></div>
+      <form method="post" action="<%= act %>/verknuepfen"><input type="hidden" name="company_id" value="<%= c.id %>"><button class="btn small secondary" type="submit" aria-label="<%= c.name %> verknüpfen">Verknüpfen</button></form></li>
+<% }; %>
+<div class="card partner-block" id="betrieb">
+  <h2>Betrieb</h2>
+  <% if (i.company_id) { %>
+    <p><strong><%= i.company_name %></strong><br><small class="muted"><%= place({ kind_label: i.company_kind, city: i.company_city, country: i.company_country }) %><%= i.linked_at ? '' : ' · aus dem Link übernommen, nicht geprüft' %></small></p>
+    <div class="partner-link-actions">
+      <a class="btn small secondary" href="/admin/crm/betriebe/<%= i.company_id %>">Im CRM öffnen</a>
+      <% if (i.camp_provider_id) { %><a class="btn small secondary" href="/admin/camps/<%= i.camp_provider_id %>">Camp-Anbieter öffnen</a><% } %>
+      <% if (i.submission_id) { %><a class="btn small secondary" href="/admin/meldungen/<%= i.submission_id %>">Meldung öffnen</a><% } %>
+      <form method="post" action="<%= act %>/loesen"><button class="btn small secondary" type="submit">Verknüpfung lösen</button></form>
+    </div>
+  <% } else if (i.submission_id) { %>
+    <p>Als Meldung angelegt. Der Betrieb erscheint hier, sobald die automatische Prüfung das Objekt angelegt hat.</p>
+    <div class="partner-link-actions">
+      <a class="btn small secondary" href="/admin/meldungen/<%= i.submission_id %>">Meldung öffnen</a>
+      <form method="post" action="<%= act %>/loesen"><button class="btn small secondary" type="submit">Verknüpfung lösen</button></form>
+    </div>
+  <% } else { %>
+    <% if (suggestions.length) { %>
+      <p class="muted">Mögliche Treffer nach E-Mail-Adresse, Website und Name:</p>
+      <ul class="partner-hits"><% suggestions.forEach(function (c) { hit(c, c.why); }) %></ul>
+    <% } else { %><p class="muted">Kein passender Betrieb gefunden. Suche selbst oder lege ihn neu an.</p><% } %>
+    <form method="get" action="<%= act %>#betrieb" class="filters">
+      <input type="search" name="q" value="<%= q %>" minlength="2" maxlength="100" placeholder="Name oder Ort" aria-label="Betrieb suchen"><button class="btn small secondary" type="submit">Suchen</button>
+    </form>
+    <% if (q) { %><% if (found.length) { %><ul class="partner-hits"><% found.forEach(function (c) { hit(c); }) %></ul><% } else { %><p>Kein Betrieb zu „<%= q %>“ gefunden.</p><% } %><% } %>
+    <details<%= draft ? ' open' : '' %>><summary>Neuen Betrieb anlegen</summary>
+      <% var d = draft || { name: i.city ? i.company : i.company.split(',')[0].trim(), city: i.city || i.company.split(',').slice(1).join(',').trim(), website: i.website || '', art: i.group_key === 'camp' ? 'camp' : i.group_key === 'hotel' ? 'objekt' : '' }; %>
+      <form method="post" action="<%= act %>/anlegen">
+        <label for="n-art">Art *</label><select id="n-art" name="art" required><option value="">bitte wählen</option>
+          <option value="camp"<%= d.art === 'camp' ? ' selected' : '' %>>Camp-Anbieter</option>
+          <% if (objectLabel) { %><option value="objekt"<%= d.art === 'objekt' ? ' selected' : '' %>><%= objectLabel %></option><% } %>
+          <% kinds.forEach(function (k) { %><option value="<%= k.id %>"<%= d.art === k.id ? ' selected' : '' %>><%= k.label %></option><% }) %></select>
+        <div class="form-row">
+          <div><label for="n-name">Name *</label><input id="n-name" name="name" type="text" required maxlength="120" value="<%= d.name %>"></div>
+          <div><label for="n-city">Ort</label><input id="n-city" name="city" type="text" maxlength="120" value="<%= d.city %>"></div>
+        </div>
+        <div class="form-row">
+          <div><label for="n-web">Website</label><input id="n-web" name="website" type="text" inputmode="url" maxlength="300" value="<%= d.website %>"></div>
+          <div><label for="n-country">Land</label><select id="n-country" name="country"><option value="">keine Angabe</option><% COUNTRIES.forEach(function (c) { %><option value="<%= c[0] %>"<%= d.country === c[0] ? ' selected' : '' %>><%= c[1] %></option><% }) %></select></div>
+        </div>
+        <p class="muted"><small>Camp-Anbieter<%= objectLabel ? ' und ' + objectLabel : '' %> brauchen eine Website und durchlaufen die übliche Prüfung, öffentlich werden sie erst nach deiner Freigabe.<%= objectLabel ? ' Für ' + objectLabel + ' sind auch Ort und Land Pflicht.' : '' %> Alle anderen Arten entstehen direkt im CRM.</small></p>
+        <button class="btn small" type="submit">Anlegen und verknüpfen</button>
+      </form>
+    </details>
+  <% } %>
+</div>
+<div class="card partner-block" id="kontakt">
+  <h2>Ansprechpartner</h2>
+  <% if (contact) { %>
+    <p><a href="/admin/crm/kontakte/<%= contact.id %>"><strong><%= [contact.first_name, contact.last_name].filter(Boolean).join(' ') %></strong></a> steht im CRM bei <%= contact.company_name %>.</p>
+    <% if (i.company_id && contact.company_id !== i.company_id) { %><p class="flash">Der Kontakt gehört dort zu einem anderen Betrieb als diese Anfrage.</p><% } %>
+  <% } else if (!i.company_id) { %><p class="muted">Sobald ein Betrieb verknüpft ist, kannst du den Ansprechpartner ins CRM übernehmen.</p>
+  <% } else { var words = i.name.split(' '); %>
+    <p class="muted">Bitte prüfen und übernehmen. Eine Einwilligung in Werbung entsteht dadurch nicht.</p>
+    <form method="post" action="<%= act %>/kontakt">
+      <%- include('_crm-contact-fields', { p: 'pk', SALUTATIONS: SALUTATIONS, k: contactDraft || { first_name: i.last_name ? i.first_name : words.slice(0, -1).join(' '), last_name: i.last_name || words[words.length - 1], email: i.email, phone: i.phone } }) %>
+      <p><button class="btn small" type="submit">Kontakt übernehmen</button></p>
+    </form>
+  <% } %>
 </div>
 <%- include('../partials/admin-foot') %>

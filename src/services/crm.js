@@ -504,6 +504,7 @@ async function exportContact(id, adminId) {
     notizen_zur_person: await db.many('SELECT type AS art, occurred_on AS datum, note AS text FROM crm_events WHERE contact_id = $1 ORDER BY occurred_on', [id]),
     einwilligungen: await db.many('SELECT type AS art, granted_at AS erteilt_am, withdrawn_at AS beendet_am, contact_name AS name, text AS wortlaut FROM consents WHERE lower(contact_email) = lower($1) ORDER BY granted_at', [mail]),
     antworten_auf_anfragen: await db.many('SELECT sent_at AS gesendet_am, answered_at AS beantwortet_am, reply_name AS name, reply_note AS nachricht FROM inquiries WHERE lower(reply_email) = lower($1) OR lower(recipient) = lower($1) ORDER BY created_at', [mail]),
+    partneranfragen: await db.many('SELECT created_at AS am, name, company AS unternehmen, city AS ort, phone AS telefon, website, message AS nachricht FROM partner_inquiries WHERE lower(email) = lower($1) ORDER BY created_at', [mail]),
     erhaltene_mails: await db.many('SELECT received_at AS am, subject AS betreff, body_text AS text FROM mail_messages WHERE lower(from_email) = lower($1) ORDER BY received_at', [mail]),
     gesendete_mails: await db.many('SELECT created_at AS am, subject AS betreff, body_text AS text FROM email_log WHERE lower(recipient) = lower($1) ORDER BY created_at', [mail]),
   };

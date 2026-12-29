@@ -46,7 +46,7 @@ const show = wrap(async (req, res) => {
   const offer = area.offerOf(content, req.query.angebot);
   render(req, res, {
     origin, source: area.sourceOf(req.query.von), sent: req.query.gesendet === '1',
-    form: { company: origin ? origin.label : '', group: group.key, offer: offer ? offer.key : null },
+    form: { company: origin ? origin.company : '', city: origin ? origin.city : '', group: group.key, offer: offer ? offer.key : null },
   });
 });
 

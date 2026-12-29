@@ -111,9 +111,13 @@ Ergänze Vertrag, Fixture und Tests. Nicht deployen, bis ich „veröffentlichen
 
 | Feld | Pflicht | Regel |
 |---|---|---|
-| Name | ja | max. 120 Zeichen |
+| Vorname | ja | max. 100 Zeichen |
+| Nachname | ja | max. 100 Zeichen |
 | E-Mail | ja | gültige Adresse |
-| Unternehmen und Ort | ja | max. 160 Zeichen, vorausgefüllt bei Herkunft von Hotel oder Camp |
+| Telefon | nein | max. 60 Zeichen |
+| Unternehmen | ja | max. 120 Zeichen, vorausgefüllt bei Herkunft von Hotel oder Camp |
+| Ort | ja | max. 120 Zeichen, vorausgefüllt bei Herkunft von Hotel oder Camp |
+| Website | nein | gültige Internetadresse |
 | Ich vertrete | ja | Hotel, Camp-Anbieter, etwas anderes; vorausgewählt |
 | Worum geht es? | nein | max. 2.000 Zeichen |
 | Unternehmer-Bestätigung | ja | Häkchen, nicht vorausgewählt |
@@ -312,7 +316,7 @@ Daniel Reuland, tri-hotel.de
 
 **Betreff:** Partneranfrage: {Unternehmen} ({Gruppe})
 
-Name, E-Mail, Unternehmen, Gruppe, Angebot, Herkunft, Nachricht, Link zur Anfrage im Admin. `Reply-To` ist die Adresse des Partners.
+Name, E-Mail, Telefon, Unternehmen mit Ort, Website, Gruppe, Angebot, Herkunft, Nachricht, Link zur Anfrage im Admin. `Reply-To` ist die Adresse des Partners.
 
 ---
 

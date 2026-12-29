@@ -7,13 +7,14 @@ const db = require('../db');
 const mailer = require('./mailer');
 const sites = require('./sites');
 const camps = require('./camps');
-const { isEmail, ipHash } = require('../lib/util');
+const { isEmail, ipHash, normalizeUrl } = require('../lib/util');
 const { logAction } = require('../lib/audit');
 
 const SITES_DIR = path.join(__dirname, '..', 'views', 'sites');
 const SOURCES = ['kopf', 'fuss', 'hotelseite', 'campprofil', 'meldung', 'mail'];
 const STATUS = { neu: 'neu', beantwortet: 'beantwortet', erledigt: 'erledigt' };
-const LIMITS = { name: 120, email: 200, company: 160, message: 2000 };
+// Längen wie die Felder im CRM (services/crm.js)
+const LIMITS = { first_name: 100, last_name: 100, email: 200, phone: 60, company: 120, city: 120, website: 300, message: 2000 };
 const SLUG_RE = /^[a-z0-9-]{1,120}$/;
 // Name und Unternehmen stehen in der Eingangsmail an eine ungeprüfte Adresse: keine Links Dritter mitschicken
 const URL_RE = /:\/\/|\bwww\./i;
@@ -39,13 +40,20 @@ async function originOf({ site, ranking, group, hotel, anbieter }) {
     const e = await db.one(
       `SELECT e.id, e.slug, e.name, e.city FROM entities e JOIN entity_rankings er ON er.entity_id = e.id
         WHERE e.slug = $1 AND er.ranking_id = $2 AND er.status = 'live'`, [hotel, ranking.id]);
-    if (e) return { kind: 'entity', id: e.id, slug: e.slug, label: [e.name, e.city].filter(Boolean).join(', ') };
+    if (e) return { kind: 'entity', id: e.id, slug: e.slug, company: e.name, city: e.city || '' };
   }
   if (group.key === 'camp' && SLUG_RE.test(String(anbieter || ''))) {
     const p = await camps.bySlug(site.id, anbieter, ranking ? ranking.id : null);
-    if (p) return { kind: 'camp_provider', id: p.id, slug: p.slug, label: [p.name, p.seat].filter(Boolean).join(', ') };
+    if (p) return { kind: 'camp_provider', id: p.id, slug: p.slug, company: p.name, city: p.seat || '' };
   }
   return null;
+}
+
+const isPhone = (v) => /^[+\d\s()/.-]+$/.test(v) && v.replace(/\D/g, '').length >= 5;
+// Vollständige Adresse oder null; ohne Punkt im Hostnamen ist es keine Website
+function websiteOf(v) {
+  const url = normalizeUrl(v);
+  return url && /^[^.].*\.[^.]{2,}$/.test(new URL(url).hostname) ? url : null;
 }
 
 // Eingaben prüfen. Fehler je Feld; zu lange Texte werden gemeldet, nicht still gekürzt.
@@ -53,19 +61,24 @@ function validate(body, content) {
   const b = body || {};
   const line = (v) => String(v || '').replace(/\s+/g, ' ').trim();
   const form = {
-    name: line(b.name), email: line(b.email), company: line(b.company), group: String(b.group || ''),
+    first_name: line(b.first_name), last_name: line(b.last_name), email: line(b.email), phone: line(b.phone),
+    company: line(b.company), city: line(b.city), website: line(b.website), group: String(b.group || ''),
     message: String(b.message || '').replace(/\r\n/g, '\n').trim(), offer: (offerOf(content, b.angebot) || {}).key || null, confirm: b.confirm === 'on',
   };
   const errors = {};
   const tooLong = (k) => `Bitte höchstens ${LIMITS[k].toLocaleString('de-DE')} Zeichen.`;
-  if (!form.name) errors.name = 'Bitte geben Sie Ihren Namen an.';
-  else if (form.name.length > LIMITS.name) errors.name = tooLong('name');
-  else if (URL_RE.test(form.name)) errors.name = 'Bitte ohne Internetadresse.';
+  const required = { first_name: 'Bitte geben Sie Ihren Vornamen an.', last_name: 'Bitte geben Sie Ihren Nachnamen an.', company: 'Bitte geben Sie Ihr Unternehmen an.', city: 'Bitte geben Sie den Ort an.' };
+  for (const [k, message] of Object.entries(required)) {
+    if (!form[k]) errors[k] = message;
+    else if (form[k].length > LIMITS[k]) errors[k] = tooLong(k);
+    else if (URL_RE.test(form[k])) errors[k] = 'Bitte ohne Internetadresse.';
+  }
   if (!isEmail(form.email)) errors.email = 'Bitte geben Sie eine gültige E-Mail-Adresse an.';
   else if (form.email.length > LIMITS.email) errors.email = tooLong('email');
-  if (!form.company) errors.company = 'Bitte geben Sie Unternehmen und Ort an.';
-  else if (form.company.length > LIMITS.company) errors.company = tooLong('company');
-  else if (URL_RE.test(form.company)) errors.company = 'Bitte ohne Internetadresse.';
+  if (form.phone.length > LIMITS.phone) errors.phone = tooLong('phone');
+  else if (form.phone && !isPhone(form.phone)) errors.phone = 'Bitte geben Sie eine gültige Telefonnummer an.';
+  if (form.website.length > LIMITS.website) errors.website = tooLong('website');
+  else if (form.website && !websiteOf(form.website)) errors.website = 'Bitte geben Sie eine gültige Internetadresse an.';
   if (!groupByKey(content, form.group)) errors.group = 'Bitte wählen Sie Ihren Bereich aus.';
   if (form.message.length > LIMITS.message) errors.message = tooLong('message');
   if (!form.confirm) errors.confirm = 'Bitte bestätigen Sie, dass Sie als Unternehmer handeln.';
@@ -76,10 +89,12 @@ async function create({ site, content, form, origin, source, ip }) {
   // Verknüpfung nur, wenn sie zur gewählten Gruppe passt
   const linked = origin && ((origin.kind === 'entity' && form.group === 'hotel') || (origin.kind === 'camp_provider' && form.group === 'camp')) ? origin : null;
   return db.one(
-    `INSERT INTO partner_inquiries (site_id, group_key, offer, source, entity_id, camp_provider_id, name, email, company, message, confirm_text, confirm_version, ip_hash)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING *`,
+    `INSERT INTO partner_inquiries (site_id, group_key, offer, source, entity_id, camp_provider_id, name, email, company, message, confirm_text, confirm_version, ip_hash,
+        first_name, last_name, phone, city, website)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) RETURNING *`,
     [site.id, form.group, form.offer, sourceOf(source), linked && linked.kind === 'entity' ? linked.id : null, linked && linked.kind === 'camp_provider' ? linked.id : null,
-      form.name, form.email, form.company, form.message || null, content.confirm.text, content.confirm.version, ipHash(ip)]);
+      `${form.first_name} ${form.last_name}`, form.email, form.company, form.message || null, content.confirm.text, content.confirm.version, ipHash(ip),
+      form.first_name, form.last_name, form.phone || null, form.city, websiteOf(form.website)]);
 }
 
 // Beide Mails versenden und das Ergebnis je Mail festhalten. Ein Ausfall ändert an der gespeicherten Anfrage nichts.
@@ -88,7 +103,7 @@ async function notify(row, site, { send = mailer.send } = {}) {
   const group = groupByKey(content, row.group_key);
   const offer = offerOf(content, row.offer);
   const data = {
-    name: row.name, email: row.email, company: row.company, message: row.message, source: row.source,
+    name: row.name, email: row.email, phone: row.phone, company: [row.company, row.city].filter(Boolean).join(', '), website: row.website, message: row.message, source: row.source,
     groupLabel: group ? group.option : row.group_key, offerLabel: offer ? offer.name : '', link: `${sites.urlFor(site)}/admin/partneranfragen/${row.id}`,
   };
   const attempt = async (column, args) => {
@@ -124,8 +139,13 @@ function overdue(row, now = new Date()) {
   return now > due;
 }
 
-const SELECT = `SELECT i.*, s.code AS site_code, e.name AS entity_name, p.name AS provider_name
-  FROM partner_inquiries i JOIN sites s ON s.id = i.site_id LEFT JOIN entities e ON e.id = i.entity_id LEFT JOIN camp_providers p ON p.id = i.camp_provider_id`;
+// Zugeordneter Betrieb im CRM: Objekt (auch über die laufende Meldung), Camp-Anbieter oder Betrieb ohne Profil
+const SELECT = `SELECT i.*, s.code AS site_code, c.id AS company_id, c.name AS company_name, c.city AS company_city, c.country AS company_country, k.label AS company_kind,
+         sub.status AS submission_status
+    FROM partner_inquiries i JOIN sites s ON s.id = i.site_id
+    LEFT JOIN submissions sub ON sub.id = i.submission_id
+    LEFT JOIN crm_companies c ON c.id = i.crm_company_id OR c.entity_id = COALESCE(i.entity_id, sub.entity_id) OR c.camp_provider_id = i.camp_provider_id
+    LEFT JOIN crm_kinds k ON k.id = c.kind_id`;
 
 function decorate(r) {
   const content = contentFor({ code: r.site_code });

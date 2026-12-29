@@ -107,14 +107,26 @@
             <p class="partner-chosen" data-offer-chip<%= offer ? '' : ' hidden' %>>Ihr Interesse: <strong data-offer-label><%= offer ? offer.name : '' %></strong>
               <a href="<%= href(group, { hash: '#anfrage' }) %>" data-offer-remove>Entfernen</a></p>
             <div class="form-row">
-              <div><label for="p-name">Name *</label><input id="p-name" name="name" type="text" autocomplete="name" required maxlength="<%= LIMITS.name %>" value="<%= form.name || '' %>"<%- err('name') %>>
-                <% if (errors.name) { %><p class="field-error" id="e-name"><%= errors.name %></p><% } %></div>
-              <div><label for="p-email">E-Mail *</label><input id="p-email" name="email" type="email" autocomplete="email" required maxlength="<%= LIMITS.email %>" value="<%= form.email || '' %>"<%- err('email') %>>
-                <% if (errors.email) { %><p class="field-error" id="e-email"><%= errors.email %></p><% } %></div>
+              <div><label for="p-first_name">Vorname *</label><input id="p-first_name" name="first_name" type="text" autocomplete="given-name" required maxlength="<%= LIMITS.first_name %>" value="<%= form.first_name || '' %>"<%- err('first_name') %>>
+                <% if (errors.first_name) { %><p class="field-error" id="e-first_name"><%= errors.first_name %></p><% } %></div>
+              <div><label for="p-last_name">Nachname *</label><input id="p-last_name" name="last_name" type="text" autocomplete="family-name" required maxlength="<%= LIMITS.last_name %>" value="<%= form.last_name || '' %>"<%- err('last_name') %>>
+                <% if (errors.last_name) { %><p class="field-error" id="e-last_name"><%= errors.last_name %></p><% } %></div>
             </div>
             <div class="form-row">
-              <div><label for="p-company">Unternehmen und Ort *</label><input id="p-company" name="company" type="text" autocomplete="organization" required maxlength="<%= LIMITS.company %>" value="<%= form.company || '' %>"<%- err('company') %>>
+              <div><label for="p-email">E-Mail *</label><input id="p-email" name="email" type="email" autocomplete="email" required maxlength="<%= LIMITS.email %>" value="<%= form.email || '' %>"<%- err('email') %>>
+                <% if (errors.email) { %><p class="field-error" id="e-email"><%= errors.email %></p><% } %></div>
+              <div><label for="p-phone">Telefon <small class="muted">(optional)</small></label><input id="p-phone" name="phone" type="text" inputmode="tel" autocomplete="tel" maxlength="<%= LIMITS.phone %>" value="<%= form.phone || '' %>"<%- err('phone') %>>
+                <% if (errors.phone) { %><p class="field-error" id="e-phone"><%= errors.phone %></p><% } %></div>
+            </div>
+            <div class="form-row">
+              <div><label for="p-company">Unternehmen *</label><input id="p-company" name="company" type="text" autocomplete="organization" required maxlength="<%= LIMITS.company %>" value="<%= form.company || '' %>"<%- err('company') %>>
                 <% if (errors.company) { %><p class="field-error" id="e-company"><%= errors.company %></p><% } %></div>
+              <div><label for="p-city">Ort *</label><input id="p-city" name="city" type="text" autocomplete="address-level2" required maxlength="<%= LIMITS.city %>" value="<%= form.city || '' %>"<%- err('city') %>>
+                <% if (errors.city) { %><p class="field-error" id="e-city"><%= errors.city %></p><% } %></div>
+            </div>
+            <div class="form-row">
+              <div><label for="p-website">Website <small class="muted">(optional)</small></label><input id="p-website" name="website" type="text" autocomplete="url" maxlength="<%= LIMITS.website %>" inputmode="url" value="<%= form.website || '' %>"<%- err('website') %>>
+                <% if (errors.website) { %><p class="field-error" id="e-website"><%= errors.website %></p><% } %></div>
               <div><label for="p-group">Ihr Bereich *</label><select id="p-group" name="group" required<%- err('group') %>>
                   <% c.groups.forEach(function (g) { %><option value="<%= g.key %>"<%= (form.group || group.key) === g.key ? ' selected' : '' %>><%= g.option %></option><% }) %></select>
                 <% if (errors.group) { %><p class="field-error" id="e-group"><%= errors.group %></p><% } %></div>

@@ -1,5 +1,7 @@
 // Camp-Anbieter: neutral gelistet (alphabetisch), ohne Score. Partnerstatus wird nur gekennzeichnet.
 const db = require('../db');
+const { logAction } = require('../lib/audit');
+const { slugify, normalizeUrl, websiteKey } = require('../lib/util');
 
 const MODELS = {
   operator: 'Reiseveranstalter',
@@ -332,5 +334,28 @@ async function clickStats(siteId) {
   return Object.fromEntries(rows.map((r) => [r.id, r]));
 }
 
+// Neuer Anbieter als Entwurf (Name, Website, optional Sitz); die automatische Prüfung startet sofort, öffentlich erst nach Freigabe
+async function createDraft(siteId, body, adminId) {
+  const form = { name: String(body.name || '').trim().slice(0, 120), website: normalizeUrl(body.website), seat: String(body.city || '').trim().slice(0, 120) || null };
+  const errors = [];
+  if (!form.name) errors.push('Name ist Pflicht.');
+  if (!form.website) errors.push('Gültige Website angeben (https://…).');
+  if (!errors.length) {
+    const key = websiteKey(form.website);
+    const dup = (await db.many('SELECT id, name, website FROM camp_providers WHERE site_id = $1', [siteId])).find((p) => websiteKey(p.website) === key);
+    if (dup) errors.push(`Diese Website gehört schon zu „${dup.name}“.`);
+  }
+  if (errors.length) return { id: null, form, errors };
+  let slug = slugify(form.name);
+  for (let i = 2; await db.one('SELECT 1 FROM camp_providers WHERE site_id = $1 AND slug = $2', [siteId, slug]); i++) slug = `${slugify(form.name)}-${i}`;
+  const row = await db.one(
+    `INSERT INTO camp_providers (site_id, slug, name, model, website, seat, status, created_by) VALUES ($1, $2, $3, 'coach', $4, $5, 'draft', $6) RETURNING id`,
+    [siteId, slug, form.name, form.website, form.seat, adminId]);
+  await logAction(adminId, 'camp_provider', row.id, 'create_camp_provider', { name: form.name, website: form.website });
+  await require('./camp-check').queue(row.id);
+  return { id: row.id, form, errors };
+}
+
 module.exports = {
+  createDraft,
   matchEntity, autoLink, entityOptions, providerOptions, suggestEntity, sameHotel, saveProviderHotels, setEntityProviders, MODELS, FLAGS, HOTEL_VALUES, FLIGHT_VALUES, flag, MIN_PROFILE_WORDS, profileWords, indexable, parseFilters, list, regions, inArea, matchRegion, filterRegions, siteRegion, bySlug, rankingsOf, parseRankingIds, setRankings, hotelsOf, forEntity, outboundUrl, countClick, clickStats };

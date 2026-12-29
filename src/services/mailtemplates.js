@@ -235,7 +235,7 @@ function sampleData(key, site) {
     'lead-followup': { ...base, entityName: 'Beispiel-Camps', name: 'Anna K.', period: 'März 2027', links: { offer_sent: `${url}/anbieter-rueckmeldung/beispiel/offer_sent`, no_offer: `${url}/anbieter-rueckmeldung/beispiel/no_offer`, not_relevant: `${url}/anbieter-rueckmeldung/beispiel/not_relevant` } },
     'inquiry-answered': { ...base, answers: 3, photos: 2, consents: ['Fotos im Profil'], link: `${url}/admin/meldungen/beispiel#anfragen` },
     'partner-received': { ...base, name: 'Anna Beispiel', company: 'Beispielhotel Mar Azul, Palma', offerLabel: 'Partnerpaket' },
-    'partner-notify': { ...base, name: 'Anna Beispiel', email: 'anna@example.com', company: 'Beispielhotel Mar Azul, Palma', groupLabel: 'Hotel', offerLabel: 'Partnerpaket', source: 'hotelseite', message: 'Bitte rufen Sie mich an.', link: `${url}/admin/partneranfragen/beispiel` },
+    'partner-notify': { ...base, name: 'Anna Beispiel', email: 'anna@example.com', phone: '+34 600 000000', company: 'Beispielhotel Mar Azul, Palma', website: 'https://hotel.example', groupLabel: 'Hotel', offerLabel: 'Partnerpaket', source: 'hotelseite', message: 'Bitte rufen Sie mich an.', link: `${url}/admin/partneranfragen/beispiel` },
   }[key] || base;
 }
 
@@ -300,7 +300,8 @@ function varsFor(key, data, site, baseUrl) {
     const clean = (t) => String(t || '').replace(/[*[\]]/g, '').trim();
     Object.assign(v, { name: clean(d.name), unternehmen: clean(d.company), angebot: d.offerLabel || '', gruppe: d.groupLabel || '', link: d.link || '' });
     v.anfrage = [
-      `Name: ${clean(d.name)}`, `E-Mail: ${clean(d.email)}`, `Unternehmen: ${clean(d.company)}`, `Gruppe: ${d.groupLabel || ''}`,
+      `Name: ${clean(d.name)}`, `E-Mail: ${clean(d.email)}`, `Telefon: ${clean(d.phone) || 'nicht angegeben'}`,
+      `Unternehmen: ${clean(d.company)}`, `Website: ${clean(d.website) || 'nicht angegeben'}`, `Gruppe: ${d.groupLabel || ''}`,
       `Angebot: ${d.offerLabel || 'keins gewählt'}`, `Herkunft: ${d.source || 'direkt'}`, `Nachricht: ${clean(d.message) || 'keine'}`,
     ].join('\n');
   }

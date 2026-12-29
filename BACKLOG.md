@@ -120,11 +120,14 @@ Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Fa
 **Fragen an den Anwalt** (alle Themen, auch B-50, B-55): https://claude.ai/artifact/9AZiJAC5UHMZ2UqX7aWVD4
 **Textrunde Daniel, 29.12.:** „vertreten“ überall ersetzt („Was bieten Sie an?“, „Ihr Bereich“), Basisprofil 4 Bilder, Login in Basis-, Premium- und Anbieterprofil
 („in Vorbereitung“, B-100), Premium mit hervorgehobenem Eintrag (B-98), keine Besucherzahlen in der Eingangsmail.
+**Formular und Bearbeitung, 29.12. (Migration 152):** Felder wie im CRM (Vorname, Nachname, Telefon, Unternehmen, Ort, Website). Im Admin Betrieb verknüpfen
+(Vorschläge, Suche), neu anlegen (Camp-Anbieter als Entwurf, Hotel als Meldung, sonst CRM-Betrieb) und Ansprechpartner per Klick ins CRM übernehmen.
+Live-Test von Daniel: Eingangsbestätigung und Hinweis-Mail kommen an.
 **Blockiert erstes Angebot an einen Partner:** Partner-AGB, Gewerbeanmeldung abgeschlossen.
 **Nicht Teil davon:** Login, Online-Zahlung, Hybrid-Portal, Kooperationsangebote mit Preisen.
 
 **Entscheidungen Daniel, 28.12.:**
-- **US5 entfällt in dieser Form:** Der Hub ist abgeschaltet (`docs/crm.md`). Partneranfragen stehen nur im tri-hotel-Admin, keine Übernahme ins CRM.
+- **US5 entfällt in dieser Form:** Der Hub ist abgeschaltet (`docs/crm.md`). Partneranfragen stehen nur im tri-hotel-Admin, keine automatische Übernahme ins CRM.
   Der Datenschutztext (US4) nennt deshalb keine Weitergabe an den Hub.
 - **Jede neue Partneranfrage wird eine Karte im Aufgaben-Board** (`services/tasks.js`).
 - **Gruppenanfragen (20 €)** auf der Partnerseite als „in Vorbereitung“ zeigen; gebaut wird das mit [B-97](#b-97-gruppenanfragen-an-hotels-als-bezahltes-angebot).

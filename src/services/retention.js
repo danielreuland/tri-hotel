@@ -68,7 +68,8 @@ async function run() {
   await q('partnerInquiries',
     `DELETE FROM partner_inquiries i WHERE i.updated_at < now() - make_interval(months => $1)
         AND NOT EXISTS (SELECT 1 FROM crm_companies c JOIN crm_agreements a ON a.company_id = c.id AND a.ended_on IS NULL
-                         WHERE c.entity_id = i.entity_id OR c.camp_provider_id = i.camp_provider_id)`, [RETENTION.partnerMonths]);
+                         WHERE c.id = i.crm_company_id OR c.camp_provider_id = i.camp_provider_id
+                            OR c.entity_id = COALESCE(i.entity_id, (SELECT s.entity_id FROM submissions s WHERE s.id = i.submission_id)))`, [RETENTION.partnerMonths]);
   // Karten gelöschter Partneranfragen im Aufgaben-Board (nennen das Unternehmen)
   await q('partnerTasks', `DELETE FROM admin_tasks t WHERE t.source = 'partner_inquiry'
       AND NOT EXISTS (SELECT 1 FROM partner_inquiries i WHERE t.source_key = 'partner-inquiry:' || i.id)`);

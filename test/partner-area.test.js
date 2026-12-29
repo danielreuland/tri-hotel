@@ -9,11 +9,11 @@ const area = require('../src/services/partner-area');
 const ROOT = path.join(__dirname, '..');
 const src = (f) => fs.readFileSync(path.join(ROOT, 'src', f), 'utf8');
 const content = area.contentFor({ code: 'tri-hotel' });
-const good = { name: 'Anna Beispiel', email: 'anna@example.com', company: 'Hotel Test, Palma', group: 'hotel', confirm: 'on' };
+const good = { first_name: 'Anna', last_name: 'Beispiel', email: 'anna@example.com', company: 'Hotel Test', city: 'Palma', group: 'hotel', confirm: 'on' };
 
 test('Neutralität: Score, Reihenfolge, Faktenprüfung und Listen lesen keine Partneranfragen', () => {
   for (const f of ['services/scoring.js', 'services/rankings.js', 'services/reviewlist.js', 'services/extractor.js', 'services/areas.js', 'services/memberships.js', 'services/ai-search.js', 'routes/public.js', 'routes/regions.js', 'routes/camps.js', 'lib/seo.js']) {
-    assert.doesNotMatch(src(f), /partner_inquiries|partner-area/, f);
+    assert.doesNotMatch(src(f), /partner_inquiries|partner-area|partner-links/, f);
   }
   for (const f of ['partials/rank-row.ejs', 'public/method.ejs', 'public/ranking.ejs']) {
     assert.doesNotMatch(src(`views/${f}`), /partnerArea|href="\/partner/, f);
@@ -56,11 +56,16 @@ test('Texte und Preise stehen wörtlich im Auftrag (Abschnitt E)', () => {
 test('Formular: Pflichtfelder, Längen, Bestätigung, unbekannte Werte', () => {
   const v = (o) => area.validate({ ...good, ...o }, content);
   assert.deepEqual(v({}).errors, {});
-  assert.deepEqual(Object.keys(area.validate({}, content).errors).sort(), ['company', 'confirm', 'email', 'group', 'name']);
+  assert.deepEqual(Object.keys(area.validate({}, content).errors).sort(), ['city', 'company', 'confirm', 'email', 'first_name', 'group', 'last_name']);
   assert.ok(v({ confirm: '' }).errors.confirm);
-  assert.ok(v({ name: 'x'.repeat(121) }).errors.name);
-  assert.ok(!v({ name: 'x'.repeat(120) }).errors.name);
-  assert.ok(v({ company: 'x'.repeat(161) }).errors.company);
+  assert.ok(v({ last_name: 'x'.repeat(101) }).errors.last_name);
+  assert.ok(!v({ last_name: 'x'.repeat(100) }).errors.last_name);
+  assert.ok(v({ company: 'x'.repeat(121) }).errors.company);
+  assert.ok(v({ city: 'www.spam.example' }).errors.city);
+  for (const phone of ['+49 170 123456', '(0681) 12345-0']) assert.ok(!v({ phone }).errors.phone, phone);
+  for (const phone of ['ruf mich an', '12']) assert.ok(v({ phone }).errors.phone, phone);
+  for (const website of ['hotel.example', 'https://www.hotel.example/de']) assert.ok(!v({ website }).errors.website, website);
+  for (const website of ['hotel', 'javascript:alert(1)', 'kein link']) assert.ok(v({ website }).errors.website, website);
   assert.ok(v({ message: 'x'.repeat(2001) }).errors.message);
   assert.ok(!v({ message: 'x'.repeat(2000) }).errors.message);
   assert.ok(v({ email: 'keine-adresse' }).errors.email);
@@ -69,6 +74,23 @@ test('Formular: Pflichtfelder, Längen, Bestätigung, unbekannte Werte', () => {
   assert.equal(v({ angebot: 'partnerpaket' }).form.offer, 'partnerpaket');
   assert.equal(area.sourceOf('newsletter'), 'direkt');
   assert.equal(area.sourceOf('hotelseite'), 'hotelseite');
+});
+
+test('Betrieb vorschlagen: Adresse, Website, Name; Freemail und gemeinsame Seiten zählen nicht', () => {
+  const { rank } = require('../src/services/partner-links');
+  const companies = [
+    { name: 'Beispiel Camps GmbH', website: 'https://www.beispiel-camps.example/start', emails: [] },
+    { name: 'Tri Team Süd', website: 'https://instagram.com/triteam', emails: ['anna@gmail.com'] },
+    { name: 'Hotel Anders', website: 'https://gmail.com', emails: [] },
+  ];
+  const names = (i) => rank({ email: 'x@y.example', company: 'Unbekannt', city: 'Ort', website: null, ...i }, companies).map((c) => c.name);
+  assert.deepEqual(names({}), []);
+  assert.deepEqual(names({ website: 'https://beispiel-camps.example' }), ['Beispiel Camps GmbH']);
+  assert.deepEqual(names({ email: 'info@beispiel-camps.example' }), ['Beispiel Camps GmbH']);
+  assert.deepEqual(names({ company: 'Beispiel-Camps' }), ['Beispiel Camps GmbH']);
+  assert.deepEqual(names({ company: 'Beispiel Camps, Darmstadt', city: null }), ['Beispiel Camps GmbH']);
+  assert.deepEqual(names({ email: 'anna@gmail.com' }), ['Tri Team Süd']);
+  assert.deepEqual(names({ website: 'https://instagram.com/anderes' }), []);
 });
 
 test('Älter als zwei Werktage: Wochenende zählt nicht, nur Status „neu“', () => {
@@ -162,7 +184,8 @@ test('Datenbank: Seite, Anfrage, Mails, Admin, Löschfrist', { skip: !DB_URL && 
       assert.match(ok, /name="angebot" value="partnerpaket"/);
       assert.match(ok, new RegExp(`name="hotel" value="${hotel.slug}"`));
       assert.match(ok, /name="von" value="hotelseite"/);
-      assert.match(ok, /id="p-company"[^>]*value="Partner Testhotel, Palma"/);
+      assert.match(ok, /id="p-company"[^>]*value="Partner Testhotel"/);
+      assert.match(ok, /id="p-city"[^>]*value="Palma"/);
       const bad = (await get('/partner/hotels?hotel=gibt-es-nicht&von=xyz&angebot=erfunden')).html;
       assert.doesNotMatch(bad, /name="hotel"|gibt-es-nicht|erfunden"/);
       assert.match(bad, /name="angebot" value=""/);
@@ -202,6 +225,70 @@ test('Datenbank: Seite, Anfrage, Mails, Admin, Löschfrist', { skip: !DB_URL && 
       assert.equal(await rowOf('bot'), null);
     });
 
+    await t.test('Admin: verknüpfen, lösen, anlegen, Kontakt übernehmen', async () => {
+      const links = require('../src/services/partner-links');
+      const crm = require('../src/services/crm');
+      const admin = (await db.one('SELECT id FROM admin_users LIMIT 1') || {}).id || null;
+      const make = (n, o = {}) => area.create({ site, content, form: area.validate({ ...good, email: mail(n), phone: '+49 170 123456', ...o }, content).form, origin: null, source: 'direkt', ip: '10.0.0.4' });
+      const made = {};
+      try {
+        const row = await make('link', { company: 'Partner Testhotel' });
+        assert.equal(row.name, 'Anna Beispiel');
+        const company = await db.one('SELECT id FROM crm_companies WHERE entity_id = $1', [hotel.id]);
+        assert.ok((await links.suggestions(row)).some((c) => c.id === company.id));
+        assert.ok((await links.search('Partner Testh')).some((c) => c.id === company.id));
+        assert.deepEqual(await links.search('%%'), []);
+        await assert.rejects(links.takeContact(row.id, { last_name: 'Beispiel' }, admin), /zuerst einen Betrieb/);
+        await links.link(row.id, company.id, admin);
+        let i = await area.get(row.id);
+        assert.deepEqual([i.entity_id, i.company_id, i.crm_company_id], [hotel.id, company.id, null]);
+        await links.takeContact(row.id, { first_name: 'Anna', last_name: 'Beispiel', email: mail('link'), phone: row.phone }, admin);
+        const k = await links.contactOf(await area.get(row.id));
+        made.contact = k.id;
+        const contact = await crm.contact(k.id);
+        assert.deepEqual([contact.company_id, contact.phone, contact.email_consent], [company.id, '+49 170 123456', 'none']);
+        assert.match(contact.source, /^Partneranfrage vom \d\d\.\d\d\.\d{4}$/);
+        await assert.rejects(links.takeContact(row.id, { last_name: 'Beispiel' }, admin), /schon im CRM/);
+        await links.unlink(row.id, admin);
+        i = await area.get(row.id);
+        assert.deepEqual([i.company_id, i.linked_at], [null, null]);
+
+        const camp = await make('camp', { group: 'camp', company: 'Partner Testcamp' });
+        await assert.rejects(links.createCompany(camp.id, { art: 'camp', name: 'Partner Testcamp', website: '' }, admin), /Website/);
+        await links.createCompany(camp.id, { art: 'camp', name: 'Partner Testcamp', city: 'Darmstadt', website: 'partner-test-camp.example' }, admin);
+        i = await area.get(camp.id);
+        made.provider = i.camp_provider_id;
+        const p = await db.one('SELECT status, seat, name FROM camp_providers WHERE id = $1', [i.camp_provider_id]);
+        assert.deepEqual(p, { status: 'draft', seat: 'Darmstadt', name: 'Partner Testcamp' });
+        assert.equal(i.company_name, 'Partner Testcamp');
+        await assert.rejects(links.createCompany(camp.id, { art: 'camp', name: 'X', website: 'x.example' }, admin), /schon verknüpft/);
+
+        const other = await make('sonst', { group: 'kooperation' });
+        const kind = await db.one('SELECT id FROM crm_kinds WHERE source IS NULL LIMIT 1');
+        await links.createCompany(other.id, { art: kind.id, name: 'Partner Testverband', city: 'Mainz' }, admin);
+        i = await area.get(other.id);
+        made.company = i.crm_company_id;
+        assert.deepEqual([i.company_name, i.company_id], ['Partner Testverband', i.crm_company_id]);
+
+        const neu = await make('neu');
+        await assert.rejects(links.createCompany(neu.id, { art: 'objekt', name: 'Partner Neuhotel', city: 'Palma', website: 'partner-neu.example' }, admin), /Land/);
+        if (admin) {
+          await links.createCompany(neu.id, { art: 'objekt', name: 'Partner Neuhotel', city: 'Palma', country: 'ES', website: 'partner-neu.example' }, admin);
+          i = await area.get(neu.id);
+          made.submission = i.submission_id;
+          assert.ok(i.submission_id && !i.company_id);
+          await db.query('UPDATE submissions SET entity_id = $2 WHERE id = $1', [i.submission_id, hotel.id]);
+          assert.equal((await area.get(neu.id)).company_id, company.id);
+        }
+      } finally {
+        if (made.contact) await db.query('DELETE FROM crm_contacts WHERE id = $1', [made.contact]);
+        if (made.submission) await db.query('DELETE FROM submissions WHERE id = $1', [made.submission]);
+        if (made.provider) await db.query('DELETE FROM camp_providers WHERE id = $1', [made.provider]);
+        if (made.company) await db.query('DELETE FROM crm_companies WHERE id = $1', [made.company]);
+        await db.query(`DELETE FROM admin_actions WHERE action LIKE 'partner_inquiry.%'`);
+      }
+    });
+
     await t.test('Mailausfall verliert keine Anfrage und steht im Admin', async () => {
       const row = await area.create({ site, content, form: area.validate({ ...good, email: mail('ausfall') }, content).form, origin: null, source: 'direkt', ip: '10.0.0.3' });
       const err = console.error;
@@ -212,7 +299,7 @@ test('Datenbank: Seite, Anfrage, Mails, Admin, Löschfrist', { skip: !DB_URL && 
 
     await t.test('Rate-Limit: 429 mit erhaltenen Eingaben', async () => {
       let last;
-      for (let i = 0; i < 11; i += 1) last = await post('/partner/hotels', { ...good, email: 'falsch', name: 'Bleibt Stehen' }, '10.0.0.9');
+      for (let i = 0; i < 11; i += 1) last = await post('/partner/hotels', { ...good, email: 'falsch', last_name: 'Bleibt Stehen' }, '10.0.0.9');
       assert.equal(last.status, 429);
       assert.match(last.html, /value="Bleibt Stehen"/);
     });

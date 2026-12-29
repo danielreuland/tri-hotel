@@ -19,7 +19,7 @@
     <p style="margin:0"><span class="badge <%= i.status === 'neu' ? 'warn' : 'good' %>"><%= STATUS[i.status] %></span>
       <% if (i.overdue) { %><span class="badge bad">älter als 2 Werktage</span><% } %>
       <% if (i.mail_missing.length) { %><span class="badge bad">Mail nicht versendet</span><% } %>
-      <a href="/admin/partneranfragen/<%= i.id %>"><strong><%= i.company %></strong></a> · <%= i.group_label %><%= i.offer_label ? ' · ' + i.offer_label : '' %>
+      <a href="/admin/partneranfragen/<%= i.id %>"><strong><%= [i.company, i.city].filter(Boolean).join(', ') %></strong></a> · <%= i.group_label %><%= i.offer_label ? ' · ' + i.offer_label : '' %>
       <small class="muted">· <%= i.name %> · eingegangen <%= new Date(i.created_at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' }) %></small></p>
   </article>
 <% }) %>

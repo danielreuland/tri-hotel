@@ -1317,4 +1317,10 @@ a.kpi:hover { border-color: var(--accent); }
 @media (max-width: 600px) { .site-footer .wrap.with-partner { grid-template-columns: minmax(0, 1fr); } }
 .lbl-partner_inquiry { --lbl: #7c3aed; }
 .partner-late { border-color: var(--bad); }
+.partner-block { margin-top: 16px; }
+.partner-block > h2 { margin-top: 0; }
+.partner-hits { list-style: none; margin: 0 0 12px; padding: 0; }
+.partner-hits li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); }
+.partner-hits form, .partner-link-actions form { margin: 0; }
+.partner-link-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 480px) { .partner-header { position: static; } .partner-header .wrap { padding-block: 6px; } .partner-page section[id] { scroll-margin-top: 0; } }

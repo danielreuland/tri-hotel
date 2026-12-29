@@ -125,27 +125,9 @@ async function renderForm(res, p, extra = {}) {
 router.get('/neu', (req, res) => res.render('admin/camp-new', { title: 'Camp-Anbieter anlegen', form: {}, errors: [] }));
 
 router.post('/anlegen', wrap(async (req, res) => {
-  const form = { name: String(req.body.name || '').trim().slice(0, 120), website: normalizeUrl(req.body.website) };
-  const errors = [];
-  if (!form.name) errors.push('Name ist Pflicht.');
-  if (!form.website) errors.push('Gültige Website angeben (https://…).');
-  const sid = await siteId();
-  if (!errors.length) {
-    // gleiche Domain schon vorhanden?
-    const { websiteKey } = require('../lib/util');
-    const key = websiteKey(form.website);
-    const dup = (await db.many('SELECT id, name, website FROM camp_providers WHERE site_id = $1', [sid])).find((p) => websiteKey(p.website) === key);
-    if (dup) errors.push(`Diese Website gehört schon zu „${dup.name}“.`);
-  }
+  const { id, form, errors } = await camps.createDraft(await siteId(), req.body, req.session.admin.id);
   if (errors.length) return res.render('admin/camp-new', { title: 'Camp-Anbieter anlegen', form, errors });
-  let slug = slugify(form.name);
-  for (let i = 2; await db.one('SELECT 1 FROM camp_providers WHERE site_id = $1 AND slug = $2', [sid, slug]); i++) slug = `${slugify(form.name)}-${i}`;
-  const row = await db.one(
-    `INSERT INTO camp_providers (site_id, slug, name, model, website, status, created_by) VALUES ($1, $2, $3, 'coach', $4, 'draft', $5) RETURNING id`,
-    [sid, slug, form.name, form.website, req.session.admin.id]);
-  await logAction(req.session.admin.id, 'camp_provider', row.id, 'create_camp_provider', { name: form.name, website: form.website });
-  await campCheck.queue(row.id);
-  res.redirect(`/admin/camps/${row.id}?ok=${encodeURIComponent('Angelegt – die automatische Prüfung läuft (etwa 1–2 Minuten).')}`);
+  res.redirect(`/admin/camps/${id}?ok=${encodeURIComponent('Angelegt – die automatische Prüfung läuft (etwa 1–2 Minuten).')}`);
 }));
 
 // Alle Anbieter (in Prüfung oder freigegeben) erneut automatisch prüfen – nacheinander im Hintergrund
