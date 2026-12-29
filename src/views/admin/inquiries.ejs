@@ -2,7 +2,7 @@
 <h1>Anfragen</h1>
 <p class="muted">Alle Anfragen an Betreiber: an welches Objekt, an welche Adresse, von welcher Persona, wer sie freigegeben hat und wie der Stand ist. Entwürfe legt die Auto-Prüfung für offene Punkte an – verschickt wird erst nach deiner Freigabe in der Prüfansicht.</p>
 <% if (mailProvider === 'console') { %><div class="flash" style="border-color:var(--ok)"><strong>Mailversand noch nicht eingerichtet:</strong> freigegebene Anfragen werden formuliert und protokolliert, aber nicht zugestellt.</div><% } %>
-<% if (!outreach.first || !outreach.reminders) { %><div class="flash" style="border-color:var(--warn)"><strong>Angehalten (B-50):</strong> <%= [outreach.first ? '' : 'neue Anfragen per E-Mail', outreach.reminders ? '' : 'automatische Erinnerungen'].filter(Boolean).join(' und ') %>. Antworten von Betreibern kommen weiter an, das Formular hinter schon versendeten Links funktioniert.</div><% } %>
+<% if (!outreach.first || !outreach.reminders) { %><div class="flash" style="border-color:var(--ok)"><strong>Angehalten (B-50):</strong> <%= [outreach.first ? '' : 'neue Anfragen per E-Mail', outreach.reminders ? '' : 'automatische Erinnerungen'].filter(Boolean).join(' und ') %>. Antworten von Betreibern kommen weiter an, das Formular hinter schon versendeten Links funktioniert.</div><% } %>
 
 <div class="pill-row">
   <% Object.keys(INQUIRY_FILTERS).forEach(function (k) { %>
