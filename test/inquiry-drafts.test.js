@@ -23,6 +23,7 @@ test('inquiries.dailyMaintenance: Erinnerung mit eigenem Link, der Link der erst
   const aimail = require('../src/services/aimail');
   const agent = require('../src/services/inquiry-agent');
   const { sha256 } = require('../src/lib/util');
+  t.mock.method(require('../src/lib/hotel-outreach'), 'status', async () => ({ first: true, reminders: true }));
 
   const inq = { id: 'i1', ranking_id: 'r1', entity_id: 'e1', persona_id: null, recipient: 'hotel@example.org', language: 'de', subject: 'Betreff', body: `Text ${agent.LINK}`, token_hash: 'erster-hash' };
   const updates = [];
@@ -130,6 +131,7 @@ test('Erinnerung: neuer Text mit Absender der ersten Mail, KI-Hinweis vor dem Zi
   const aimail = require('../src/services/aimail');
   const agent = require('../src/services/inquiry-agent');
   const inq = { id: 'i1', ranking_id: 'r1', entity_id: 'e1', persona_id: 'p1', recipient: 'hotel@example.org', language: 'de', subject: 'Betreff', body: `Text\n\n${agent.LINK}\n\n--\n[Abmelden]({{abmelden}})` };
+  t.mock.method(require('../src/lib/hotel-outreach'), 'status', async () => ({ first: true, reminders: true }));
   t.mock.method(db, 'query', async () => ({ rowCount: 0, rows: [] }));
   t.mock.method(db, 'many', async () => [inq]);
   t.mock.method(db, 'one', async (sql) => (/personas/.test(sql) ? { id: 'p1', name: 'Daniel Reuland', is_ai: false } : { name: 'Testhotel' }));
@@ -164,4 +166,31 @@ test('Erster Aufruf: Browser zählt, Scanner nicht; Abmeldung im Mail-Kopf', () 
     'List-Unsubscribe': '<https://x.example/anfrage/t/abmelden>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
   });
   assert.equal(mailer.unsubscribeHeaders(null), null);
+});
+
+test('Hotel-Ansprache angehalten (B-50): ohne ausdrückliche Einstellung geht weder Anfrage noch Erinnerung raus', async (t) => {
+  const db = require('../src/db');
+  const mailer = require('../src/services/mailer');
+  const outreach = require('../src/lib/hotel-outreach');
+  let value = null;
+  const failed = [];
+  t.mock.method(db, 'one', async (sql) => (/app_settings/.test(sql) ? value && { value } : { id: 'i1', status: 'queued' }));
+  t.mock.method(db, 'many', async () => { throw new Error('fällige Erinnerungen werden nicht einmal gelesen'); });
+  t.mock.method(db, 'query', async (sql, params) => { if (/status = 'failed'/.test(sql)) failed.push(params); return { rowCount: 2, rows: [] }; });
+  const send = t.mock.method(mailer, 'send', async () => true);
+  t.mock.method(console, 'error', () => {});
+
+  assert.deepEqual(await outreach.status(), { first: false, reminders: false });
+  assert.deepEqual(await inquiries.dailyMaintenance(), { expired: 2, reminded: 0 }, 'alte Anfragen verfallen weiter');
+  for (const run of [() => inquiries.start({}), () => inquiries.approveDraft('i1', {}, 'a1'), () => inquiries.resend('i1', { addressChecked: true }, 'a1')]) {
+    await assert.rejects(run, /angehalten/);
+  }
+  await inquiries.send('i1');
+  assert.equal(failed[0][1], outreach.PAUSED_ERROR, 'schon eingereihte Anfrage geht nicht raus');
+  assert.equal(send.mock.callCount(), 0);
+
+  value = { first: 'ja', reminders: 1 };
+  assert.deepEqual(await outreach.status(), { first: false, reminders: false }, 'nur true schaltet ein');
+  value = { first: true };
+  assert.deepEqual(await outreach.status(), { first: true, reminders: false });
 });

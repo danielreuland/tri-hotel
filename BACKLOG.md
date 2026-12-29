@@ -242,6 +242,10 @@ Hinweis: Hotels der Toskana und Campeggio Arco bekommen beim nächsten Geo-Lauf 
 | B-54 | Steuerliche Behandlung klären (Kleinunternehmerregelung, Umsatzsteuer ab Überschreiten von 25.000 €) | P2 | Daniel | S | Z2 | B-51 | offen |
 | B-55 | AGB für Partnerleistungen; Datenschutzerklärung um Partneranfragen und Tracking erweitern | P2 | Daniel + Dev | M | Z2 | B-51 | offen |
 
+**Rechtliche Einschätzung 29.12.2026** (KI-Einschätzung zum [Anwaltsdokument](https://claude.ai/artifact/9AZiJAC5UHMZ2UqX7aWVD4), ersetzt keinen Anwalt): Die Anfrage-Mail
+ist wahrscheinlich Werbung, Erinnerungen sofort anhalten. Umgesetzt: Stopp-Schalter `src/lib/hotel-outreach.js` (`app_settings` `hotel_outreach`, ohne Eintrag gehen
+weder neue Anfragen noch Erinnerungen raus; Entwürfe, Antworten und bestehende Links bleiben nutzbar). Neuer Mailtext, Brief und Formular: mit Daniel in Abstimmung.
+
 Befund 22.11. (Code und Live-Stand):
 - **B-50:** Fragenkatalog steht unter [Hotel-Ansprache neu](#hotel-ansprache-neu) („Rechtlich prüfen lassen“, Fragen 1–4 und „Dazu klären“).
   Dort fehlt bisher Spanien: **Art. 21 LSSI** für Anfragen an spanische Hotels in den Katalog aufnehmen. Anfragen und
