@@ -23,6 +23,15 @@
       <dl class="crm-dl">
         <dt>Betriebsart</dt><dd><strong><%= c.kind_label %></strong></dd>
         <dt>Ort</dt><dd><%= place || 'nicht eingetragen' %></dd>
+        <% var ad = c.address; %>
+        <dt>Postanschrift</dt><dd>
+          <% if (ad.state === 'missing') { %>nicht eingetragen<% } else { %><%= c.street || '' %><br><%= [c.postal_code, c.postal_city].filter(Boolean).join(' ') %><br><%= countryName(c.country) || '' %><% } %>
+          <br><span class="badge <%= ad.state === 'checked' ? 'good' : 'warn' %>"><%= ad.label %></span><% if (c.address_checked_at) { %> <small class="muted">am <%= formatDate(c.address_checked_at) %></small><% } %>
+          <% if (ad.missing.length) { %><br><small>Es fehlt: <%= ad.missing.join(', ') %></small><% } %>
+          <% ad.hints.forEach(function (h) { %><br><small><%= h %></small><% }) %>
+          <% if (c.address_source) { %><br><small class="muted">Fundstelle: <% if (/^https?:\/\//.test(c.address_source)) { %><a href="<%= c.address_source %>" target="_blank" rel="noopener noreferrer"><%= c.address_source.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60) %></a><% } else { %><%= c.address_source %><% } %></small><% } %>
+          <br><button class="linklike" type="button" data-dialog="d-address"><%= ad.state === 'checked' ? 'Anschrift ändern' : ad.state === 'missing' ? 'Anschrift eintragen' : 'Anschrift prüfen' %></button>
+        </dd>
         <% if (c.website) { %><dt>Website</dt><dd><a href="<%= c.website %>" target="_blank" rel="noopener noreferrer"><%= c.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') %></a></dd><% } %>
         <% if (c.source) { %><dt>Allgemeine Adresse</dt><dd><%= c.email || 'keine' %><%= c.bounced ? ' (unzustellbar)' : '' %></dd><% } %>
         <% if (c.source === 'entity') { %>
@@ -101,6 +110,15 @@
   <%- include('_crm-contact-fields', { k: {}, p: 'nk' }) %>
   <label for="nk-source">Herkunft</label><input type="text" id="nk-source" name="source" required maxlength="200" placeholder="z. B. Telefonat, Messegespräch, Visitenkarte">
 <% end('Hinzufügen'); %>
+
+<% dlg('d-address', 'Postanschrift', 'So steht sie später auf dem Umschlag. Mit dem Speichern gilt sie als geprüft und wird nicht mehr automatisch überschrieben.', '/anschrift'); %>
+  <label for="ad-street">Straße und Hausnummer</label><input type="text" id="ad-street" name="street" required maxlength="200" value="<%= c.street || '' %>">
+  <label for="ad-zip">Postleitzahl</label><input type="text" id="ad-zip" name="postal_code" maxlength="20" value="<%= c.postal_code || '' %>">
+  <label for="ad-city">Ort</label><input type="text" id="ad-city" name="postal_city" required maxlength="120" value="<%= c.postal_city || '' %>">
+  <% if (c.source === 'entity') { %><p class="muted" style="margin:8px 0 0"><small>Land: <%= countryName(c.country) || 'nicht eingetragen' %> (aus „Inhalte“)</small></p>
+  <% } else { %><label for="ad-country">Land</label><select id="ad-country" name="country" required><option value="">bitte wählen</option><% countries.forEach(function (x) { %><option value="<%= x[0] %>" <%= String(c.country || '').trim() === x[0] ? 'selected' : '' %>><%= x[1] %></option><% }) %></select><% } %>
+  <label for="ad-source">Fundstelle</label><input type="text" id="ad-source" name="address_source" required maxlength="500" placeholder="Link zum Impressum oder kurzer Vermerk" value="<%= c.address_source || '' %>">
+<% end('Geprüft speichern'); %>
 
 <% dlg('d-note', 'Notiz hinzufügen', '', '/eintrag'); %>
   <input type="hidden" name="type" value="note">

@@ -4,6 +4,8 @@
 const db = require('../db');
 const config = require('../config');
 const pipelines = require('../lib/crm-pipelines');
+const postal = require('../lib/postal-address');
+const COUNTRY_CODES = new Set(require('../lib/countries').map(([code]) => code));
 const { logAction } = require('../lib/audit');
 const { slugify, sha256, normalizeUrl, isEmail } = require('../lib/util');
 const { RETENTION } = require('./retention');
@@ -60,6 +62,7 @@ async function removeKind(id, adminId) {
 // Alle Angaben, aus denen lib/crm-pipelines.js die Stufe berechnet. $1 = Betrieb oder NULL für alle.
 const FACTS = `
   SELECT c.id, c.name, c.city, c.country, c.website, c.next_step, c.entity_id, c.camp_provider_id, c.kind_id, c.created_at,
+         c.street, c.postal_code, c.postal_city, c.address_source, c.address_checked_at,
          k.slug AS kind_slug, k.label AS kind_label, k.source,
          COALESCE(e.contact_email, p.contact_email, p.lead_email) AS email,
          COALESCE(e.inquiry_opt_out_at, c.opted_out_at) AS opted_out_at, COALESCE(e.inquiry_opt_out_note, c.opted_out_note) AS opted_out_note,
@@ -122,7 +125,7 @@ function withStage(r) {
   };
   const result = pipelines.compute(r.source, f, { marketingReleased: config.crm.marketingReleased });
   const stage = result ? pipelines.stageOf(r.source, result.stage) : null;
-  return { ...r, stage, step: result ? result.step : null, open: (result && result.open) || [] };
+  return { ...r, address: postal.check(r), stage, step: result ? result.step : null, open: (result && result.open) || [] };
 }
 
 const companies = async () => (await db.many(FACTS, [null])).map(withStage);
@@ -140,12 +143,13 @@ async function companyIdOf(refId) {
 const matches = (q, ...values) => !q || values.filter(Boolean).join(' ').toLowerCase().includes(q.toLowerCase());
 
 // Liste „Betriebe“: veröffentlichte, von Hand angelegte und alle mit Kontakt; die Suche findet auch die übrigen
-async function listCompanies({ kind = null, q = '' } = {}) {
+async function listCompanies({ kind = null, q = '', address = null } = {}) {
   const rows = (await companies()).filter((r) => r.live || r.contacts.length || r.agreement || q);
   const counts = {};
   for (const r of rows) counts[r.kind_id] = (counts[r.kind_id] || 0) + 1;
-  const found = rows.filter((r) => (!kind || r.kind_slug === kind) && matches(q, r.name, r.city, r.country, ...r.contacts.map((c) => c.name)));
-  return { rows: found, counts, total: rows.length };
+  const inKind = rows.filter((r) => (!kind || r.kind_slug === kind) && matches(q, r.name, r.city, r.country, r.postal_city, ...r.contacts.map((c) => c.name)));
+  const addressCounts = Object.fromEntries(Object.keys(postal.STATES).map((s) => [s, inKind.filter((r) => r.address.state === s).length]));
+  return { rows: inKind.filter((r) => !address || r.address.state === address), counts, total: rows.length, addressCounts };
 }
 
 // Pipeline einer Betriebsart: Stufen mit Anzahl, gewählte Stufe mit Schritten und Betrieben
@@ -196,6 +200,29 @@ async function updateCompany(id, body, adminId) {
   await db.query('UPDATE crm_companies SET kind_id = $2, name = $3, city = $4, website = $5, next_step = $6, updated_at = now() WHERE id = $1',
     [id, next.kind_id, next.name, next.city, next.website, next.next_step]);
   if (fields.length) await logAction(adminId, 'crm_company', id, 'crm.company_edit', { fields });
+}
+
+// Postanschrift: für jeden Betrieb im CRM. Von Hand gespeichert = geprüft, danach überschreibt sie kein Auslesen mehr.
+// Objekte und Camp-Anbieter behalten Ort und Land aus „Inhalte“, nur für andere Betriebe wird das Land hier gesetzt.
+async function saveAddress(id, body, adminId) {
+  const c = await db.one('SELECT c.*, k.source FROM crm_companies c JOIN crm_kinds k ON k.id = c.kind_id WHERE c.id = $1', [id]);
+  if (!c) throw new Error('Betrieb nicht gefunden.');
+  const country = c.source === 'entity' ? c.country : text(body.country, 2);
+  if (country && c.source !== 'entity' && !COUNTRY_CODES.has(country)) throw new Error('Bitte ein Land aus der Liste wählen.');
+  const next = {
+    street: text(body.street, 200), postal_code: text(body.postal_code, 20), postal_city: text(body.postal_city, 120),
+    address_source: text(body.address_source, 500), country: country || null,
+  };
+  const { missing, state } = postal.check(next);
+  if (state === 'missing') throw new Error('Bitte die Anschrift eintragen.');
+  if (missing.length) throw new Error(`Für die Anschrift fehlt: ${missing.join(', ')}.`);
+  if (!next.address_source) throw new Error('Bitte die Fundstelle angeben (z. B. Link zum Impressum oder „Telefonat 30.12.“).');
+  const fields = Object.keys(next).filter((f) => (c[f] || null) !== next[f]);
+  await db.query(
+    `UPDATE crm_companies SET street = $2, postal_code = $3, postal_city = $4, address_source = $5, country = $6,
+       address_checked_at = now(), address_checked_by = $7, updated_at = now() WHERE id = $1`,
+    [id, next.street, next.postal_code, next.postal_city, next.address_source, next.country, adminId]);
+  await logAction(adminId, 'crm_company', id, 'crm.address_check', { fields });
 }
 
 // --- Schritte, Vereinbarung, Abmeldung --------------------------------------------------------------------------------
@@ -527,6 +554,7 @@ async function removeContact(id, { keepBlocked = false } = {}, adminId) {
 }
 
 module.exports = {
+  saveAddress,
   LEGAL_BASIS, CONSENT, SALUTATIONS, CONTACT_FILTERS, EVENT_LABELS, emailHash, cleanEmail, fullName, todayBerlin, pastDate, contactInput, mayAdvertise,
   kinds, addKind, removeKind, companies, company, companyIdOf, listCompanies, pipeline, addCompany, updateCompany, history,
   addEvent, addAgreement, changeAgreement, suppress, isSuppressed, blockCompany, blockEntity, unblockEntity, optOut, undoOptOut,

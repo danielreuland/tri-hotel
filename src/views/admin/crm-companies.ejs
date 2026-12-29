@@ -6,29 +6,35 @@
     <button class="btn small secondary" type="button" data-dialog="d-kinds">Betriebsarten verwalten</button>
   </div>
 </div>
-<% var url = function (a, s) { var p = new URLSearchParams(); if (a) p.set('art', a); if (s) p.set('q', s); var x = p.toString(); return '/admin/crm/betriebe' + (x ? '?' + x : ''); }; %>
+<% var url = function (a, s, ad) { var p = new URLSearchParams(); if (a) p.set('art', a); if (s) p.set('q', s); if (ad) p.set('anschrift', ad); var x = p.toString(); return '/admin/crm/betriebe' + (x ? '?' + x : ''); }; %>
 <nav class="crm-chips" aria-label="Nach Betriebsart filtern">
-  <a href="<%= url(null, q) %>" class="<%= art ? '' : 'on' %>" <%- art ? '' : 'aria-current="true"' %>>Alle <%= total %></a>
-  <% kinds.forEach(function (k) { %><a href="<%= url(k.slug, q) %>" class="<%= art === k.slug ? 'on' : '' %>" <%- art === k.slug ? 'aria-current="true"' : '' %>><%= k.label %> <%= counts[k.id] || 0 %></a><% }) %>
+  <a href="<%= url(null, q, anschrift) %>" class="<%= art ? '' : 'on' %>" <%- art ? '' : 'aria-current="true"' %>>Alle <%= total %></a>
+  <% kinds.forEach(function (k) { %><a href="<%= url(k.slug, q, anschrift) %>" class="<%= art === k.slug ? 'on' : '' %>" <%- art === k.slug ? 'aria-current="true"' : '' %>><%= k.label %> <%= counts[k.id] || 0 %></a><% }) %>
+</nav>
+<nav class="crm-chips" aria-label="Nach Postanschrift filtern">
+  <a href="<%= url(art, q) %>" class="<%= anschrift ? '' : 'on' %>" <%- anschrift ? '' : 'aria-current="true"' %>>Anschrift: alle</a>
+  <% Object.keys(ADDRESS_STATES).forEach(function (s) { %><a href="<%= url(art, q, s) %>" class="<%= anschrift === s ? 'on' : '' %>" <%- anschrift === s ? 'aria-current="true"' : '' %>><%= ADDRESS_STATES[s] %> <%= addressCounts[s] %></a><% }) %>
 </nav>
 <form method="get" class="crm-bar">
+  <% if (anschrift) { %><input type="hidden" name="anschrift" value="<%= anschrift %>"><% } %>
   <% if (art) { %><input type="hidden" name="art" value="<%= art %>"><% } %>
   <input type="search" name="q" value="<%= q %>" placeholder="Name, Ort oder Person" aria-label="Betrieb suchen">
   <button class="btn small secondary" type="submit">Suchen</button>
-  <% if (q) { %><a href="<%= url(art, null) %>">Suche zurücksetzen</a><% } %>
+  <% if (q) { %><a href="<%= url(art, null, anschrift) %>">Suche zurücksetzen</a><% } %>
   <small class="muted"><%= rows.length === 1 ? '1 Betrieb' : rows.length + ' Betriebe' %></small>
 </form>
 <% if (!rows.length) { %>
   <div class="crm-empty"><p><strong><%= q ? 'Kein Treffer.' : 'Noch kein Betrieb dieser Art.' %></strong> <%= q ? 'Versuche eine andere Schreibweise oder „Alle“.' : 'Über „Betrieb anlegen“ trägst du den ersten ein.' %></p></div>
 <% } else { %>
   <table class="crm-table">
-    <thead><tr><th>Betrieb</th><th>Betriebsart</th><th>Kontakte</th><th>Pipeline-Status</th><th>Nächster Schritt</th></tr></thead>
+    <thead><tr><th>Betrieb</th><th>Betriebsart</th><th>Kontakte</th><th>Postanschrift</th><th>Pipeline-Status</th><th>Nächster Schritt</th></tr></thead>
     <tbody>
     <% rows.forEach(function (r) { %>
       <tr>
         <td><a href="/admin/crm/betriebe/<%= r.id %>?von=<%= encodeURIComponent(self) %>"><strong><%= r.name %></strong></a><br><small class="muted"><%= [r.city, countryName(r.country)].filter(Boolean).join(', ') %></small></td>
         <td data-l="Betriebsart: "><%= r.kind_label %></td>
         <td><% if (r.contacts.length) { %><%= r.contacts.length === 1 ? '1 Kontakt' : r.contacts.length + ' Kontakte' %><br><small class="muted"><%= r.contacts.slice(0, 3).map(function (x) { return x.name; }).join(', ') %><%= r.contacts.length > 3 ? ' …' : '' %></small><% } else { %><span class="muted">kein Kontakt</span><% } %></td>
+        <td data-l="Postanschrift: "><% if (r.address.state !== 'missing') { %><%= r.street || '' %><br><small class="muted"><%= [r.postal_code, r.postal_city].filter(Boolean).join(' ') %></small><br><% } %><small><%= r.address.label %><% if (r.address.hints.length) { %>, bitte ansehen<% } %></small></td>
         <td><% if (r.stage) { %><span class="badge accent"><%= r.stage.label %></span><% if (r.opted_out_at && r.stage.key !== 'abgemeldet') { %> <span class="badge bad">E-Mail gesperrt</span><% } %><% } else { %><span class="muted"><%= r.source ? 'nicht veröffentlicht' : 'ohne Pipeline' %></span><% } %></td>
         <td><%= r.step ? r.step.label : r.next_step || '' %></td>
       </tr>

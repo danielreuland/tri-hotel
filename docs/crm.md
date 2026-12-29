@@ -82,3 +82,12 @@ Jeder Schritt mit eigener Freigabe von Daniel:
 
 Für einen Verkauf außerdem offen: eigener Google-OAuth-Client (heute mit dem Hub geteilt), gemeinsamer Server mit triprep,
 fitnessracing-hotel.de in derselben Datenbank, Übergang von Kontakten und Einwilligungen (Kanzlei).
+
+### Postanschriften (29.12.2026)
+
+Anlass: Briefe an Hotels (B-50). Jeder Betrieb hat Straße, Postleitzahl, Ort der Anschrift, Fundstelle und Prüfdatum. Zustände: fehlt, unvollständig,
+ungeprüft, geprüft; Filter in der Liste „Betriebe“. Recherchierte Vorschläge für 51 veröffentlichte Hotels stehen in
+`db/seeds/postal-addresses-2026-12-29.tsv`, je mit Fundstelle (überwiegend Hotelwebsite, sonst Reiseportal). Einspielen nach Migration 153:
+
+1. Probelauf: `node scripts/import-postal-addresses.js db/seeds/postal-addresses-2026-12-29.tsv`
+2. Speichern: dasselbe mit `--apply`. Geprüfte Anschriften bleiben unberührt, die Vorschläge gelten als ungeprüft.

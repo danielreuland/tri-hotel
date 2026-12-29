@@ -6,7 +6,9 @@ const { requireAdmin } = require('../middleware/context');
 
 const router = express.Router();
 router.use(requireAdmin);
-const COUNTRY = new Map(require('../lib/countries'));
+const COUNTRIES = require('../lib/countries');
+const postal = require('../lib/postal-address');
+const COUNTRY = new Map(COUNTRIES);
 router.use((req, res, next) => {
   res.locals.countryName = (code) => COUNTRY.get(String(code || '').trim()) || code || null;
   next();
@@ -64,7 +66,8 @@ router.get('/betriebe', wrap(async (req, res) => {
   const kinds = await crm.kinds();
   const art = kinds.some((k) => k.slug === req.query.art) ? req.query.art : null;
   const q = str(req.query.q);
-  res.render('admin/crm-companies', { title: 'Betriebe', kinds, art, q, ...(await crm.listCompanies({ kind: art, q })), self: req.originalUrl, scripts: ['/static/js/crm.js'], ...messages(req) });
+  const anschrift = Object.hasOwn(postal.STATES, req.query.anschrift) ? req.query.anschrift : null;
+  res.render('admin/crm-companies', { title: 'Betriebe', kinds, art, q, anschrift, ADDRESS_STATES: postal.STATES, ...(await crm.listCompanies({ kind: art, q, address: anschrift })), self: req.originalUrl, scripts: ['/static/js/crm.js'], ...messages(req) });
 }));
 
 const listBack = () => '/admin/crm/betriebe';
@@ -99,12 +102,13 @@ router.get('/betriebe/:id', wrap(async (req, res, next) => {
   const def = pipelines.PIPELINES[c.source] || null;
   const coop = contacts.find(crm.mayAdvertise);
   res.render('admin/crm-company', {
-    title: c.name, c, kinds, contacts, history, def, coop, fullName: crm.fullName, CONSENT: crm.CONSENT, SALUTATIONS: crm.SALUTATIONS, today: crm.todayBerlin(),
+    title: c.name, c, kinds, countries: COUNTRIES, contacts, history, def, coop, fullName: crm.fullName, CONSENT: crm.CONSENT, SALUTATIONS: crm.SALUTATIONS, today: crm.todayBerlin(),
     go: stepAction(c, contacts), back: backLink(req.query.von, kinds, { href: '/admin/crm/betriebe', label: 'Betriebe' }), von: backPath(req.query.von) || '', scripts: ['/static/js/crm.js'], ...messages(req),
   });
 }));
 
 router.post('/betriebe/:id', action(toCompany, async (req, a) => { await crm.updateCompany(req.params.id, req.body, a); return { ok: 'Gespeichert' }; }));
+router.post('/betriebe/:id/anschrift', action(toCompany, async (req, a) => { await crm.saveAddress(req.params.id, req.body, a); return { ok: 'Anschrift gespeichert und als geprüft markiert' }; }));
 router.post('/betriebe/:id/eintrag', action(toCompany, async (req, a) => { await crm.addEvent(req.params.id, req.body, a); return { ok: 'Eingetragen' }; }));
 router.post('/betriebe/:id/vereinbarung', action(toCompany, async (req, a) => {
   if (req.body.action === 'add') {

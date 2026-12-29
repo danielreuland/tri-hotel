@@ -50,9 +50,76 @@ test('Import: Einwilligung bleibt Rechtsgrundlage, ohne Nachweis gilt sie als be
   assert.equal(mapContact({ ...base, role_label: 'Direktion' }).position, 'Direktion');
 });
 
+test('Postanschrift: fehlt, unvollständig, auffällig, geprüft', () => {
+  const { check } = require('../src/lib/postal-address');
+  const ok = { street: 'Dorfplatz 3', postal_code: '5330', postal_city: 'Fuschl am See', country: 'AT' };
+  assert.equal(check({ country: 'AT' }).state, 'missing');
+  assert.deepEqual(check(ok), { state: 'unchecked', label: 'ungeprüft', missing: [], hints: [] });
+  assert.equal(check({ ...ok, address_checked_at: new Date() }).state, 'checked');
+  assert.deepEqual(check({ ...ok, postal_code: null }).missing, ['Postleitzahl']);
+  assert.equal(check({ ...ok, postal_code: null, country: 'EG' }).state, 'unchecked', 'Land ohne Regel: PLZ darf fehlen');
+  assert.match(check({ ...ok, postal_code: '35508' }).hints[0], /passt nicht zum Land/);
+  assert.match(check({ ...ok, street: 'Avda del Mar 6', postal_city: 'Avda. del Mar 6' }).hints[0], /gleich/);
+  assert.match(check({ ...ok, street: 'Les Granges' }).hints[0], /Hausnummer/);
+  assert.deepEqual(check({ ...ok, street: 'Urb. Puerto Calero S/N' }).hints, []);
+  assert.deepEqual(check({ ...ok, street: 'Les Granges', address_checked_at: new Date() }).hints, [], 'geprüft: keine Hinweise mehr');
+});
+
 // ---------- Mit Datenbank (TEST_DATABASE_URL, alle Migrationen). Testdaten mit Präfix „crm-test-“, werden am Ende gelöscht. ----------
 const DB_URL = process.env.TEST_DATABASE_URL;
 
+test('Datenbank: Postanschrift kommt aus dem Objekt und bleibt nach der Prüfung unverändert', { skip: !DB_URL && 'TEST_DATABASE_URL nicht gesetzt' }, async () => {
+  process.env.DATABASE_URL = DB_URL;
+  const db = require('../src/db');
+  const clean = async () => {
+    await db.query(`DELETE FROM entities WHERE slug = 'crm-test-post'`);
+    await db.query(`DELETE FROM crm_companies WHERE name LIKE 'crm-test-post%'`);
+  };
+  const setAddress = (a) => db.query(`UPDATE entities SET attributes = attributes || jsonb_build_object('address', $1::jsonb) WHERE slug = 'crm-test-post'`, [JSON.stringify(a)]);
+  await clean();
+  try {
+    const e = await db.one(`INSERT INTO entities (entity_type, slug, name, city, country, attributes) VALUES ('hotel', 'crm-test-post', 'crm-test-post', 'Mallorca', 'ES',
+      '{"address": {"street": "Calle A 1", "postal_code": "07400", "city": "Alcúdia", "url": "https://example.com/"}}') RETURNING id`);
+    const id = await crm.companyIdOf(e.id);
+    let c = await crm.company(id);
+    assert.deepEqual([c.street, c.postal_code, c.postal_city, c.city, c.address.state], ['Calle A 1', '07400', 'Alcúdia', 'Mallorca', 'unchecked']);
+    await setAddress({ street: 'Calle B 2', postal_code: '07400', city: 'Alcúdia' });
+    assert.equal((await crm.company(id)).street, 'Calle B 2', 'ungeprüft: folgt dem Objekt');
+    await assert.rejects(crm.saveAddress(id, { street: 'Calle C 3', postal_city: 'Alcúdia', address_source: 'Impressum' }, null), /Postleitzahl/);
+    await assert.rejects(crm.saveAddress(id, { street: 'Calle C 3', postal_code: '07400', postal_city: 'Alcúdia' }, null), /Fundstelle/);
+    await crm.saveAddress(id, { street: 'Calle C 3', postal_code: '07400', postal_city: 'Alcúdia', address_source: 'Impressum', country: 'DE' }, null);
+    await setAddress({ street: 'Calle D 4', postal_code: '07400', city: 'Alcúdia' });
+    c = await crm.company(id);
+    assert.deepEqual([c.street, c.country.trim(), c.address.state], ['Calle C 3', 'ES', 'checked'], 'geprüft: kein Überschreiben, Land aus dem Objekt');
+    assert.equal((await db.one(`SELECT attributes->'address'->>'street' AS s FROM entities WHERE id = $1`, [e.id])).s, 'Calle D 4', 'CRM ändert das Objekt nicht');
+    const list = await crm.listCompanies({ q: 'crm-test-post', address: 'checked' });
+    assert.equal(list.rows.length, 1);
+    assert.equal(list.addressCounts.checked, 1);
+    // Vorschläge einspielen: nur ungeprüfte, Probelauf speichert nichts
+    const { parse, importAll } = require('../scripts/import-postal-addresses');
+    const rows = parse('kopf\ncrm-test-post\tCalle E 5\t07400\tAlcúdia\thttps://example.com/i');
+    const quiet = { log: () => {} };
+    assert.deepEqual(await importAll(rows, { ...quiet, apply: true }), { saved: 0, checked: 1, unknown: 0 });
+    await db.query('UPDATE crm_companies SET address_checked_at = NULL WHERE id = $1', [id]);
+    await importAll(rows, quiet);
+    assert.equal((await crm.company(id)).street, 'Calle C 3');
+    await importAll(rows, { ...quiet, apply: true });
+    c = await crm.company(id);
+    assert.deepEqual([c.street, c.address.state], ['Calle E 5', 'unchecked']);
+    // Von Hand angelegter Betrieb: Land gehört zur Anschrift
+    const kind = await db.one('SELECT id FROM crm_kinds WHERE source IS NULL LIMIT 1');
+    const own = await crm.addCompany({ name: 'crm-test-post-gruppe', kind_id: kind.id }, null);
+    const body = { street: 'Weg 1', postal_code: '1010', postal_city: 'Wien', address_source: 'Impressum' };
+    await assert.rejects(crm.saveAddress(own, body, null), /Land/);
+    await assert.rejects(crm.saveAddress(own, { ...body, country: 'XX' }, null), /Liste/);
+    await crm.saveAddress(own, { ...body, country: 'AT' }, null);
+    assert.equal((await crm.company(own)).address.state, 'checked');
+  } finally {
+    await clean();
+  }
+});
+
+// Zuletzt: Dieser Test schließt die Datenbankverbindung
 test('Datenbank: Kontakte, Einwilligung, Abmeldung, Pipeline, Auskunft, Löschen, Import', { skip: !DB_URL && 'TEST_DATABASE_URL nicht gesetzt' }, async () => {
   process.env.DATABASE_URL = DB_URL;
   const db = require('../src/db');
