@@ -97,8 +97,8 @@ Ergänze Vertrag, Fixture und Tests. Nicht deployen, bis ich „veröffentlichen
 
 *Als Hotel oder Camp-Anbieter will ich sofort sehen, was es gibt und was es kostet.*
 
-- Routen `GET /partner`, `/partner/hotels`, `/partner/camps`, `/partner/kooperation`. Alle zeigen dieselbe Seite. Die Unterseiten setzen die Auswahl, `/partner` startet mit „Ein Hotel“.
-- Die Auswahl „Wen vertreten Sie?“ besteht aus echten Links auf die Unterseiten. So funktioniert sie ohne JavaScript.
+- Routen `GET /partner`, `/partner/hotels`, `/partner/camps`, `/partner/kooperation`. Alle zeigen dieselbe Seite. Die Unterseiten setzen die Auswahl, `/partner` startet mit „Hotel“.
+- Die Auswahl „Was bieten Sie an?“ besteht aus echten Links auf die Unterseiten. So funktioniert sie ohne JavaScript.
 - Eigener Kopf: Wortmarke, „Für Partner“ und „Zurück zu tri-hotel.de“, ohne Portalmenü.
 - Preise liegen an einer Stelle (Konfiguration oder Tabelle), nicht verstreut in Vorlagen.
 - Eigener Title, Description und Canonical je Unterseite. `/partner` und `/partner/hotels` zeigen denselben Inhalt, deshalb zeigt der Canonical von `/partner` auf `/partner/hotels`.
@@ -177,10 +177,10 @@ tri-hotel.de vergleicht Hotels und Camps für Triathlon-Trainingslager. Zeigen S
 
 *(daneben Beispielprofil, gekennzeichnet mit „Beispiel mit erfundenem Hotel“)*
 
-### Wen vertreten Sie?
+### Was bieten Sie an?
 
-- **Ein Hotel:** Profil, Analyse und Gruppenanfragen
-- **Einen Camp-Anbieter:** Camp-Termine und Vermittlung
+- **Hotel:** Profil, Analyse und Gruppenanfragen
+- **Trainingscamps:** Camp-Termine und Vermittlung
 - **Etwas anderes:** Marke, Dienstleister, Region oder Medium
 
 ### Angebote für Hotels
@@ -189,17 +189,20 @@ Vom kostenlosen Profil bis zur Reportage vor Ort.
 
 **Basisprofil, 0 €**
 - Bewertung nach denselben Kriterien wie alle Hotels
-- 3 bis 5 Bilder, Lage und Sportangebot
+- 4 Bilder, Lage und Sportangebot
 - Link zu Ihrer Website
 - Angaben prüfen und korrigieren lassen
+- Login zur Verwaltung Ihres Profils (in Vorbereitung)
 
 Knopf: Profil prüfen lassen
 
 **Premium-Profil, 290 € pro Jahr**
+- Hervorgehobener Eintrag in der Hotelliste, als Anzeige gekennzeichnet, Platz unverändert
 - Bis zu 20 Bilder und Ihr Hotelvideo
 - Angebotsbox für Trainingswochen und Gruppen
 - Direktlink zu Ihrer Buchungsseite
 - Klick- und Anfragebericht jedes Quartal
+- Login zur Verwaltung Ihres Profils (in Vorbereitung)
 
 Als „Premium, bezahltes Profil“ gekennzeichnet. Knopf: Premium anfragen
 
@@ -227,6 +230,7 @@ Ihr Camp steht dort, wo Sportler Hotel und Termin gemeinsam suchen. Der Einstieg
 - Kurzporträt mit Leistungen und Zielgruppe
 - Verknüpfung mit den Hotels, in denen Sie Camps anbieten
 - Link zu Ihrer Website
+- Login zur Verwaltung Ihres Profils (in Vorbereitung)
 
 Knopf: Profil anlegen lassen
 
@@ -262,7 +266,7 @@ Knopf: Idee schicken
 
 Partner zahlen für Darstellung, Sichtbarkeit und Zusatzleistungen. Punkte und Rang entstehen für alle nach denselben veröffentlichten Kriterien.
 
-Bezahlte Flächen heißen „Anzeige“ und stehen getrennt vom Ranking. Bewertungen von Gästen löschen wir nicht gegen Bezahlung.
+Bezahlte Flächen und hervorgehobene Einträge sind als „Anzeige“ gekennzeichnet. Den Platz im Ranking ändern sie nicht. Bewertungen von Gästen löschen wir nicht gegen Bezahlung.
 
 Link: So entsteht der TriScore
 
@@ -281,7 +285,7 @@ Daniel Reuland antwortet Ihnen persönlich innerhalb von zwei Werktagen. Oder di
 - **Häkchen:** Ich handle als Unternehmer für den genannten Betrieb.
 - **Hinweis:** Wir verwenden Ihre Angaben, um Ihre Anfrage zu beantworten. Mehr dazu in der [Datenschutzerklärung].
 - **Knopf:** Anfrage senden
-- **Danach:** Danke für Ihre Anfrage. Sie erhalten innerhalb von zwei Werktagen eine persönliche Antwort mit unseren aktuellen Zahlen.
+- **Danach:** Danke für Ihre Anfrage. Sie erhalten innerhalb von zwei Werktagen eine persönliche Antwort.
 
 **Fußzeile:** Alle Angebote richten sich ausschließlich an Unternehmer (§ 14 BGB). {Steuerhinweis} Kein Angebot beeinflusst Score, Ranking oder Bewertungen.
 
@@ -295,7 +299,7 @@ Daniel Reuland antwortet Ihnen persönlich innerhalb von zwei Werktagen. Oder di
 
 Guten Tag {Name},
 
-vielen Dank für Ihre Anfrage für {Unternehmen}. Ich melde mich innerhalb von zwei Werktagen persönlich bei Ihnen, mit unseren aktuellen Besucherzahlen und einem Vorschlag, der zu Ihnen passt.
+vielen Dank für Ihre Anfrage für {Unternehmen}. Ich melde mich innerhalb von zwei Werktagen persönlich bei Ihnen, mit einem Vorschlag, der zu Ihnen passt.
 
 {Falls gewählt: Ihr Interesse: Angebot}
 

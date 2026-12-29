@@ -85,7 +85,7 @@ app.locals.monthRanges = require('./lib/seo').monthRanges;
 app.locals.imgAttrs = require('./services/media').imgAttrs;
 // Rechtstexte: Löschfristen direkt aus der Konfiguration, Stand der Texte
 app.locals.retention = require('./services/retention').RETENTION;
-app.locals.legalDate = '28. Dezember 2026';
+app.locals.legalDate = '29. Dezember 2026';
 // Kontaktverwaltung läuft übergangsweise auch im Hub: Der Hinweis in der Datenschutzerklärung verschwindet, sobald keine Ereignisse mehr dorthin gehen
 app.locals.crmHub = Boolean(config.hubEvents.url);
 app.locals.googleMapsEnabled = Boolean(config.googleMapsEmbedKey);

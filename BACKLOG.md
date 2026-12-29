@@ -15,6 +15,8 @@ Status: ✅ live/erledigt · 🧪 Test läuft · 🔧 offen bzw. teilweise · �
 |---|---|---|
 | [B-96 Partnerbereich „Für Partner“, Stufe 1](#b-96-partnerbereich-für-partner-stufe-1-p1) | ✅ live (noindex bis zur Textfreigabe) | 28.12. |
 | [B-98 Premium-Darstellung für Partnerhotels](#b-98-premium-darstellung-für-partnerhotels) | 💡 nicht begonnen | 28.12. |
+| [B-100 Login für Partner](#b-100-login-für-partner) | 💡 nicht begonnen | 29.12. |
+| [B-101 Nachweis der Camp-Vermittlung](#b-101-nachweis-der-camp-vermittlung-8-) | 💡 zu entscheiden | 29.12. |
 | [B-99 Produkte und Abrechnung im CRM](#b-99-produkte-und-abrechnung-im-crm) | 💡 nicht begonnen | 28.12. |
 | [B-97 Gruppenanfragen an Hotels als bezahltes Angebot](#b-97-gruppenanfragen-an-hotels-als-bezahltes-angebot) | 💡 nicht begonnen | 28.12. |
 | [B-95 KI-Suche per Text](#b-95-ki-suche-per-text) | ⏸ live, Schalter aus | 23.12. |
@@ -115,6 +117,9 @@ Weitere Nummern im Text: B-92 [Booking.com](#b-92-bookingcom-über-cj), B-88 [Fa
 **Nach der Textfreigabe:** `released` in `src/views/sites/tri-hotel/partner.json` auf `true` (hebt noindex auf, Sitemap), in Plausible die Ziele `Partner-Angebot` und `Partner-Anfrage` mit den Eigenschaften `angebot`, `gruppe`, `quelle` anlegen.
 
 **Noch offen:** Freigabe der Texte, Prüfung des Datenschutztexts und der Löschfrist.
+**Fragen an den Anwalt** (alle Themen, auch B-50, B-55): https://claude.ai/artifact/9AZiJAC5UHMZ2UqX7aWVD4
+**Textrunde Daniel, 29.12.:** „vertreten“ überall ersetzt („Was bieten Sie an?“, „Ihr Bereich“), Basisprofil 4 Bilder, Login in Basis-, Premium- und Anbieterprofil
+(„in Vorbereitung“, B-100), Premium mit hervorgehobenem Eintrag (B-98), keine Besucherzahlen in der Eingangsmail.
 **Blockiert erstes Angebot an einen Partner:** Partner-AGB, Gewerbeanmeldung abgeschlossen.
 **Nicht Teil davon:** Login, Online-Zahlung, Hybrid-Portal, Kooperationsangebote mit Preisen.
 
@@ -145,7 +150,20 @@ nichts. Auf der Partnerseite (B-96) steht es bis dahin als „in Vorbereitung“
 *Stand: 28.12.2026, noch nicht begonnen*
 
 Die Partnerseite (B-96) bietet Premium-Profil und Partnerpaket an. **Vor dem ersten Verkauf nötig:** Hotelvideo, Angebotsbox, Klick- und Anfragebericht je
-Quartal, Kennzeichnung „Premium, bezahltes Profil“. Score, Reihenfolge und Faktenprüfung bleiben unberührt.
+Quartal, Kennzeichnung „Premium, bezahltes Profil“, **hervorgehobener Eintrag** in der Hotelliste (als Anzeige gekennzeichnet, Platz unverändert; vorher Mockup),
+mehr Bilder (heute höchstens 8 je Objekt, `media.MAX_PER_ENTITY`; angeboten sind 4 im Basisprofil und 20 im Premium-Profil). Score, Reihenfolge und Faktenprüfung bleiben unberührt.
+
+### B-100 Login für Partner
+*Stand: 29.12.2026, noch nicht begonnen (Wunsch Daniel)*
+
+Hotels und Camp-Anbieter verwalten ihr eigenes Profil selbst. Auf der Partnerseite steht es bis dahin als „in Vorbereitung“ (Basisprofil, Premium-Profil, Anbieterprofil).
+Vorher klären: Welche Angaben ändern Partner direkt, welche nur nach Freigabe? Faktenwerte gehen nie ohne Prüfung live. Rechtliches: Anwalts-Dokument, Abschnitt 3.
+
+### B-101 Nachweis der Camp-Vermittlung (8 %)
+*Stand: 29.12.2026, zu entscheiden (Daniel)*
+
+Ein Buchungscode allein hängt daran, dass Teilnehmer ihn nennen und Anbieter ihn melden. Vorhanden sind schon bestätigte Camp-Anfragen mit Vergütungsmodell
+„Provision je Buchung“ (`services/leads.js`). Vorschlag: Anfrage über tri-hotel.de als Hauptnachweis, Code mit kleinem Vorteil als Ergänzung, Meldung der Buchungen im Vertrag.
 
 ### B-99 Produkte und Abrechnung im CRM
 *Stand: 28.12.2026, noch nicht begonnen*

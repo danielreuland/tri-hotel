@@ -66,7 +66,7 @@ function validate(body, content) {
   if (!form.company) errors.company = 'Bitte geben Sie Unternehmen und Ort an.';
   else if (form.company.length > LIMITS.company) errors.company = tooLong('company');
   else if (URL_RE.test(form.company)) errors.company = 'Bitte ohne Internetadresse.';
-  if (!groupByKey(content, form.group)) errors.group = 'Bitte wählen Sie aus, wen Sie vertreten.';
+  if (!groupByKey(content, form.group)) errors.group = 'Bitte wählen Sie Ihren Bereich aus.';
   if (form.message.length > LIMITS.message) errors.message = tooLong('message');
   if (!form.confirm) errors.confirm = 'Bitte bestätigen Sie, dass Sie als Unternehmer handeln.';
   return { form, errors };

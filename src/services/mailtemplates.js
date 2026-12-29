@@ -179,7 +179,7 @@ Neue Einwilligungen: **{{einwilligungen}}**
     subject: 'Ihre Anfrage bei {{site}}',
     body: `Guten Tag {{name}},
 
-vielen Dank für Ihre Anfrage für {{unternehmen}}. Ich melde mich innerhalb von zwei Werktagen persönlich bei Ihnen, mit unseren aktuellen Besucherzahlen und einem Vorschlag, der zu Ihnen passt.
+vielen Dank für Ihre Anfrage für {{unternehmen}}. Ich melde mich innerhalb von zwei Werktagen persönlich bei Ihnen, mit einem Vorschlag, der zu Ihnen passt.
 
 Ihr Interesse: {{angebot}}
 

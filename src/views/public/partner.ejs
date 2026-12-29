@@ -21,7 +21,7 @@
 
   <section class="partner-band" aria-labelledby="h-wer">
     <div class="wrap">
-      <h2 id="h-wer">Wen vertreten Sie?</h2>
+      <h2 id="h-wer">Was bieten Sie an?</h2>
       <nav class="partner-groups" aria-labelledby="h-wer">
         <% c.groups.forEach(function (g) { %>
           <a href="<%= href(g, { hash: '#angebote' }) %>"<%- g.key === group.key ? ' aria-current="page"' : '' %>><strong><%= g.name %></strong><span><%= g.hint %></span></a>
@@ -96,7 +96,7 @@
       <div>
         <% if (sent) { %>
           <div class="card" role="status" data-goal="Partner-Anfrage" data-goal-prop-gruppe="<%= group.key %>" data-goal-prop-quelle="<%= source %>">
-            <p style="margin:0"><strong>Danke für Ihre Anfrage.</strong> Sie erhalten innerhalb von zwei Werktagen eine persönliche Antwort mit unseren aktuellen Zahlen.</p>
+            <p style="margin:0"><strong>Danke für Ihre Anfrage.</strong> Sie erhalten innerhalb von zwei Werktagen eine persönliche Antwort.</p>
           </div>
         <% } else { %>
           <% if (hasErrors) { %><div class="errors" tabindex="-1" data-focus role="alert"><%= errors.form || 'Ihre Anfrage wurde noch nicht gesendet. Bitte prüfen Sie die markierten Felder.' %></div><% } %>
@@ -115,7 +115,7 @@
             <div class="form-row">
               <div><label for="p-company">Unternehmen und Ort *</label><input id="p-company" name="company" type="text" autocomplete="organization" required maxlength="<%= LIMITS.company %>" value="<%= form.company || '' %>"<%- err('company') %>>
                 <% if (errors.company) { %><p class="field-error" id="e-company"><%= errors.company %></p><% } %></div>
-              <div><label for="p-group">Ich vertrete *</label><select id="p-group" name="group" required<%- err('group') %>>
+              <div><label for="p-group">Ihr Bereich *</label><select id="p-group" name="group" required<%- err('group') %>>
                   <% c.groups.forEach(function (g) { %><option value="<%= g.key %>"<%= (form.group || group.key) === g.key ? ' selected' : '' %>><%= g.option %></option><% }) %></select>
                 <% if (errors.group) { %><p class="field-error" id="e-group"><%= errors.group %></p><% } %></div>
             </div>

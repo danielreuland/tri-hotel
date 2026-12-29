@@ -13,7 +13,7 @@
   },
   "groups": [
     {
-      "key": "hotel", "slug": "hotels", "name": "Ein Hotel", "hint": "Profil, Analyse und Gruppenanfragen", "option": "Hotel", "footer": "Hotels",
+      "key": "hotel", "slug": "hotels", "name": "Hotel", "hint": "Profil, Analyse und Gruppenanfragen", "option": "Hotel", "footer": "Hotels",
       "title": "Für Partner: Angebote für Hotels und Camp-Anbieter | tri-hotel.de",
       "description": "Zeigen Sie Ihr Hotel oder Camp Triathleten, die ihr Trainingslager planen. Kostenloses Profil, Partnerpaket und Vermittlung mit offenen Preisen.",
       "heading": "Angebote für Hotels",
@@ -21,11 +21,11 @@
       "offers": [
         {
           "key": "basisprofil", "name": "Basisprofil", "price": "0 €", "button": "Profil prüfen lassen",
-          "items": ["Bewertung nach denselben Kriterien wie alle Hotels", "3 bis 5 Bilder, Lage und Sportangebot", "Link zu Ihrer Website", "Angaben prüfen und korrigieren lassen"]
+          "items": ["Bewertung nach denselben Kriterien wie alle Hotels", "4 Bilder, Lage und Sportangebot", "Link zu Ihrer Website", "Angaben prüfen und korrigieren lassen", "Login zur Verwaltung Ihres Profils (in Vorbereitung)"]
         },
         {
           "key": "premium", "name": "Premium-Profil", "price": "290 €", "unit": "pro Jahr", "button": "Premium anfragen",
-          "items": ["Bis zu 20 Bilder und Ihr Hotelvideo", "Angebotsbox für Trainingswochen und Gruppen", "Direktlink zu Ihrer Buchungsseite", "Klick- und Anfragebericht jedes Quartal"],
+          "items": ["Hervorgehobener Eintrag in der Hotelliste, als Anzeige gekennzeichnet, Platz unverändert", "Bis zu 20 Bilder und Ihr Hotelvideo", "Angebotsbox für Trainingswochen und Gruppen", "Direktlink zu Ihrer Buchungsseite", "Klick- und Anfragebericht jedes Quartal", "Login zur Verwaltung Ihres Profils (in Vorbereitung)"],
           "note": "Als „Premium, bezahltes Profil“ gekennzeichnet."
         },
         {
@@ -44,7 +44,7 @@
       ]
     },
     {
-      "key": "camp", "slug": "camps", "name": "Einen Camp-Anbieter", "hint": "Camp-Termine und Vermittlung", "option": "Camp-Anbieter", "footer": "Camp-Anbieter",
+      "key": "camp", "slug": "camps", "name": "Trainingscamps", "hint": "Camp-Termine und Vermittlung", "option": "Camp-Anbieter", "footer": "Camp-Anbieter",
       "title": "Angebote für Camp-Anbieter | tri-hotel.de",
       "description": "Ihr Camp steht dort, wo Sportler Hotel und Termin gemeinsam suchen. Der Einstieg kostet nichts.",
       "heading": "Angebote für Camp-Anbieter",
@@ -52,7 +52,7 @@
       "offers": [
         {
           "key": "anbieterprofil", "name": "Anbieterprofil", "price": "0 €", "button": "Profil anlegen lassen",
-          "items": ["Kurzporträt mit Leistungen und Zielgruppe", "Verknüpfung mit den Hotels, in denen Sie Camps anbieten", "Link zu Ihrer Website"]
+          "items": ["Kurzporträt mit Leistungen und Zielgruppe", "Verknüpfung mit den Hotels, in denen Sie Camps anbieten", "Link zu Ihrer Website", "Login zur Verwaltung Ihres Profils (in Vorbereitung)"]
         },
         {
           "key": "camp-termine", "name": "Camp-Termine", "price": "0 €", "unit": "zum Start", "button": "Termine melden",
@@ -69,7 +69,7 @@
     {
       "key": "kooperation", "slug": "kooperation", "name": "Etwas anderes", "hint": "Marke, Dienstleister, Region oder Medium", "option": "etwas anderes", "footer": "Kooperationen",
       "title": "Kooperationen | tri-hotel.de",
-      "description": "Sie bieten etwas an, das Sportler auf einer Trainingsreise brauchen? Schreiben Sie uns, was Sie sich vorstellen, dann entwickeln wir es mit den ersten Partnern.",
+      "description": "Sie möchten eine Zusammenarbeit? Schreiben Sie uns Ihre Ideen, und wir setzen sie gemeinsam um.",
       "heading": "Kooperationen",
       "text": "Sie bieten etwas an, das Sportler auf einer Trainingsreise brauchen? Feste Angebote gibt es dafür noch nicht. Schreiben Sie uns, was Sie sich vorstellen, dann entwickeln wir es mit den ersten Partnern.",
       "offers": [],
@@ -86,7 +86,7 @@
     "heading": "Den Score kann niemand kaufen",
     "paragraphs": [
       "Partner zahlen für Darstellung, Sichtbarkeit und Zusatzleistungen. Punkte und Rang entstehen für alle nach denselben veröffentlichten Kriterien.",
-      "Bezahlte Flächen heißen „Anzeige“ und stehen getrennt vom Ranking. Bewertungen von Gästen löschen wir nicht gegen Bezahlung."
+      "Bezahlte Flächen und hervorgehobene Einträge sind als „Anzeige“ gekennzeichnet. Den Platz im Ranking ändern sie nicht. Bewertungen von Gästen löschen wir nicht gegen Bezahlung."
     ]
   },
   "faq": [
