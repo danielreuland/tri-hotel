@@ -967,7 +967,7 @@ Live seit 13.11. (Migration 115, Commit e074e83), im Quelltext abgenommen: Title
   30.11.: Daniel sieht Rückgang von Platz ~15 auf unter 30; technisch geprüft (200, Titel, Canonical, Sitemap, Partnerlinks `sponsored`) –
   ohne Befund. Entscheidung: bis **12.12.** abwarten, dann Search Console „Vergleichen“ (14 Tage vor/nach 28.11.) je Suchanfrage und Seite
   auswerten; nur Titel einzelner schlechterer Seiten zurücksetzen.
-- **Mallorca-Seite (30.12.2026, Migration 154, noch nicht live):** Search Console 30.11.–27.12. gegen 18.10.–29.11.: `/region/mallorca`
+- **Mallorca-Seite (live seit 30.12.2026, Migration 154):** Search Console 30.11.–27.12. gegen 18.10.–29.11.: `/region/mallorca`
   Platz 17 → 48, „triathlon … hotel … mallorca“ etwa 15 → 43. Fuerteventura und Tirol mit demselben Titelmuster blieben stabil; Google-Core-Updates
   10.–24.11. und 2.–18.12. überlagern den Vergleich, die Ursache ist nicht belegt. Entscheidung Daniel 30.12.: Title wieder
   „Triathlon Hotel Mallorca: Trainingshotels im Vergleich“ (wie 13.–21.11.), eigene Meta-Beschreibung mit „Triathlon-Hotels“, Themenseite
