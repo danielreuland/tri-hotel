@@ -974,6 +974,18 @@ Live seit 13.11. (Migration 115, Commit e074e83), im Quelltext abgenommen: Title
   `hotels-mit-25-m-becken` auf noindex (`area_topics.noindex`), weil sie dieselben 21 Hotels zeigt wie die Regionsseite. Sie bleibt verlinkt und
   zählt weiter für `/ratgeber` (sonst gäbe es dort nur noch 1 Eintrag → 404). Wirkung Ende Januar prüfen. noindex aufheben, sobald die Seite eine
   echte Auswahl zeigt.
+  - **Auswertung der Exporte (30.12.2026; 18.10.–29.11. gegen 30.11.–27.12., vorher = 3-Monats-Export minus 28-Tage-Export):**
+    - Website gesamt: Klicks je Tag 0,9 → 0,9, Impressionen je Tag 47 → 74, Ø Platz 27 → 29. Stärkste Phase 13.–28.11. mit 1,4 Klicks je Tag.
+    - `/region/mallorca` Platz 16,6 → 48,0 (87 / 113 Impressionen), in beiden Zeiträumen 0 Klicks. „triathlon hotels mallorca“ 14,0 → 43,6,
+      „triathlon hotel mallorca“ 16,8 → 41,3, „mallorca triathlon hotel“ 11,2 → 47,4.
+    - Titelmuster vom 28.11. allein erklärt das wohl nicht: Fuerteventura 12,2 → 9,5, Lanzarote 21,7 → 13,4, Tirol 10,9 → 12,0. Costa Blanca
+      mit unverändertem Titel fiel auch (8,9 → 13,1, Klicks 9 → 4).
+    - Plausibelste Erklärung, nicht bewiesen: `hotels-mit-25-m-becken` erschien erst im zweiten Zeitraum in der Suche (Platz 23,7, 23 Impressionen)
+      und konkurriert mit der Regionsseite.
+    - Hotelseiten gemischt (15 mit je ≥ 8 Impressionen: 6 schlechter, 5 besser, 4 gleich). Playitas Hotel 8,8 → 26,2 nach eigenem Titel vom 28.11.;
+      vorerst nichts ändern, beobachten.
+    - [ ] **Ende Januar 2027:** neuer Export „Letzte 28 Tage“. Mallorca wieder besser als Platz 20 → Änderung hat wahrscheinlich geholfen; sonst am Inhalt
+      der Seite arbeiten, nicht noch einmal am Titel. Bis dahin Title und Beschreibung nicht ändern.
 - **B-32 Rest (live seit 09.12.2026, Commits 855526d, a838d93):** Die Prompt-Datei `docs/prompts/b-32-becken-seite-ratgeber.md` gab es im Repo nicht;
   Umsetzung nach Backlog und Code. **Entscheidung Daniel 09.12.:** Für die Schwelle „ab 2“ zählen aktive Ratgeber (`guides`) und
   indexierbare Themenseiten (`area_topics` mit ≥ `min_count` Treffern) zusammen – derzeit Ferienwohnung + Becken Mallorca.
