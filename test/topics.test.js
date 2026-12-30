@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const topics = require('../src/services/topics');
+const areaTopics = require('../src/services/area-topics');
 
 const tri = { id: 'r1', score_name: 'TriScore', entity_label_pl: 'Hotels', is_default: true };
 const gym = { id: 'r2', score_name: 'HybridScore', entity_label_pl: 'Gyms', is_default: false };
@@ -47,4 +48,15 @@ test('Ratgeber und Themen: zweites Ranking ohne Themen – nichts Triathlon-spez
 test('Ratgeber und Themen: ohne Site oder Ranking leere Liste (kein Datenbankzugriff)', async () => {
   assert.deepEqual(await topics.forSite(null, tri), []);
   assert.deepEqual(await topics.forSite({ id: 's1' }, null), []);
+});
+
+test('Themenseite: indexierbar nur mit genug Treffern und ohne noindex', () => {
+  assert.equal(areaTopics.indexable({ min_count: 5, noindex: false }, 5), true);
+  assert.equal(areaTopics.indexable({ min_count: 5, noindex: false }, 4), false);
+  assert.equal(areaTopics.indexable({ min_count: 5, noindex: true }, 21), false);
+});
+
+test('Themenseite auf noindex zählt weiter für /ratgeber', () => {
+  const list = topics.build([guide], [{ ...topic, topic: { ...topic.topic, noindex: true } }], tri);
+  assert.equal(topics.visible(list), true);
 });

@@ -967,11 +967,18 @@ Live seit 13.11. (Migration 115, Commit e074e83), im Quelltext abgenommen: Title
   30.11.: Daniel sieht Rückgang von Platz ~15 auf unter 30; technisch geprüft (200, Titel, Canonical, Sitemap, Partnerlinks `sponsored`) –
   ohne Befund. Entscheidung: bis **12.12.** abwarten, dann Search Console „Vergleichen“ (14 Tage vor/nach 28.11.) je Suchanfrage und Seite
   auswerten; nur Titel einzelner schlechterer Seiten zurücksetzen.
+- **Mallorca-Seite (30.12.2026, Migration 154, noch nicht live):** Search Console 30.11.–27.12. gegen 18.10.–29.11.: `/region/mallorca`
+  Platz 17 → 48, „triathlon … hotel … mallorca“ etwa 15 → 43. Fuerteventura und Tirol mit demselben Titelmuster blieben stabil; Google-Core-Updates
+  10.–24.11. und 2.–18.12. überlagern den Vergleich, die Ursache ist nicht belegt. Entscheidung Daniel 30.12.: Title wieder
+  „Triathlon Hotel Mallorca: Trainingshotels im Vergleich“ (wie 13.–21.11.), eigene Meta-Beschreibung mit „Triathlon-Hotels“, Themenseite
+  `hotels-mit-25-m-becken` auf noindex (`area_topics.noindex`), weil sie dieselben 21 Hotels zeigt wie die Regionsseite. Sie bleibt verlinkt und
+  zählt weiter für `/ratgeber` (sonst gäbe es dort nur noch 1 Eintrag → 404). Wirkung Ende Januar prüfen. noindex aufheben, sobald die Seite eine
+  echte Auswahl zeigt.
 - **B-32 Rest (live seit 09.12.2026, Commits 855526d, a838d93):** Die Prompt-Datei `docs/prompts/b-32-becken-seite-ratgeber.md` gab es im Repo nicht;
   Umsetzung nach Backlog und Code. **Entscheidung Daniel 09.12.:** Für die Schwelle „ab 2“ zählen aktive Ratgeber (`guides`) und
   indexierbare Themenseiten (`area_topics` mit ≥ `min_count` Treffern) zusammen – derzeit Ferienwohnung + Becken Mallorca.
   - Liste `services/topics.js` (10 min zwischengespeichert, Admin-Ratgeber leert den Speicher); Themenzählung gemeinsam mit der
-    Sitemap über `areaTopics.indexableForSite`.
+    Sitemap über `areaTopics.listedForSite` (Sitemap zusätzlich nur `indexable`, seit Migration 154).
   - `/ratgeber` (View `public/guides-overview.ejs`, ItemList + Breadcrumb, Sitemap), Link „Ratgeber“ in der Fußzeile nur ab 2 Einträgen; aus dem Menü oben am 09.12. wieder entfernt (Daniel).
   - Startseite: Bereich `topics` „Beliebte Themen“ (bis 6 Karten), im Admin unter „Startseite“ verschieb- und ausblendbar.
   - `/trainingsregionen`: Abschnitt „Häufige Fragen“ mit „Wo ist es im Januar–März warm?“ (`regionGuide.warmestFaq`, die 5 wärmsten

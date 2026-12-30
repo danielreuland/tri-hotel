@@ -89,7 +89,8 @@ router.get('/sitemap.xml', wrap(async (req, res) => {
     const areaMod = (type, a) => seo.latest([a.lastmod, ranking.updated_at, textMods.get(`${type}:${a.slug}`)]);
     for (const r of ov.regions.filter((x) => x.indexable)) urls.push({ loc: `${base}${bp}/region/${r.slug}`, lastmod: areaMod('region', r), priority: '0.9' });
     // Themenseiten der Regionen (nur mit genug Treffern, sonst noindex)
-    for (const { region: r, topic: t } of await areaTopics.indexableForSite(ranking, site.id)) {
+    for (const { region: r, topic: t, count } of await areaTopics.listedForSite(ranking, site.id)) {
+      if (!areaTopics.indexable(t, count)) continue;
       urls.push({ loc: `${base}/region/${r.slug}/${t.slug}`, lastmod: r.lastmod, priority: '0.7' });
     }
     for (const c of ov.countries.filter((x) => x.indexable)) urls.push({ loc: `${base}${bp}/land/${c.slug}`, lastmod: areaMod('land', c), priority: '0.7' });

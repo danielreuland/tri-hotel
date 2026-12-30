@@ -1,6 +1,6 @@
 // Ratgeber und Themenseiten einer Site als gemeinsame Liste (B-32): Übersicht /ratgeber, Link in Menü und Fußzeile,
-// Startseiten-Bereich „Beliebte Themen“. Gezählt werden aktive Ratgeber (guides) und indexierbare Themenseiten
-// (area_topics mit genug Treffern). Sichtbar erst ab MIN_FOR_OVERVIEW Einträgen (Entscheidung Daniel 09.12.2026).
+// Startseiten-Bereich „Beliebte Themen“. Gezählt werden aktive Ratgeber (guides) und Themenseiten mit genug
+// Treffern (area_topics), auch wenn sie auf noindex stehen. Sichtbar erst ab MIN_FOR_OVERVIEW Einträgen (Entscheidung Daniel 09.12.2026).
 // Neutral: Reihenfolge fest (Ratgeber, dann Themen in Regions-/Themenreihenfolge), Partnerstatus fließt nicht ein.
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +13,7 @@ const GUIDE_VIEWS = path.join(__dirname, '..', 'views', 'public', 'guides');
 
 const guideLabel = (g) => ((g.settings || {}).box || {}).guide_label || g.h1;
 
-// Rein und testbar: Ratgeber-Zeilen und indexierbare Themen ([{ region, topic, count }]) → Einträge der Liste
+// Rein und testbar: Ratgeber-Zeilen und Themen ([{ region, topic, count }]) → Einträge der Liste
 function build(guideRows, topicRows, ranking) {
   const out = (guideRows || []).map((g) => ({
     kind: 'guide', href: `/ratgeber/${g.slug}`, label: guideLabel(g), title: g.h1, description: g.description || '',
@@ -34,7 +34,7 @@ const visible = (list) => Array.isArray(list) && list.length >= MIN_FOR_OVERVIEW
 async function load(site, ranking) {
   if (!site || !ranking) return [];
   const rows = (await guides.activeForSite(site.id)).filter((g) => fs.existsSync(path.join(GUIDE_VIEWS, `${g.view}.ejs`)));
-  return build(rows, await areaTopics.indexableForSite(ranking, site.id), ranking);
+  return build(rows, await areaTopics.listedForSite(ranking, site.id), ranking);
 }
 
 // Kurz zwischengespeichert je Site und Ranking (Menü und Fußzeile fragen auf jeder Seite); nach Admin-Änderungen leeren

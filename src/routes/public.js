@@ -854,7 +854,7 @@ async function renderAreaTopic(req, res, ranking, area, topicSlug) {
   const crumbs = [{ name: ranking.name, url: `${siteUrl}${seo.listPath(ranking)}` }, { name: area.name, url: `${siteUrl}${areaPath}` }, { name: fill(topic.h1), url: `${siteUrl}${path}` }];
   res.render('public/area-topic', {
     title: fill(topic.title), description: fill(topic.description), canonical: `${siteUrl}${path}`,
-    noindex: list.length < topic.min_count,
+    noindex: !areaTopics.indexable(topic, list.length),
     jsonLd: [seo.breadcrumbLd(crumbs), ...(list.length ? [seo.itemListLd(fill(topic.h1), list.map((e) => ({ name: e.name, url: `${siteUrl}${entityPath(ranking, e)}` })))] : [])],
     heading: fill(topic.h1), intro: fill(topic.intro), list, ranking, area, areaPath, entityPath: (e) => entityPath(ranking, e),
   });

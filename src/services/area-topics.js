@@ -1,6 +1,7 @@
 // Themenseiten einer Region (Tabelle area_topics, per Migration gepflegt), z. B. „Hotels mit 25-m-Becken auf Mallorca“.
 // Auswahl über ein Kriterium des Rankings und dessen Ausprägungen (keine Annahmen über das Ranking im Code).
-// Reihenfolge bleibt der Score (Neutralität); unter min_count Einträgen ist die Seite noindex und fehlt in der Sitemap.
+// Reihenfolge bleibt der Score (Neutralität); unter min_count Einträgen oder mit area_topics.noindex ist die Seite
+// noindex und fehlt in der Sitemap.
 const db = require('../db');
 const rankings = require('./rankings');
 const scoring = require('./scoring');
@@ -38,13 +39,16 @@ async function matching(ranking, topic, ranked) {
     .map((e) => ({ ...e, topicValue: scoring.describeValue(crit, byEntity.get(e.id)) }));
 }
 
+// Darf die Seite zu Google? Genug Treffer und nicht von Hand ausgenommen (noindex, z. B. solange sie dieselben Objekte zeigt wie die Region)
+const indexable = (topic, count) => !topic.noindex && count >= topic.min_count;
+
 // Für die Regionsseite: Themen mit Anzahl (verlinkt werden nur Themen mit Treffern)
 async function forArea(ranking, area, d) {
   const topics = await list(ranking, area.slug);
   const out = [];
   for (const t of topics) {
     const n = (await matching(ranking, t, d.ranked)).length;
-    if (n) out.push({ slug: t.slug, label: fill(t.h1, n, ranking), count: n, indexable: n >= t.min_count });
+    if (n) out.push({ slug: t.slug, label: fill(t.h1, n, ranking), count: n, indexable: indexable(t, n) });
   }
   return out;
 }
@@ -52,9 +56,10 @@ async function forArea(ranking, area, d) {
 // Platzhalter in Texten einer Themenseite ({anzahl}, {score})
 const fill = (text, n, ranking) => String(text || '').replace(/\{anzahl\}/g, String(n)).replace(/\{score\}/g, ranking.score_name);
 
-// Alle indexierbaren Themenseiten einer Site (genug Treffer, sonst noindex): für Sitemap, /ratgeber und die Startseite.
+// Alle Themenseiten einer Site mit genug Treffern: für /ratgeber und die Startseite, auch wenn sie auf noindex stehen.
+// Die Sitemap filtert zusätzlich mit indexable().
 // Nur für das Standard-Ranking (Pfad /region/:slug/:thema). Liefert [{ region, topic, count }] in Regions-, dann Themenreihenfolge.
-async function indexableForSite(ranking, siteId) {
+async function listedForSite(ranking, siteId) {
   if (!ranking || !ranking.is_default || !siteId) return [];
   const areas = require('./areas');
   const out = [];
@@ -72,4 +77,4 @@ async function indexableForSite(ranking, siteId) {
   return out;
 }
 
-module.exports = { list, get, matches, matching, forArea, fill, indexableForSite };
+module.exports = { list, get, matches, matching, forArea, fill, indexable, listedForSite };
